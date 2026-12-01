@@ -14,7 +14,7 @@ import (
 )
 
 // AA toggles anti-aliasing; disabled for dense world rendering to keep draw calls batched.
-var AA = true
+var AA = false
 
 var (
 	whiteImg = ebiten.NewImage(3, 3)
@@ -39,15 +39,26 @@ func init() {
 	}
 }
 
+// silkSize snaps a requested size onto Silkscreen's 8px design grid.
+func silkSize(size float64) float64 {
+	switch {
+	case size >= 44:
+		return 48
+	case size >= 30:
+		return 32
+	case size >= 20:
+		return 24
+	case size >= 11:
+		return 16
+	}
+	return 8
+}
+
 func face(size float64, bold bool) *text.GoTextFace {
-	// large bold text uses the Orbitron display face, everything else Rajdhani
-	if bold && size >= 30 {
-		return cachedFace(srcOrbBlack, size*0.82)
-	}
 	if bold {
-		return cachedFace(srcRajBold, size*1.18)
+		return cachedFace(srcSilk, silkSize(size))
 	}
-	return cachedFace(srcRajMed, size*1.18)
+	return cachedFace(srcPixMed, math.Max(14, math.Round(size*1.15)))
 }
 
 // premultiplied color with alpha
@@ -166,7 +177,7 @@ const (
 
 func drawText(dst *ebiten.Image, s string, size float64, bold bool, x, y float64, c color.Color, align text.Align) {
 	op := &text.DrawOptions{}
-	op.GeoM.Translate(x, y)
+	op.GeoM.Translate(math.Round(x), math.Round(y))
 	op.ColorScale.ScaleWithColor(c)
 	op.PrimaryAlign = align
 	op.LineSpacing = size * 1.3
@@ -181,13 +192,13 @@ func drawTextOutlined(dst *ebiten.Image, s string, size float64, bold bool, x, y
 	f := face(size, bold)
 	for _, o := range [][2]float64{{-1.5, 0}, {1.5, 0}, {0, -1.5}, {0, 1.5}} {
 		op.GeoM.Reset()
-		op.GeoM.Translate(x+o[0], y+o[1])
+		op.GeoM.Translate(math.Round(x+o[0]), math.Round(y+o[1]))
 		op.ColorScale.Reset()
 		op.ColorScale.ScaleWithColor(color.RGBA{0, 0, 0, 200})
 		text.Draw(dst, s, f, op)
 	}
 	op.GeoM.Reset()
-	op.GeoM.Translate(x, y)
+	op.GeoM.Translate(math.Round(x), math.Round(y))
 	op.ColorScale.Reset()
 	op.ColorScale.ScaleWithColor(c)
 	text.Draw(dst, s, f, op)

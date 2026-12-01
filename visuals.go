@@ -147,11 +147,11 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	}
 	dir := Vec{math.Cos(w.angle), math.Sin(w.angle)}
 	tp := TowerPos.Sub(dir.Mul(rec))
-	drawShadow(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle+math.Pi/2)
-	drawSprite(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle+math.Pi/2, plainCS(), ebiten.BlendSourceOver)
+	drawShadow(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle-math.Pi/2)
+	drawSprite(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle-math.Pi/2, plainCS(), ebiten.BlendSourceOver)
 	if w.recoil > 0.04 {
 		for _, side := range []float64{-1, 1} {
-			perp := Vec{-dir.Y, dir.X}.Mul(side * ts * 0.11)
+			perp := Vec{-dir.Y, dir.X}.Mul(side * ts * 0.13)
 			tip := tp.Add(dir.Mul(ts * 0.48)).Add(perp)
 			glowDot(dst, tip.X, tip.Y, 8+w.recoil*40, c, 0.9)
 		}

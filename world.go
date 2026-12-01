@@ -167,6 +167,7 @@ type World struct {
 	beams   []Beam
 
 	atkCD   float64
+	barrel  int
 	angle   float64
 	recoil  float64
 	modCD   map[string]float64
@@ -684,7 +685,11 @@ func (w *World) fire(tg *Enemy) {
 	if w.rng.Float64() < w.stat(UBounce) {
 		b = 1 + w.lv[UBounce]/10
 	}
-	w.projs = append(w.projs, &Proj{Pos: TowerPos.Add(dir.Mul(TowerR)), Target: tg, Dmg: w.dmg(), Speed: 720, Bounce: b, Kind: 0, Col: color.RGBA{60, 230, 255, 255}, Life: 3})
+	// alternate between the turret's two front barrels
+	w.barrel = 1 - w.barrel
+	side := float64(w.barrel*2 - 1)
+	perp := Vec{-dir.Y, dir.X}.Mul(side * 11)
+	w.projs = append(w.projs, &Proj{Pos: TowerPos.Add(dir.Mul(44)).Add(perp), Target: tg, Dmg: w.dmg(), Speed: 720, Bounce: b, Kind: 0, Col: color.RGBA{60, 230, 255, 255}, Life: 3})
 }
 
 func (w *World) updateProjs() {

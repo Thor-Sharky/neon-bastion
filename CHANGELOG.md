@@ -3,6 +3,11 @@
 Every update is published as its own GitHub Release with a downloadable `NeonBastion.exe`:
 https://github.com/Thor-Sharky/neon-bastion/releases
 
+## v2.4.0
+- Pixel-art interface to match the sprites: pixel fonts (Silkscreen for labels and numbers, Pixelify Sans for descriptions), panels and buttons with stepped pixel corners, hard edges and beveled highlight/shadow rows, and solid pixel corner studs.
+- Text is snapped to whole pixels and to the font's 8px grid so it stays crisp.
+- Fixed: the turret was firing out of its back. It now faces its target and fires alternately from its two front barrels.
+
 ## v2.3.0
 - Switched to new pixel-art sprites for every enemy, the tower base, reactor core, turret, armor plates and credit coins, plus a pixel-art arena floor.
 - The tower now fires pixel plasma bolts.

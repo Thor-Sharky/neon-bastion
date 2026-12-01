@@ -81,31 +81,36 @@ func (g *Game) glow(src, dst *ebiten.Image, s float32) {
 	}
 }
 
-// chamfered holo button
+// pixel-art button: flat fill with bevel rows, inverted when active
 func (g *Game) hbtn(dst *ebiten.Image, r R, label string, size float64, c color.RGBA, enabled, active bool) bool {
 	hover := r.In(g.mx, g.my) && enabled
-	ch := math.Min(10, r.H*0.3)
+	ch := math.Min(8, r.H*0.3)
+	r = R{snap(r.X), snap(r.Y), snap(r.W), snap(r.H)}
 	pts := chamferPts(r.X, r.Y, r.W, r.H, ch)
 	fill := holoFill2
 	switch {
 	case active:
-		fill = scaleC(c, 0.32)
+		fill = scaleC(c, 0.38)
 	case hover:
-		fill = lerpC(holoFill2, c, 0.2)
+		fill = lerpC(holoFill2, c, 0.22)
 	}
 	fillPoly(dst, pts, fill)
-	ec := alpha(c, 0.5)
+	hi, lo := alpha(colWhite, 0.10), color.RGBA{0, 0, 0, 110}
+	if active {
+		hi, lo = lo, hi
+	}
+	cc := math.Max(pxStep, float64(int(ch/pxStep))*pxStep)
+	rect(dst, r.X+cc, r.Y+2, r.W-cc-2, 3, hi)
+	rect(dst, r.X+2, r.Y+r.H-5, r.W-cc-2, 3, lo)
+	ec := alpha(c, 0.55)
 	if !enabled {
-		ec = alpha(colDim, 0.25)
+		ec = alpha(colDim, 0.3)
 	} else if hover || active {
 		ec = c
 	}
-	strokePoly(dst, pts, 1.5, ec, true)
+	strokePoly(dst, pts, 2, ec, true)
 	if enabled {
-		fillPoly(dst, []Vec{{r.X + 3, r.Y + ch + 2}, {r.X + 6, r.Y + ch - 1}, {r.X + 6, r.Y + r.H - 4}, {r.X + 3, r.Y + r.H - 4}}, ec)
-	}
-	if hover {
-		line(dst, Vec{r.X + ch, r.Y + 2}, Vec{r.X + r.W - 4, r.Y + 2}, 1, alpha(colWhite, 0.4))
+		rect(dst, r.X+4, r.Y+cc+2, 3, r.H-cc-8, ec)
 	}
 	tc := colText
 	if !enabled {
@@ -166,7 +171,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.drawRangeField(screen, w)
 	g.spr.Clear()
 	g.drawWorld(g.fx, w)
-	AA = true
+	AA = false
 	screen.DrawImage(g.spr, op)
 	screen.DrawImage(g.fx, op)
 	g.glow(g.fx, screen, 1.0)
@@ -385,7 +390,7 @@ func (g *Game) drawTopBar(screen *ebiten.Image) {
 	plate(screen, r, "HULL", colGood)
 	f := w.hp / w.maxHP()
 	on := lerpC(colBad, colGood, f)
-	segBar(screen, r.X+12, r.Y+20, 110, 11, 12, f, on, color.RGBA{30, 20, 30, 255})
+	segBar(screen, r.X+12, r.Y+20, 72, 11, 8, f, on, color.RGBA{30, 20, 30, 255})
 	mono(screen, fmtNum(w.hp)+"/"+fmtNum(w.maxHP()), 12, r.X+r.W-10, r.Y+25, on, AlignR)
 	if w.shield > 0 {
 		mono(screen, "+"+fmtNum(w.shield), 9, r.X+r.W-10, r.Y+9, modDefs[5].Col, AlignR)
@@ -889,7 +894,7 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 			}
 		}
 	case 2:
-		mono(screen, fmt.Sprintf("REACH WAVE %d ON A TIER TO UNLOCK THE NEXT. HIGHER TIERS: TOUGHER ENEMIES, FAR MORE CORES.", TierUnlockWave), 11, ScreenW/2, 132, colDim, AlignC)
+		mono(screen, fmt.Sprintf("REACH WAVE %d ON A TIER TO UNLOCK THE NEXT. HIGHER TIERS: TOUGHER ENEMIES, FAR MORE CORES.", TierUnlockWave), 9, ScreenW/2, 132, colDim, AlignC)
 		for i, t := range tierDefs {
 			r := tierCard(i)
 			un := m.TierUnlocked(i)
@@ -948,7 +953,7 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 	if m.Run != nil {
 		label = fmt.Sprintf("RESUME  //  WAVE %d", m.Run.Wave)
 	}
-	g.hbtn(screen, battleBtn(), label, 20, colGood, true, false)
+	g.hbtn(screen, battleBtn(), label, 16, colGood, true, false)
 
 	screen.DrawImage(g.fx, nil)
 	g.glow(g.fx, screen, 1.0)

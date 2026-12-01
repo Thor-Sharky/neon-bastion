@@ -7,20 +7,17 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
-// Orbitron and Rajdhani are licensed under the SIL Open Font License (see assets/fonts).
+// Pixel fonts: Silkscreen (titles, labels, numbers) and Pixelify Sans (body text).
+// Both are licensed under the SIL Open Font License (see assets/fonts).
 var (
-	//go:embed assets/fonts/Orbitron-Bold.ttf
-	ttfOrbBold []byte
-	//go:embed assets/fonts/Orbitron-Black.ttf
-	ttfOrbBlack []byte
-	//go:embed assets/fonts/Rajdhani-Medium.ttf
-	ttfRajMed []byte
-	//go:embed assets/fonts/Rajdhani-SemiBold.ttf
-	ttfRajSemi []byte
-	//go:embed assets/fonts/Rajdhani-Bold.ttf
-	ttfRajBold []byte
+	//go:embed assets/fonts/Silkscreen.ttf
+	ttfSilk []byte
+	//go:embed assets/fonts/PixelifySans-Medium.ttf
+	ttfPixMed []byte
+	//go:embed assets/fonts/PixelifySans-Bold.ttf
+	ttfPixBold []byte
 
-	srcOrbBold, srcOrbBlack, srcRajMed, srcRajSemi, srcRajBold *text.GoTextFaceSource
+	srcSilk, srcPixMed, srcPixBold *text.GoTextFaceSource
 )
 
 func mustFont(b []byte) *text.GoTextFaceSource {
@@ -32,11 +29,9 @@ func mustFont(b []byte) *text.GoTextFaceSource {
 }
 
 func init() {
-	srcOrbBold = mustFont(ttfOrbBold)
-	srcOrbBlack = mustFont(ttfOrbBlack)
-	srcRajMed = mustFont(ttfRajMed)
-	srcRajSemi = mustFont(ttfRajSemi)
-	srcRajBold = mustFont(ttfRajBold)
+	srcSilk = mustFont(ttfSilk)
+	srcPixMed = mustFont(ttfPixMed)
+	srcPixBold = mustFont(ttfPixBold)
 }
 
 type faceKey struct {
@@ -46,12 +41,17 @@ type faceKey struct {
 
 var faceCache = map[faceKey]*text.GoTextFace{}
 
+// pixel fonts look crisp at whole-number sizes
 func cachedFace(src *text.GoTextFaceSource, size float64) *text.GoTextFace {
-	k := faceKey{src, int(size * 10)}
+	sz := float64(int(size + 0.5))
+	k := faceKey{src, int(sz)}
 	if f, ok := faceCache[k]; ok {
 		return f
 	}
-	f := &text.GoTextFace{Source: src, Size: size}
+	f := &text.GoTextFace{Source: src, Size: sz}
+	// disable ligatures: the pixel fonts' fi/fl ligatures render poorly
+	f.SetFeature(text.MustParseTag("liga"), 0)
+	f.SetFeature(text.MustParseTag("clig"), 0)
 	faceCache[k] = f
 	return f
 }

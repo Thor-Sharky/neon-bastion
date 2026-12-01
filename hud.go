@@ -22,10 +22,7 @@ func init() {
 }
 
 func monoFace(size float64) *text.GoTextFace {
-	if size >= 20 {
-		return cachedFace(srcOrbBold, size*0.8)
-	}
-	return cachedFace(srcRajSemi, size*1.2)
+	return cachedFace(srcSilk, silkSize(size))
 }
 
 // mono text, vertically centered at y, with soft outline
@@ -36,13 +33,13 @@ func mono(dst *ebiten.Image, s string, size, x, y float64, c color.Color, align 
 	f := monoFace(size)
 	for _, o := range [][2]float64{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
 		op.GeoM.Reset()
-		op.GeoM.Translate(x+o[0], y+o[1])
+		op.GeoM.Translate(math.Round(x+o[0]), math.Round(y+o[1]))
 		op.ColorScale.Reset()
 		op.ColorScale.ScaleWithColor(color.RGBA{0, 0, 0, 180})
 		text.Draw(dst, s, f, op)
 	}
 	op.GeoM.Reset()
-	op.GeoM.Translate(x, y)
+	op.GeoM.Translate(math.Round(x), math.Round(y))
 	op.ColorScale.Reset()
 	op.ColorScale.ScaleWithColor(c)
 	text.Draw(dst, s, f, op)
@@ -53,30 +50,53 @@ func monoW(s string, size float64) float64 {
 	return w
 }
 
-// chamfered rectangle: top-left and bottom-right corners cut
+// pixel-art panel outline: top-left and bottom-right corners cut as 4px stairs
+const pxStep = 4.0
+
+func snap(v float64) float64 { return math.Round(v) }
+
 func chamferPts(x, y, w, h, c float64) []Vec {
-	return []Vec{{x + c, y}, {x + w, y}, {x + w, y + h - c}, {x + w - c, y + h}, {x, y + h}, {x, y + c}}
+	x, y, w, h = snap(x), snap(y), snap(w), snap(h)
+	n := int(c / pxStep)
+	if n < 1 {
+		n = 1
+	}
+	c = float64(n) * pxStep
+	s := pxStep
+	pts := []Vec{{x, y + c}}
+	for i := 0; i < n; i++ {
+		pts = append(pts, Vec{x + float64(i)*s, y + c - float64(i+1)*s}, Vec{x + float64(i+1)*s, y + c - float64(i+1)*s})
+	}
+	pts = append(pts, Vec{x + w, y}, Vec{x + w, y + h - c})
+	for i := 0; i < n; i++ {
+		pts = append(pts, Vec{x + w - float64(i)*s, y + h - c + float64(i+1)*s}, Vec{x + w - float64(i+1)*s, y + h - c + float64(i+1)*s})
+	}
+	pts = append(pts, Vec{x, y + h})
+	return pts
 }
 
-// holo panel: filled body, thin border, corner brackets
+// holo panel, pixel style: flat fill, 2px border, bevel highlight and shadow rows, corner studs
 func holoPanel(dst *ebiten.Image, x, y, w, h, c float64, fill, edge color.RGBA) {
+	x, y, w, h = snap(x), snap(y), snap(w), snap(h)
 	pts := chamferPts(x, y, w, h, c)
 	fillPoly(dst, pts, fill)
-	strokePoly(dst, pts, 1, alpha(edge, 0.45), true)
+	cc := math.Max(pxStep, float64(int(c/pxStep))*pxStep)
+	// bevel: light row under the top edge, dark row above the bottom edge
+	rect(dst, x+cc, y+2, w-cc-2, 2, alpha(colWhite, 0.07))
+	rect(dst, x+2, y+h-4, w-cc-2, 2, color.RGBA{0, 0, 0, 90})
+	strokePoly(dst, pts, 2, alpha(edge, 0.7), true)
 	brackets(dst, x, y, w, h, c, edge)
 }
 
 func brackets(dst *ebiten.Image, x, y, w, h, c float64, edge color.RGBA) {
-	l := math.Min(16, math.Min(w, h)*0.3)
-	// top-right
-	line(dst, Vec{x + w - l, y}, Vec{x + w, y}, 2, edge)
-	line(dst, Vec{x + w, y}, Vec{x + w, y + l}, 2, edge)
-	// bottom-left
-	line(dst, Vec{x, y + h - l}, Vec{x, y + h}, 2, edge)
-	line(dst, Vec{x, y + h}, Vec{x + l, y + h}, 2, edge)
-	// chamfer accents
-	line(dst, Vec{x, y + c}, Vec{x + c, y}, 2, edge)
-	line(dst, Vec{x + w - c, y + h}, Vec{x + w, y + h - c}, 2, edge)
+	x, y, w, h = snap(x), snap(y), snap(w), snap(h)
+	l := math.Min(12, math.Min(w, h)*0.3)
+	l = float64(int(l/pxStep)) * pxStep
+	// solid pixel corner studs
+	rect(dst, x+w-l, y-1, l, 3, edge)
+	rect(dst, x+w-2, y-1, 3, l, edge)
+	rect(dst, x-1, y+h-l, 3, l, edge)
+	rect(dst, x-1, y+h-2, l, 3, edge)
 }
 
 // diagonal hazard / hatch strip
