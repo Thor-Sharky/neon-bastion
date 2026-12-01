@@ -2,12 +2,15 @@ package main
 
 import (
 	"bytes"
+	"embed"
+	"io"
 	"os"
 	"math"
 	"math/rand"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2/audio"
+	"github.com/hajimehoshi/ebiten/v2/audio/mp3"
 )
 
 const sampleRate = 44100
@@ -21,6 +24,8 @@ type Sound struct {
 	music    *audio.Player
 	sfxOn    bool
 	musicOn  bool
+	sfxVol   float64
+	musVol   float64
 	active   int
 }
 
@@ -106,7 +111,7 @@ func seq(notes []float64, each, vol float64) []float64 {
 func sine(ph float64) float64 { return math.Sin(ph * 2 * math.Pi) }
 
 func NewSound(sfxOn, musicOn bool) *Sound {
-	s := &Sound{sfxOn: sfxOn, musicOn: musicOn}
+	s := &Sound{sfxOn: sfxOn, musicOn: musicOn, sfxVol: 1, musVol: 1}
 	if os.Getenv("NB_NOAUDIO") != "" {
 		return s
 	}
@@ -117,23 +122,33 @@ func NewSound(sfxOn, musicOn bool) *Sound {
 		s.gap[id] = time.Duration(gapMs) * time.Millisecond
 	}
 	set(SfxShoot, sweep(1400, 700, 0.05, 0.5, sq), 0.10, 60)
-	set(SfxCannon, mix(sweep(180, 60, 0.18, 0.7, sine), noise(0.15, 0.5, 0.2)), 0.35, 90)
+	set(SfxHit, mix(sweep(180, 60, 0.18, 0.7, sine), noise(0.15, 0.5, 0.2)), 0.3, 70)
 	set(SfxZap, mix(noise(0.12, 0.6, 0.9), sweep(2400, 1200, 0.1, 0.25, sq)), 0.18, 80)
 	set(SfxPop, sweep(700, 200, 0.08, 0.6, tri), 0.22, 35)
 	set(SfxCoin, mix(seq([]float64{1318, 1760}, 0.06, 0.5)), 0.25, 80)
-	set(SfxBuild, sweep(300, 900, 0.15, 0.6, tri), 0.35, 50)
+	set(SfxBuy, sweep(500, 1100, 0.08, 0.6, tri), 0.3, 30)
 	set(SfxUpgrade, seq([]float64{660, 880, 1320}, 0.05, 0.5), 0.3, 70)
-	set(SfxLeak, mix(sweep(140, 70, 0.35, 0.7, sq), noise(0.2, 0.3, 0.1)), 0.35, 150)
+	set(SfxHurt, mix(sweep(140, 70, 0.18, 0.7, sq), noise(0.12, 0.3, 0.1)), 0.22, 180)
 	set(SfxWave, mix(seq([]float64{440, 554, 659}, 0.09, 0.45), sweep(220, 220, 0.35, 0.3, tri)), 0.35, 200)
 	set(SfxBossDie, mix(sweep(120, 30, 0.9, 0.8, sine), noise(0.7, 0.6, 0.08), sweep(80, 40, 0.9, 0.3, sq)), 0.5, 200)
 	set(SfxBoom, mix(sweep(90, 25, 1.0, 0.9, sine), noise(0.9, 0.8, 0.12)), 0.6, 200)
 	set(SfxClick, sweep(1800, 1500, 0.025, 0.5, sq), 0.18, 20)
 	set(SfxFrost, mix(noise(0.25, 0.4, 0.5), sweep(3000, 2000, 0.2, 0.08, sine)), 0.16, 120)
-	set(SfxRail, mix(sweep(3000, 200, 0.3, 0.5, sq), noise(0.25, 0.5, 0.6)), 0.25, 80)
+	set(SfxLaser, mix(sweep(300, 900, 1.2, 0.4, sq), sweep(150, 450, 1.2, 0.3, sine)), 0.25, 500)
+	set(SfxMissile, mix(noise(0.3, 0.5, 0.3), sweep(600, 1200, 0.25, 0.2, sq)), 0.2, 150)
 	set(SfxError, sweep(200, 150, 0.12, 0.5, sq), 0.2, 100)
 
-	music := toPCM(makeMusic())
-	loop := audio.NewInfiniteLoop(bytes.NewReader(music), int64(len(music)))
+	s.loadRecorded()
+	var loop *audio.InfiniteLoop
+	if b, err := audioFS.ReadFile("assets/audio/music.mp3"); err == nil {
+		if st, err := mp3.DecodeWithSampleRate(sampleRate, bytes.NewReader(b)); err == nil {
+			loop = audio.NewInfiniteLoop(st, st.Length())
+		}
+	}
+	if loop == nil {
+		music := toPCM(makeMusic())
+		loop = audio.NewInfiniteLoop(bytes.NewReader(music), int64(len(music)))
+	}
 	p, err := s.ctx.NewPlayer(loop)
 	if err == nil {
 		s.music = p
@@ -155,7 +170,7 @@ func (s *Sound) Play(id Sfx) {
 	}
 	s.last[id] = now
 	p := s.ctx.NewPlayerFromBytes(s.clips[id])
-	p.SetVolume(s.vols[id])
+	p.SetVolume(s.vols[id] * s.sfxVol)
 	p.Play()
 }
 
@@ -263,4 +278,68 @@ func makeMusic() []float64 {
 		out[i] += out[i-d] * 0.25
 	}
 	return out
+}
+
+// SetVolumes applies master/music/sfx volume (0..1).
+func (s *Sound) SetVolumes(master, music, sfx float64) {
+	s.sfxVol = master * sfx
+	s.musVol = master * music
+	s.sfxOn = s.sfxVol > 0.001
+	if s.music == nil {
+		return
+	}
+	s.music.SetVolume(0.45 * s.musVol)
+	if s.musVol > 0.001 && !s.music.IsPlaying() {
+		s.music.Play()
+	} else if s.musVol <= 0.001 && s.music.IsPlaying() {
+		s.music.Pause()
+	}
+}
+
+// Recorded sound effects (generated with ElevenLabs) are embedded in the binary.
+// Any missing file falls back to the procedural synth version.
+//
+//go:embed assets/audio
+var audioFS embed.FS
+
+var recorded = map[Sfx]struct {
+	name string
+	vol  float64
+	gap  int
+}{
+	SfxShoot:   {"shoot", 0.18, 70},
+	SfxHit:     {"hit", 0.3, 80},
+	SfxZap:     {"zap", 0.35, 90},
+	SfxPop:     {"pop", 0.28, 45},
+	SfxBuy:     {"buy", 0.45, 40},
+	SfxUpgrade: {"upgrade", 0.55, 100},
+	SfxHurt:    {"hurt", 0.4, 200},
+	SfxWave:    {"wave", 0.5, 300},
+	SfxBossDie: {"bossdie", 0.75, 300},
+	SfxBoom:    {"boom", 0.55, 200},
+	SfxClick:   {"click", 0.4, 30},
+	SfxFrost:   {"frost", 0.45, 200},
+	SfxLaser:   {"laser", 0.45, 800},
+	SfxMissile: {"missile", 0.4, 200},
+	SfxError:   {"error", 0.45, 120},
+}
+
+func (s *Sound) loadRecorded() {
+	for id, r := range recorded {
+		b, err := audioFS.ReadFile("assets/audio/" + r.name + ".mp3")
+		if err != nil {
+			continue
+		}
+		st, err := mp3.DecodeWithSampleRate(sampleRate, bytes.NewReader(b))
+		if err != nil {
+			continue
+		}
+		pcm, err := io.ReadAll(st)
+		if err != nil || len(pcm) == 0 {
+			continue
+		}
+		s.clips[id] = pcm
+		s.vols[id] = r.vol
+		s.gap[id] = time.Duration(r.gap) * time.Millisecond
+	}
 }

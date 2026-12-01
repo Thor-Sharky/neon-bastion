@@ -7,68 +7,86 @@ import (
 	"path/filepath"
 )
 
-type TowerSave struct {
-	Kind  TowerKind
-	GX    int
-	GY    int
-	Level int
-	Spent float64
-	Kills int
-	Mode  int
+type Settings struct {
+	Master     float64
+	Music      float64
+	Sfx        float64
+	Res        int
+	Fullscreen bool
+	VSync      bool
+	Shake      bool
+	DmgNums    bool
+	Glow       bool
+	Scan       bool
+	ShowFPS    bool
 }
 
+func defaultSettings() Settings {
+	return Settings{Master: 0.8, Music: 0.6, Sfx: 0.8, Res: 0, VSync: true, Shake: true, DmgNums: true, Glow: true, Scan: true}
+}
+
+var resolutions = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}}
+
 type RunSave struct {
-	Sector int
+	Tier   int
 	Wave   int
-	Gold   float64
-	Lives  int
-	Cores  float64
+	Cash   float64
 	Kills  int
-	Towers []TowerSave
+	Cores  float64
+	Levels []int
 }
 
 type Meta struct {
+	Version    int
 	Cores      float64
-	Levels     map[string]int
-	Best       []int
-	TotalKills int
-	Runs       int
 	CoresTotal float64
-	Music      bool
-	Sfx        bool
-	Sector     int
+	Ws         map[string]int
+	Mods       map[string]int // 0 = locked, n = level n
+	Tier       int
+	Best       []int
+	Runs       int
+	Kills      int
 	SeenHelp   bool
-	AutoWave   bool
-	AutoUpg    bool
+	AutoBuy    bool
+	AutoTab    [3]bool
+	Speed      int
+	Set        Settings
 	Run        *RunSave
 }
 
 func newMeta() *Meta {
-	return &Meta{Levels: map[string]int{}, Best: make([]int, len(sectors)), Music: true, Sfx: true}
+	return &Meta{Version: 2, Ws: map[string]int{}, Mods: map[string]int{}, Best: make([]int, len(tierDefs)), Set: defaultSettings(), Speed: 1, AutoTab: [3]bool{true, true, false}}
 }
 
-func (m *Meta) L(id string) int { return m.Levels[id] }
-func (m *Meta) Has(id string) bool {
-	return id == "" || m.Levels[id] > 0
+func (m *Meta) W(id string) int    { return m.Ws[id] }
+func (m *Meta) Has(id string) bool { return m.Ws[id] > 0 }
+func (m *Meta) Mod(id string) int  { return m.Mods[id] }
+
+func (m *Meta) DmgMul() float64   { return math.Pow(1.12, float64(m.W("w_dmg"))) }
+func (m *Meta) HPMul() float64    { return math.Pow(1.12, float64(m.W("w_hp"))) }
+func (m *Meta) RegenMul() float64 { return math.Pow(1.15, float64(m.W("w_regen"))) }
+func (m *Meta) CashMul() float64  { return 1 + 0.1*float64(m.W("w_cash")) }
+func (m *Meta) CoreMul() float64  { return 1 + 0.1*float64(m.W("w_cores")) }
+func (m *Meta) CostMul() float64  { return 1 - 0.02*float64(m.W("w_disc")) }
+func (m *Meta) StartCash() float64 {
+	l := float64(m.W("w_start"))
+	return math.Floor(30*math.Pow(1.4, l) + 15*l)
 }
 
-func (m *Meta) DmgMul() float64    { return math.Pow(1.12, float64(m.L("dmg"))) }
-func (m *Meta) RateMul() float64   { return 1 + 0.05*float64(m.L("rate")) }
-func (m *Meta) GoldMul() float64   { return math.Pow(1.10, float64(m.L("gold"))) }
-func (m *Meta) RangeMul() float64  { return 1 + 0.04*float64(m.L("range")) }
-func (m *Meta) Crit() float64      { return 0.03 * float64(m.L("crit")) }
-func (m *Meta) CostMul() float64   { return 1 - 0.04*float64(m.L("cost")) }
-func (m *Meta) Interest() float64  { return 0.02 + 0.01*float64(m.L("interest")) }
-func (m *Meta) StartLives() int    { return 20 + 3*m.L("lives") }
-func (m *Meta) StartWave() int     { return 1 + 5*m.L("skip") }
-func (m *Meta) CoreMul() float64   { return math.Pow(1.15, float64(m.L("cores"))) }
-func (m *Meta) StartGold() float64 { l := float64(m.L("start")); return 160*math.Pow(1.3, l) + 40*l }
-
-func (m *Meta) SectorUnlocked(i int) bool {
-	if i == 0 {
-		return true
+func (m *Meta) MaxSpeed() int {
+	switch {
+	case m.Has("w_speed5"):
+		return 5
+	case m.Has("w_speed3"):
+		return 3
+	case m.Has("w_speed2"):
+		return 2
 	}
-	return m.Best[i-1] >= sectors[i].UnlockAt
+	return 1
+}
+
+func (m *Meta) TierUnlocked(t int) bool {
+	return t == 0 || m.Best[t-1] >= TierUnlockWave
 }
 
 func savePath() string {
@@ -76,7 +94,7 @@ func savePath() string {
 	if err != nil {
 		dir = "."
 	}
-	return filepath.Join(dir, "NeonBastion", "save.json")
+	return filepath.Join(dir, "NeonBastion", "save2.json")
 }
 
 func loadMeta() *Meta {
@@ -88,14 +106,26 @@ func loadMeta() *Meta {
 	if json.Unmarshal(b, m) != nil {
 		return newMeta()
 	}
-	if m.Levels == nil {
-		m.Levels = map[string]int{}
+	if m.Ws == nil {
+		m.Ws = map[string]int{}
 	}
-	for len(m.Best) < len(sectors) {
+	if m.Mods == nil {
+		m.Mods = map[string]int{}
+	}
+	for len(m.Best) < len(tierDefs) {
 		m.Best = append(m.Best, 0)
 	}
-	if m.Sector < 0 || m.Sector >= len(sectors) {
-		m.Sector = 0
+	if m.Tier < 0 || m.Tier >= len(tierDefs) {
+		m.Tier = 0
+	}
+	if m.Set.Res < 0 || m.Set.Res >= len(resolutions) {
+		m.Set.Res = 0
+	}
+	if m.Speed < 1 {
+		m.Speed = 1
+	}
+	if m.Run != nil && len(m.Run.Levels) != int(NumUpg) {
+		m.Run = nil
 	}
 	return m
 }

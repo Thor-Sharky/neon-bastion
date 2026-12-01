@@ -5,40 +5,65 @@ import (
 	"math"
 )
 
-// ---------- Towers ----------
+// ---------- In-run upgrades (bought with Cash) ----------
 
-type TowerKind int
+type Upg int
 
 const (
-	TBlaster TowerKind = iota
-	TCannon
-	TFrost
-	TLaser
-	TTesla
-	TMint
-	TRail
-	NumTowers
+	UDamage Upg = iota
+	URate
+	UCritC
+	UCritF
+	URange
+	UMulti
+	UBounce
+	UHealth
+	URegen
+	UDefense
+	UThorns
+	ULifesteal
+	UKnock
+	UCash
+	UWaveCash
+	UInterest
+	UCoreBonus
+	UFree
+	NumUpg
 )
 
-type TowerDef struct {
+const (
+	TabAttack = iota
+	TabDefense
+	TabUtility
+)
+
+type UpgDef struct {
 	Name   string
-	Desc   string
-	Cost   float64
-	Dmg    float64
-	Rate   float64 // shots per second
-	Range  float64 // in tiles
-	Col    color.RGBA
-	Unlock string // meta unlock id required ("" = always available)
+	Tab    int
+	Base   float64 // cost of level 0 -> 1
+	Growth float64
+	Max    int // 0 = unlimited
 }
 
-var towerDefs = [NumTowers]TowerDef{
-	TBlaster: {"Blaster", "Fast homing bolts.\nReliable all-rounder.", 50, 6, 3.0, 2.7, color.RGBA{60, 230, 255, 255}, ""},
-	TCannon:  {"Mortar", "Slow explosive shells.\nSplash damage.", 120, 20, 0.75, 3.1, color.RGBA{255, 150, 50, 255}, ""},
-	TFrost:   {"Cryo", "Freezing pulse hits all\nin range and slows them.", 100, 3, 1.1, 2.3, color.RGBA{150, 200, 255, 255}, ""},
-	TLaser:   {"Lancer", "Continuous beam that ramps\nup to 5x. Ignores armor.", 260, 28, 1, 3.3, color.RGBA{255, 70, 220, 255}, "laser"},
-	TTesla:   {"Arc Coil", "Lightning chains between\nmultiple enemies.", 300, 26, 0.9, 2.8, color.RGBA{255, 240, 90, 255}, "tesla"},
-	TMint:    {"Mint", "Prints gold after every\nwave. Scales with level.", 220, 0, 0, 1.4, color.RGBA{120, 255, 140, 255}, "mint"},
-	TRail:    {"Railgun", "Piercing hypervelocity slug.\nHuge range. Ignores armor.", 450, 160, 0.33, 7.5, color.RGBA{255, 80, 80, 255}, "rail"},
+var upgDefs = [NumUpg]UpgDef{
+	UDamage:    {"Damage", TabAttack, 8, 1.13, 0},
+	URate:      {"Attack Speed", TabAttack, 12, 1.16, 80},
+	UCritC:     {"Crit Chance", TabAttack, 30, 1.22, 40},
+	UCritF:     {"Crit Factor", TabAttack, 40, 1.16, 0},
+	URange:     {"Range", TabAttack, 25, 1.2, 40},
+	UMulti:     {"Multishot", TabAttack, 60, 1.25, 30},
+	UBounce:    {"Ricochet", TabAttack, 80, 1.25, 30},
+	UHealth:    {"Health", TabDefense, 8, 1.13, 0},
+	URegen:     {"Regeneration", TabDefense, 12, 1.14, 0},
+	UDefense:   {"Armor", TabDefense, 30, 1.2, 60},
+	UThorns:    {"Thorns", TabDefense, 50, 1.25, 30},
+	ULifesteal: {"Lifesteal", TabDefense, 60, 1.24, 40},
+	UKnock:     {"Knockback", TabDefense, 40, 1.22, 30},
+	UCash:      {"Cash Bonus", TabUtility, 20, 1.18, 0},
+	UWaveCash:  {"Wave Income", TabUtility, 25, 1.17, 0},
+	UInterest:  {"Interest", TabUtility, 60, 1.3, 15},
+	UCoreBonus: {"Core Yield", TabUtility, 80, 1.22, 50},
+	UFree:      {"Free Upgrades", TabUtility, 100, 1.3, 25},
 }
 
 // ---------- Enemies ----------
@@ -46,118 +71,122 @@ var towerDefs = [NumTowers]TowerDef{
 type EnemyKind int
 
 const (
-	EDrone EnemyKind = iota
-	EDart
-	EBrute
+	EGrunt EnemyKind = iota
+	ERunner
+	ETank
+	EGunner
 	ESwarm
-	ESplitter
-	EShard // splitter child
 	EBoss
 )
 
 type EnemyDef struct {
 	Name  string
 	HP    float64
-	Speed float64 // tiles / s
-	Gold  float64
-	Armor float64 // fraction of damage blocked
-	Size  float64 // px radius
-	Sides int     // shape
+	Dmg   float64
+	Speed float64 // px/s
+	Cash  float64
+	Size  float64
+	Sides int
 	Col   color.RGBA
 }
 
 var enemyDefs = map[EnemyKind]EnemyDef{
-	EDrone:    {"Drone", 20, 1.6, 4, 0, 11, 0, color.RGBA{255, 70, 90, 255}},
-	EDart:     {"Dart", 11, 3.0, 4, 0, 10, 3, color.RGBA{110, 255, 120, 255}},
-	EBrute:    {"Brute", 85, 0.95, 9, 0.5, 15, 4, color.RGBA{190, 110, 255, 255}},
-	ESwarm:    {"Swarmling", 6, 2.3, 1.2, 0, 7, 0, color.RGBA{255, 200, 80, 255}},
-	ESplitter: {"Splitter", 42, 1.4, 5, 0, 13, 6, color.RGBA{80, 255, 230, 255}},
-	EShard:    {"Shard", 12, 2.0, 1.5, 0, 8, 6, color.RGBA{80, 255, 230, 255}},
-	EBoss:     {"Overlord", 750, 0.65, 120, 0.25, 26, 8, color.RGBA{255, 50, 50, 255}},
+	EGrunt:  {"Grunt", 14, 3, 44, 3, 11, 0, color.RGBA{255, 70, 90, 255}},
+	ERunner: {"Runner", 8, 2, 95, 3, 9, 3, color.RGBA{110, 255, 120, 255}},
+	ETank:   {"Bulwark", 60, 8, 28, 10, 16, 4, color.RGBA{190, 110, 255, 255}},
+	EGunner: {"Gunner", 12, 3, 40, 5, 11, 5, color.RGBA{255, 200, 60, 255}},
+	ESwarm:  {"Mite", 3, 0.8, 70, 1, 6, 0, color.RGBA{255, 140, 60, 255}},
+	EBoss:   {"Overlord", 260, 10, 20, 150, 30, 8, color.RGBA{255, 50, 50, 255}},
 }
 
-// ---------- Sectors ----------
+// ---------- Modules (permanent abilities) ----------
 
-type Sector struct {
-	Name     string
-	Way      [][2]int
-	HPMul    float64
-	GoldMul  float64
-	CoreMul  float64
-	UnlockAt int // best wave required on previous sector
-	Accent   color.RGBA
+type ModDef struct {
+	ID     string
+	Name   string
+	Desc   string
+	Unlock float64
+	UpBase float64
+	UpGrow float64
+	Max    int
+	Col    color.RGBA
 }
 
-var sectors = []Sector{
-	{"Sector I  -  Circuit", [][2]int{{-1, 2}, {4, 2}, {4, 11}, {9, 11}, {9, 2}, {14, 2}, {14, 11}, {18, 11}, {18, 6}}, 1, 1, 1, 0, color.RGBA{40, 140, 255, 255}},
-	{"Sector II  -  Spiral", [][2]int{{-1, 1}, {17, 1}, {17, 12}, {2, 12}, {2, 4}, {13, 4}, {13, 9}, {7, 9}}, 3, 2, 2.5, 30, color.RGBA{200, 60, 255, 255}},
-	{"Sector III  -  Breach", [][2]int{{10, -1}, {10, 3}, {2, 3}, {2, 7}, {17, 7}, {17, 11}, {10, 11}}, 10, 4, 6, 30, color.RGBA{255, 70, 70, 255}},
+var modDefs = []ModDef{
+	{"orbit", "Orbital Blades", "Blades circle the tower,\nshredding anything close.", 10, 6, 1.50, 20, color.RGBA{60, 230, 255, 255}},
+	{"chain", "Arc Discharge", "Hits may arc lightning\nto nearby enemies.", 20, 8, 1.50, 20, color.RGBA{255, 240, 90, 255}},
+	{"nova", "Cryo Nova", "Periodic freezing pulse\nslows everything in range.", 30, 10, 1.50, 20, color.RGBA{150, 210, 255, 255}},
+	{"missile", "Swarm Missiles", "Launches homing missiles\nthat explode on impact.", 50, 12, 1.53, 20, color.RGBA{255, 150, 50, 255}},
+	{"shock", "Shockwave", "Massive blast that damages\nand hurls enemies back.", 80, 16, 1.55, 20, color.RGBA{255, 90, 200, 255}},
+	{"shield", "Aegis Shield", "Regenerating energy shield\nabsorbs incoming damage.", 120, 20, 1.55, 20, color.RGBA{90, 255, 200, 255}},
+	{"ray", "Death Ray", "A sweeping beam that\nannihilates all it touches.", 200, 28, 1.57, 20, color.RGBA{255, 60, 60, 255}},
+	{"hole", "Singularity", "Collapses space, pulling\nenemies into a crushing well.", 320, 40, 1.60, 20, color.RGBA{180, 100, 255, 255}},
 }
 
-// ---------- Meta upgrades (Research Lab) ----------
+// ---------- Workshop (permanent upgrades) ----------
 
-type MetaDef struct {
+type WsDef struct {
 	ID     string
 	Name   string
 	Desc   string
 	Base   float64
 	Growth float64
-	Max    int // 0 = infinite; 1 = one-time unlock
+	Max    int // 0 inf, 1 one-time
 }
 
-var metaDefs = []MetaDef{
-	{"dmg", "Firepower", "+12% tower damage (compounding)", 1, 1.32, 0},
-	{"rate", "Cyclers", "+5% attack speed", 2, 1.45, 20},
-	{"gold", "Salvage", "+10% gold from kills (compounding)", 1, 1.38, 0},
-	{"start", "Treasury", "More starting gold", 1, 1.5, 25},
-	{"lives", "Hull Plating", "+3 starting lives", 2, 1.6, 10},
-	{"interest", "Banking", "+1% interest on gold each wave", 3, 1.7, 8},
-	{"range", "Optics", "+4% tower range", 3, 1.6, 10},
-	{"crit", "Precision", "+3% chance to crit for 3x damage", 4, 1.5, 15},
-	{"cost", "Logistics", "-4% tower & upgrade costs", 5, 1.7, 10},
-	{"skip", "Head Start", "Begin runs 5 waves later (with gold)", 12, 2.1, 10},
-	{"laser", "Unlock: Lancer", "Ramping armor-piercing beam", 5, 1, 1},
-	{"speed3", "Unlock: 3x Speed", "Faster simulation", 6, 1, 1},
-	{"tesla", "Unlock: Arc Coil", "Chain lightning tower", 12, 1, 1},
-	{"orbital", "Unlock: Orbital Strike", "Active ability [Q]: nuke an area", 15, 1, 1},
-	{"mint", "Unlock: Mint", "Gold printing tower", 20, 1, 1},
-	{"autoupg", "Unlock: Auto-Upgrader", "Automatically spends gold on upgrades", 25, 1, 1},
-	{"overclock", "Unlock: Overclock", "Active ability [E]: double fire rate", 30, 1, 1},
-	{"rail", "Unlock: Railgun", "Piercing long range sniper", 35, 1, 1},
-	{"speed5", "Unlock: 5x Speed", "Even faster simulation", 45, 1, 1},
-	{"cores", "Core Synthesis", "+15% cores earned (compounding)", 20, 1.9, 0},
+var wsDefs = []WsDef{
+	{"w_dmg", "Core Damage", "+12% base damage (compounding)", 1, 1.28, 0},
+	{"w_hp", "Hull Mass", "+12% base health (compounding)", 1, 1.28, 0},
+	{"w_rate", "Servo Motors", "+4% base attack speed", 2, 1.32, 25},
+	{"w_regen", "Nanorepair", "+15% base regeneration (compounding)", 2, 1.3, 0},
+	{"w_cash", "Salvage Ops", "+10% cash from all sources", 2, 1.32, 0},
+	{"w_cores", "Core Refinery", "+10% cores earned", 4, 1.38, 0},
+	{"w_disc", "Supply Lines", "-2% in-run upgrade costs", 4, 1.42, 25},
+	{"w_start", "War Chest", "More starting cash", 2, 1.35, 30},
+	{"w_free", "Veteran Crew", "Start runs with +2 Damage/Health levels", 6, 1.45, 25},
+	{"w_crit", "Targeting AI", "+0.1 base crit factor", 3, 1.35, 30},
+	{"w_range", "Long Optics", "+5 base range", 3, 1.4, 20},
+	{"w_def", "Composite Plates", "+1% base armor", 4, 1.4, 20},
+	{"w_speed2", "Unlock 2x Speed", "Faster simulation", 3, 1, 1},
+	{"w_auto", "Unlock Auto-Buy", "Automatically buys upgrades", 30, 1, 1},
+	{"w_speed3", "Unlock 3x Speed", "Even faster", 20, 1, 1},
+	{"w_speed5", "Unlock 5x Speed", "Maximum overdrive", 80, 1, 1},
 }
 
-func metaCost(d MetaDef, lvl int) float64 {
-	return math.Floor(d.Base * math.Pow(d.Growth, float64(lvl)))
+type TierDef struct {
+	HPMul   float64
+	CoreMul float64
+	Col     color.RGBA
 }
 
-// ---------- Scaling ----------
-
-func hpScale(wave int) float64 {
-	n := float64(wave - 1)
-	return math.Pow(1.118, n) * (1 + 0.03*n)
+var tierDefs = []TierDef{
+	{1, 1, color.RGBA{60, 180, 255, 255}},
+	{4, 2.5, color.RGBA{90, 255, 160, 255}},
+	{16, 6, color.RGBA{255, 210, 60, 255}},
+	{64, 15, color.RGBA{255, 140, 50, 255}},
+	{256, 40, color.RGBA{255, 70, 220, 255}},
+	{1024, 100, color.RGBA{255, 50, 60, 255}},
 }
 
-func goldScale(wave int) float64 {
-	n := float64(wave - 1)
-	return math.Pow(1.072, n)
+const TierUnlockWave = 25
+
+func geoCost(base, growth float64, lvl int) float64 {
+	return math.Floor(base * math.Pow(growth, float64(lvl)))
 }
 
-func coresForWave(wave int, sector int) float64 {
-	if wave < 5 {
-		return 0
-	}
-	return math.Floor(math.Pow(float64(wave)/4, 1.5) * sectors[sector].CoreMul)
+// ---------- Wave scaling ----------
+
+func hpScale(w int) float64 {
+	n := float64(w - 1)
+	return (1 + 0.2*n) * math.Pow(1.08, n)
 }
 
-func rankFor(kills int) int {
-	th := []int{15, 60, 200, 600, 1800, 5000}
-	r := 0
-	for _, t := range th {
-		if kills >= t {
-			r++
-		}
-	}
-	return r
+func dmgScale(w int) float64 {
+	n := float64(w - 1)
+	return (1 + 0.12*n) * math.Pow(1.05, n)
+}
+
+func cashScale(w int) float64 {
+	n := float64(w - 1)
+	return (1 + 0.1*n) * math.Pow(1.05, n)
 }

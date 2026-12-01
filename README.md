@@ -1,23 +1,38 @@
-# Neon Bastion — Tower Defense Incremental
+# Neon Bastion — Incremental Tower Defense
 
-A standalone Windows desktop game (Go + Ebitengine). No browser, no installer: just run `NeonBastion.exe`.
+One tower. Endless waves. Exponential upgrades.
+A standalone Windows desktop game (Go + Ebitengine). Just run `build/NeonBastion.exe`.
 
-## Play
-- Build towers beside the path; kills earn credits; unspent credits earn interest each wave.
-- Click a tower to open its **control ring**: upgrade, MAX, sell, change targeting.
-- Every 10th wave an **Overlord** arrives and drops Cores.
-- **Ascend** (from wave 10) or fall to earn **Cores**, then spend them in the **Research Matrix**:
-  a radial skill tree for permanent upgrades, new towers, abilities, faster speeds and automation.
-- Unlock harder sectors (x2.5 / x6 Core rewards) by reaching wave 30.
+![Game](build/screenshot-game.png)
 
-Keys: `1-7` towers, `Shift` place many, `U` upgrade, `T` target, `Del` sell, `Space` next wave,
-`A` auto-wave, `F` speed, `P` pause, `Q` orbital strike, `E` overclock, `M` music, `Esc` menu.
+## How it plays
+- **One tower** sits in the middle of the arena and fires automatically.
+- **Cash** from kills buys in-run upgrades across three tabs:
+  - **Attack**: damage, attack speed, crit chance and factor, range, multishot, ricochet
+  - **Defense**: health, regeneration, armor, thorns, lifesteal, knockback
+  - **Utility**: cash bonus, wave income, interest, core yield, free upgrades
+  - Buy x1, x10, x100 or MAX at a time.
+- **Waves never stop**, and every 10th wave an **Overlord** boss drops Cores.
+- When the tower falls (or you end the run) you earn **Cores** for the **Command Hub**:
+  - **Workshop**: permanent stat boosts, cheaper upgrades, starting cash, Auto-Buy, 2x/3x/5x speed
+  - **Modules**: unlockable abilities that upgrade to MK 20. Orbital Blades, Arc Discharge,
+    Cryo Nova, Swarm Missiles, Shockwave, Aegis Shield, Death Ray, Singularity.
+  - **Tiers**: six difficulty tiers (reach wave 25 to unlock the next) with up to x100 Core rewards.
+- **Settings**: master/music/effects volume, resolution (720p to 1440p), fullscreen (F11), VSync,
+  glow, scanlines, screen shake, damage numbers, FPS counter.
 
-Progress autosaves to `%APPDATA%\NeonBastion\save.json`.
+Keys: `1/2/3` tabs, `Q` buy amount, `Space` pause, `F` speed, `Esc` menu, `F11` fullscreen.
+
+Progress autosaves to `%APPDATA%\NeonBastion\save2.json`.
+
+## Audio
+The music and sound effects in `assets/audio/` were generated with ElevenLabs and are embedded
+in the executable. Any missing file falls back to built-in synthesized sounds.
 
 ## Build from source
 Requires Go 1.22+. From any OS:
 
-    GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -s -w" -o NeonBastion.exe .
+    GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -s -w" -o build/NeonBastion.exe .
 
 `rsrc_windows_amd64.syso` embeds the icon and version info (made with go-winres).
+`go test -run TestBalance -v .` runs a bot through 15 prestige runs to check the progression curve.

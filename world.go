@@ -4,75 +4,70 @@ import (
 	"image/color"
 	"math"
 	"math/rand"
-	"sort"
 )
 
 const (
-	Tile   = 48.0
-	MapX   = 0.0
-	MapY   = 48.0
-	GridW  = 20
-	GridH  = 14
-	dt     = 1.0 / 60.0
-	MapW   = GridW * Tile
-	MapH   = GridH * Tile
+	dt      = 1.0 / 60.0
 	ScreenW = 1280
 	ScreenH = 720
+	ArenaX  = 0.0
+	ArenaY  = 48.0
+	ArenaW  = 840.0
+	ArenaH  = 672.0
+	TowerR  = 26.0
+	WaveLen = 24.0
 )
+
+var TowerPos = Vec{ArenaX + ArenaW/2, ArenaY + ArenaH/2}
 
 type Vec struct{ X, Y float64 }
 
-func (a Vec) Add(b Vec) Vec         { return Vec{a.X + b.X, a.Y + b.Y} }
-func (a Vec) Sub(b Vec) Vec         { return Vec{a.X - b.X, a.Y - b.Y} }
-func (a Vec) Mul(s float64) Vec     { return Vec{a.X * s, a.Y * s} }
-func (a Vec) Len() float64          { return math.Hypot(a.X, a.Y) }
-func (a Vec) Dist(b Vec) float64    { return math.Hypot(a.X-b.X, a.Y-b.Y) }
-func (a Vec) Norm() Vec             { l := a.Len(); if l == 0 { return Vec{} }; return Vec{a.X / l, a.Y / l} }
+func (a Vec) Add(b Vec) Vec      { return Vec{a.X + b.X, a.Y + b.Y} }
+func (a Vec) Sub(b Vec) Vec      { return Vec{a.X - b.X, a.Y - b.Y} }
+func (a Vec) Mul(s float64) Vec  { return Vec{a.X * s, a.Y * s} }
+func (a Vec) Len() float64       { return math.Hypot(a.X, a.Y) }
+func (a Vec) Dist(b Vec) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
+func (a Vec) Norm() Vec {
+	l := a.Len()
+	if l == 0 {
+		return Vec{}
+	}
+	return Vec{a.X / l, a.Y / l}
+}
 
 type Enemy struct {
 	Kind   EnemyKind
 	Pos    Vec
-	Dist   float64
 	HP     float64
 	MaxHP  float64
+	Dmg    float64
 	Speed  float64
-	Gold   float64
-	Armor  float64
+	Cash   float64
 	Size   float64
-	SlowT  float64
-	SlowF  float64
+	AtkCD  float64
 	Hit    float64
-	Dead   bool
+	SlowF  float64
+	SlowT  float64
+	OrbT   float64
 	Spin   float64
+	Dead   bool
 	Boss   bool
-}
-
-type Tower struct {
-	Kind     TowerKind
-	GX, GY   int
-	Pos      Vec
-	Level    int
-	Spent    float64
-	CD       float64
-	Angle    float64
-	Lock     *Enemy
-	Ramp     float64
-	Kills    int
-	Mode     int // 0 first,1 last,2 strong,3 close
-	Flash    float64
-	Pulse    float64
+	Ranged bool
 }
 
 type Proj struct {
 	Pos    Vec
+	Vel    Vec
 	Target *Enemy
-	Last   Vec
-	Speed  float64
 	Dmg    float64
+	Speed  float64
 	Splash float64
-	Src    *Tower
+	Bounce int
+	Kind   int // 0 bolt, 1 missile, 2 enemy shot
 	Col    color.RGBA
+	Life   float64
 	Dead   bool
+	Trail  []Vec
 }
 
 type Particle struct {
@@ -101,353 +96,339 @@ type Beam struct {
 }
 
 type Spawn struct {
-	Kind  EnemyKind
-	Delay float64
+	Kind EnemyKind
+	At   float64
 }
 
 type Sfx int
 
 const (
 	SfxShoot Sfx = iota
-	SfxCannon
+	SfxHit
 	SfxZap
 	SfxPop
 	SfxCoin
-	SfxBuild
+	SfxBuy
 	SfxUpgrade
-	SfxLeak
+	SfxHurt
 	SfxWave
 	SfxBossDie
 	SfxBoom
 	SfxClick
 	SfxFrost
-	SfxRail
+	SfxLaser
 	SfxError
+	SfxMissile
 	NumSfx
 )
 
 type World struct {
-	meta    *Meta
-	sector  int
-	path    []Vec
-	pathLen float64
-	blocked [GridW][GridH]bool
-	grid    [GridW][GridH]*Tower
+	meta *Meta
+	tier int
 
-	towers  []*Tower
+	lv    [NumUpg]int
+	cash  float64
+	hp    float64
+	shield float64
+	shieldT float64
+
+	wave    int
+	waveT   float64
+	queue   []Spawn
 	enemies []*Enemy
 	projs   []*Proj
 	parts   []Particle
 	texts   []FloatText
 	beams   []Beam
 
-	gold        float64
-	lives       int
-	wave        int
-	inWave      bool
-	queue       []Spawn
-	spawnT      float64
-	autoT       float64
-	time        float64
-	runCores    float64
-	kills       int
-	shake       float64
-	over        bool
-	overclockT  float64
-	overclockCD float64
-	orbitalCD   float64
-	autoUpgT    float64
-	waveFlash   float64
-	leakFlash   float64
+	atkCD   float64
+	angle   float64
+	recoil  float64
+	modCD   map[string]float64
+	orbAng  float64
+	rayT    float64
+	rayAng  float64
+	holeT   float64
+	holePos Vec
+	novaT   float64
+	shockT  float64
+
+	time      float64
+	kills     int
+	runCores  float64
+	shake     float64
+	hurtFlash float64
+	waveFlash float64
+	over      bool
+	autoT     float64
+	dmgDealt  float64
 
 	sfx func(Sfx)
 	rng *rand.Rand
 }
 
-func gridCenter(gx, gy int) Vec {
-	return Vec{MapX + (float64(gx)+0.5)*Tile, MapY + (float64(gy)+0.5)*Tile}
-}
-
-func NewWorld(m *Meta, sector int, sfx func(Sfx)) *World {
-	w := &World{meta: m, sector: sector, sfx: sfx, rng: rand.New(rand.NewSource(rand.Int63()))}
-	sec := sectors[sector]
-	for _, p := range sec.Way {
-		w.path = append(w.path, gridCenter(p[0], p[1]))
-	}
-	for i := 1; i < len(w.path); i++ {
-		w.pathLen += w.path[i].Dist(w.path[i-1])
-		a, b := sec.Way[i-1], sec.Way[i]
-		dx, dy := sign(b[0]-a[0]), sign(b[1]-a[1])
-		x, y := a[0], a[1]
-		for {
-			if x >= 0 && x < GridW && y >= 0 && y < GridH {
-				w.blocked[x][y] = true
-			}
-			if x == b[0] && y == b[1] {
-				break
-			}
-			x += dx
-			y += dy
-		}
-	}
-	w.lives = m.StartLives()
-	w.wave = m.StartWave() - 1
-	w.gold = m.StartGold()
-	if w.wave > 0 {
-		// compensate skipped waves
-		w.gold += 55 * float64(w.wave) * goldScale(w.wave) * sectors[sector].GoldMul * m.GoldMul()
+func NewWorld(m *Meta, tier int, sfx func(Sfx)) *World {
+	w := &World{meta: m, tier: tier, sfx: sfx, rng: rand.New(rand.NewSource(rand.Int63())), modCD: map[string]float64{}}
+	free := 2 * m.W("w_free")
+	w.lv[UDamage] = free
+	w.lv[UHealth] = free
+	w.cash = m.StartCash()
+	w.hp = w.maxHP()
+	w.shield = w.maxShield()
+	w.wave = 0
+	w.nextWave()
+	for _, md := range modDefs {
+		w.modCD[md.ID] = 3 + w.rng.Float64()*3
 	}
 	return w
 }
 
-func sign(v int) int {
-	if v > 0 {
-		return 1
-	} else if v < 0 {
-		return -1
+func LoadWorld(m *Meta, rs *RunSave, sfx func(Sfx)) *World {
+	w := NewWorld(m, rs.Tier, sfx)
+	for i := range w.lv {
+		w.lv[i] = rs.Levels[i]
+	}
+	w.cash, w.kills, w.runCores = rs.Cash, rs.Kills, rs.Cores
+	w.hp = w.maxHP()
+	w.wave = rs.Wave - 1
+	w.nextWave()
+	return w
+}
+
+func (w *World) ToSave() *RunSave {
+	rs := &RunSave{Tier: w.tier, Wave: w.wave, Cash: w.cash, Kills: w.kills, Cores: w.runCores}
+	rs.Levels = append([]int(nil), w.lv[:]...)
+	return rs
+}
+
+// ---------- Stats ----------
+
+func (w *World) L(u Upg) float64 { return float64(w.lv[u]) }
+
+func growth(l float64) float64 { return (1 + 0.4*l) * math.Pow(1.03, l) }
+
+func (w *World) statAt(u Upg, l float64) float64 {
+	m := w.meta
+	switch u {
+	case UDamage:
+		return 3 * growth(l) * m.DmgMul()
+	case URate:
+		return (1 + 0.05*l) * (1 + 0.04*float64(m.W("w_rate")))
+	case UCritC:
+		return 0.01 * l
+	case UCritF:
+		return 1.5 + 0.1*l + 0.1*float64(m.W("w_crit"))
+	case URange:
+		return 210 + 4*l + 5*float64(m.W("w_range"))
+	case UMulti:
+		return 0.01 * l
+	case UBounce:
+		return 0.02 * l
+	case UHealth:
+		return 100 * growth(l) * m.HPMul()
+	case URegen:
+		return 1.0 * growth(l) * m.RegenMul()
+	case UDefense:
+		return math.Min(0.7, 0.008*l+0.01*float64(m.W("w_def")))
+	case UThorns:
+		return 0.25 * l
+	case ULifesteal:
+		return 0.002 * l
+	case UKnock:
+		return 0.01 * l
+	case UCash:
+		return (1 + 0.06*l) * m.CashMul()
+	case UWaveCash:
+		return 4 * l * cashScale(w.wave) * m.CashMul()
+	case UInterest:
+		return 0.01 * l
+	case UCoreBonus:
+		return 1 + 0.03*l
+	case UFree:
+		return 0.01 * l
 	}
 	return 0
 }
 
-func (w *World) posAt(d float64) Vec {
-	if d <= 0 {
-		return w.path[0]
+func (w *World) stat(u Upg) float64 { return w.statAt(u, w.L(u)) }
+
+func (w *World) maxHP() float64 { return w.stat(UHealth) }
+func (w *World) dmg() float64   { return w.stat(UDamage) }
+func (w *World) rng_() float64  { return w.stat(URange) }
+
+func (w *World) maxShield() float64 {
+	l := w.meta.Mod("shield")
+	if l == 0 {
+		return 0
 	}
-	for i := 1; i < len(w.path); i++ {
-		l := w.path[i].Dist(w.path[i-1])
-		if d <= l {
-			return w.path[i-1].Add(w.path[i].Sub(w.path[i-1]).Mul(d / l))
-		}
-		d -= l
-	}
-	return w.path[len(w.path)-1]
+	return w.maxHP() * (0.2 + 0.03*float64(l-1))
 }
 
-// ---------- Tower stats ----------
-
-func (w *World) costMul() float64 { return w.meta.CostMul() }
-
-func (w *World) buildCost(k TowerKind) float64 {
-	n := 0
-	for _, t := range w.towers {
-		if t.Kind == k {
-			n++
+func (w *World) UpgCost(u Upg, lvl int) float64 {
+	d := upgDefs[u]
+	base := lvl
+	if u == UDamage || u == UHealth {
+		base -= 2 * w.meta.W("w_free") // free levels don't raise prices
+		if base < 0 {
+			base = 0
 		}
 	}
-	extra := 1.0
-	if k == TMint {
-		extra = math.Pow(1.6, float64(n)) // mints get pricier
-	}
-	return math.Floor(towerDefs[k].Cost * w.costMul() * extra)
+	return math.Max(1, math.Floor(d.Base*math.Pow(d.Growth, float64(base))*w.meta.CostMul()))
 }
 
-func (w *World) upgradeCost(t *Tower) float64 {
-	return math.Floor(towerDefs[t.Kind].Cost * 0.85 * math.Pow(1.55, float64(t.Level-1)) * w.costMul())
+func (w *World) Maxed(u Upg) bool {
+	return upgDefs[u].Max > 0 && w.lv[u] >= upgDefs[u].Max
 }
 
-func (w *World) towerDmg(t *Tower) float64 {
-	d := towerDefs[t.Kind].Dmg * math.Pow(1.5, float64(t.Level-1)) * w.meta.DmgMul()
-	d *= 1 + 0.1*float64(rankFor(t.Kills))
-	return d
-}
-
-func (w *World) towerRate(t *Tower) float64 {
-	r := towerDefs[t.Kind].Rate * (1 + 0.04*float64(t.Level-1)) * w.meta.RateMul()
-	if w.overclockT > 0 {
-		r *= 2
-	}
-	return r
-}
-
-func (w *World) towerRange(t *Tower) float64 {
-	return w.rangeFor(t.Kind, t.Level)
-}
-
-func (w *World) rangeFor(k TowerKind, lvl int) float64 {
-	r := towerDefs[k].Range * math.Min(1.4, 1+0.02*float64(lvl-1)) * w.meta.RangeMul()
-	return r * Tile
-}
-
-func (w *World) slowFor(t *Tower) float64 {
-	return math.Min(0.75, 0.35+0.025*float64(t.Level-1))
-}
-
-func (w *World) chainsFor(t *Tower) int { return 3 + (t.Level-1)/3 }
-
-func (w *World) mintIncome(t *Tower) float64 {
-	return math.Floor(22 * math.Pow(1.48, float64(t.Level-1)) * math.Sqrt(goldScale(w.wave)) * w.meta.GoldMul())
-}
-
-func (w *World) sellValue(t *Tower) float64 { return math.Floor(t.Spent * 0.7) }
-
-// ---------- Actions ----------
-
-func (w *World) CanPlace(gx, gy int) bool {
-	return gx >= 0 && gy >= 0 && gx < GridW && gy < GridH && !w.blocked[gx][gy] && w.grid[gx][gy] == nil
-}
-
-func (w *World) Place(k TowerKind, gx, gy int) *Tower {
-	c := w.buildCost(k)
-	if !w.CanPlace(gx, gy) || w.gold < c {
-		return nil
-	}
-	w.gold -= c
-	t := &Tower{Kind: k, GX: gx, GY: gy, Pos: gridCenter(gx, gy), Level: 1, Spent: c, Angle: -math.Pi / 2}
-	w.towers = append(w.towers, t)
-	w.grid[gx][gy] = t
-	w.burst(t.Pos, towerDefs[k].Col, 18, 120, 3)
-	w.ring(t.Pos, towerDefs[k].Col, 40)
-	w.sfx(SfxBuild)
-	return t
-}
-
-func (w *World) Upgrade(t *Tower) bool {
-	c := w.upgradeCost(t)
-	if w.gold < c {
-		return false
-	}
-	w.gold -= c
-	t.Spent += c
-	t.Level++
-	t.Flash = 0.4
-	w.ring(t.Pos, towerDefs[t.Kind].Col, 34)
-	w.burst(t.Pos, towerDefs[t.Kind].Col, 10, 90, 2.5)
-	return true
-}
-
-func (w *World) Sell(t *Tower) {
-	w.gold += w.sellValue(t)
-	w.addText(t.Pos, "+"+fmtNum(w.sellValue(t)), color.RGBA{255, 220, 80, 255}, false)
-	w.grid[t.GX][t.GY] = nil
-	for i, o := range w.towers {
-		if o == t {
-			w.towers = append(w.towers[:i], w.towers[i+1:]...)
+// Buy buys up to n levels (n<0 = as many as affordable). Returns levels bought.
+func (w *World) Buy(u Upg, n int) int {
+	bought := 0
+	oldMax := w.maxHP()
+	for (n < 0 || bought < n) && !w.Maxed(u) {
+		c := w.UpgCost(u, w.lv[u])
+		if w.cash < c {
+			break
+		}
+		w.cash -= c
+		w.lv[u]++
+		bought++
+		if w.rng.Float64() < w.stat(UFree) && !w.Maxed(u) {
+			w.lv[u]++
+			w.addText(TowerPos.Add(Vec{0, -50}), "FREE UPGRADE!", color.RGBA{120, 255, 160, 255}, false)
+		}
+		if bought > 5000 {
 			break
 		}
 	}
-	w.burst(t.Pos, color.RGBA{200, 200, 200, 255}, 16, 100, 2.5)
-	w.sfx(SfxCoin)
+	if bought > 0 {
+		if u == UHealth {
+			w.hp = math.Min(w.maxHP(), w.hp+w.maxHP()-oldMax)
+		}
+		w.recoil = 0.3
+	}
+	return bought
 }
 
-func (w *World) CanStartWave() bool { return !w.over && len(w.queue) == 0 }
+// cost of buying n levels (n<0 = max affordable); returns cost and count
+func (w *World) BulkCost(u Upg, n int) (float64, int) {
+	total, cnt := 0.0, 0
+	l := w.lv[u]
+	for (n < 0 || cnt < n) && !(upgDefs[u].Max > 0 && l >= upgDefs[u].Max) {
+		c := w.UpgCost(u, l)
+		if n < 0 && total+c > w.cash {
+			break
+		}
+		total += c
+		cnt++
+		l++
+		if cnt > 5000 {
+			break
+		}
+	}
+	if n < 0 && cnt == 0 && !w.Maxed(u) {
+		return w.UpgCost(u, w.lv[u]), 1
+	}
+	return total, cnt
+}
 
-func (w *World) StartWave() {
-	if !w.CanStartWave() {
-		return
+// ---------- Waves ----------
+
+func (w *World) nextWave() {
+	if w.wave > 0 {
+		inc := math.Floor(w.stat(UWaveCash))
+		cap := 200 * cashScale(w.wave) * w.meta.CashMul()
+		interest := math.Floor(math.Min(w.cash*w.stat(UInterest), cap))
+		bonus := math.Floor(5 * cashScale(w.wave) * w.meta.CashMul())
+		total := inc + interest + bonus
+		w.cash += total
+		w.addText(TowerPos.Add(Vec{0, -80}), "WAVE "+itoa(w.wave)+" CLEARED  +$"+fmtNum(total), color.RGBA{120, 255, 200, 255}, true)
+		if w.wave > w.meta.Best[w.tier] {
+			w.meta.Best[w.tier] = w.wave
+		}
 	}
 	w.wave++
-	w.inWave = true
+	w.waveT = 0
+	w.waveFlash = 2.2
 	w.queue = w.buildWave(w.wave)
-	w.spawnT = 0.3
-	w.waveFlash = 2.5
 	if w.wave%10 == 0 {
 		w.sfx(SfxBossDie)
-	} else {
+	} else if w.wave > 1 {
 		w.sfx(SfxWave)
 	}
 }
 
 func (w *World) buildWave(n int) []Spawn {
-	r := rand.New(rand.NewSource(int64(n*7919 + w.sector*31)))
+	r := rand.New(rand.NewSource(int64(n*7919 + w.tier*131)))
 	var q []Spawn
-	count := 7 + int(float64(n)*0.9)
-	if count > 45 {
-		count = 45
+	count := 8 + int(float64(n)*1.0)
+	if count > 80 {
+		count = 80
 	}
-	gap := math.Max(0.32, 0.75-float64(n)*0.006)
+	spread := 17.0
 	if n%10 == 0 {
-		esc := count / 2
-		for i := 0; i < esc; i++ {
-			q = append(q, Spawn{EDrone, gap})
-		}
-		bosses := 1 + n/50
+		bosses := 1 + n/40
 		for i := 0; i < bosses; i++ {
-			q = append(q, Spawn{EBoss, 1.5})
+			q = append(q, Spawn{EBoss, 0.5 + float64(i)*2})
 		}
-		return q
-	}
-	if n%4 == 0 && n >= 4 {
-		for i := 0; i < count*3; i++ {
-			q = append(q, Spawn{ESwarm, gap * 0.33})
-		}
-		return q
+		count /= 2
 	}
 	for i := 0; i < count; i++ {
-		k := EDrone
+		k := EGrunt
 		roll := r.Float64()
 		switch {
-		case n >= 3 && roll < 0.25:
-			k = EDart
-		case n >= 6 && roll < 0.42:
-			k = EBrute
-		case n >= 9 && roll < 0.58:
-			k = ESplitter
+		case n >= 3 && roll < 0.2:
+			k = ERunner
+		case n >= 6 && roll < 0.32:
+			k = ETank
+		case n >= 8 && roll < 0.44:
+			k = EGunner
 		}
-		if n%5 == 0 && n >= 5 && i%2 == 0 {
-			k = EBrute
+		q = append(q, Spawn{k, float64(i) / float64(count) * spread})
+	}
+	if n%5 == 0 && n >= 5 {
+		for i := 0; i < count; i++ {
+			q = append(q, Spawn{ESwarm, 4 + r.Float64()*10})
 		}
-		d := gap
-		if k == EBrute {
-			d *= 1.3
+	}
+	// sort by time
+	for i := 1; i < len(q); i++ {
+		for j := i; j > 0 && q[j].At < q[j-1].At; j-- {
+			q[j], q[j-1] = q[j-1], q[j]
 		}
-		q = append(q, Spawn{k, d})
 	}
 	return q
 }
 
-func (w *World) spawn(k EnemyKind, dist float64) *Enemy {
+func (w *World) spawn(k EnemyKind) {
 	def := enemyDefs[k]
-	sec := sectors[w.sector]
-	hp := def.HP * hpScale(w.wave) * sec.HPMul
-	if w.wave > 45 { // waves stop growing in count, grow in toughness instead
-		hp *= 1 + float64(w.wave-45)*0.02
+	tm := tierDefs[w.tier].HPMul
+	// random point on arena border
+	var p Vec
+	per := 2 * (ArenaW + ArenaH)
+	d := w.rng.Float64() * per
+	switch {
+	case d < ArenaW:
+		p = Vec{ArenaX + d, ArenaY - 10}
+	case d < ArenaW+ArenaH:
+		p = Vec{ArenaX + ArenaW + 10, ArenaY + d - ArenaW}
+	case d < 2*ArenaW+ArenaH:
+		p = Vec{ArenaX + d - ArenaW - ArenaH, ArenaY + ArenaH + 10}
+	default:
+		p = Vec{ArenaX - 10, ArenaY + d - 2*ArenaW - ArenaH}
+	}
+	hp := def.HP * hpScale(w.wave) * tm
+	if w.wave > 60 {
+		hp *= 1 + float64(w.wave-60)*0.03
 	}
 	e := &Enemy{
-		Kind: k, Dist: dist, HP: hp, MaxHP: hp,
-		Speed: def.Speed * (1 + math.Min(float64(w.wave), 120)*0.003),
-		Gold:  def.Gold * goldScale(w.wave) * sec.GoldMul * w.meta.GoldMul(),
-		Armor: def.Armor, Size: def.Size, SlowF: 1, Boss: k == EBoss,
-		Spin: w.rng.Float64() * 6,
+		Kind: k, Pos: p, HP: hp, MaxHP: hp,
+		Dmg:   def.Dmg * dmgScale(w.wave) * math.Sqrt(tm),
+		Speed: def.Speed * (1 + math.Min(float64(w.wave), 100)*0.004) * (0.9 + w.rng.Float64()*0.2),
+		Cash:  def.Cash * cashScale(w.wave) * (1 + 0.5*float64(w.tier)),
+		Size:  def.Size, SlowF: 1, Boss: k == EBoss, Ranged: k == EGunner,
+		Spin: w.rng.Float64() * 6, AtkCD: 0.5,
 	}
-	e.Pos = w.posAt(dist)
 	w.enemies = append(w.enemies, e)
-	return e
-}
-
-func (w *World) Orbital(p Vec) bool {
-	if !w.meta.Has("orbital") || w.orbitalCD > 0 {
-		return false
-	}
-	w.orbitalCD = 40
-	dmg := enemyDefs[EDrone].HP * hpScale(w.wave) * sectors[w.sector].HPMul * 12
-	rad := 2.6 * Tile
-	for _, e := range w.enemies {
-		if !e.Dead && e.Pos.Dist(p) < rad+e.Size {
-			w.damage(e, dmg, nil, true)
-		}
-	}
-	w.shake = 14
-	for i := 0; i < 3; i++ {
-		w.parts = append(w.parts, Particle{Pos: p, Life: 0.5 + float64(i)*0.2, Max: 0.5 + float64(i)*0.2, Size: rad * (1 + float64(i)*0.3), Col: color.RGBA{255, 160, 60, 255}, Ring: true})
-	}
-	w.burst(p, color.RGBA{255, 200, 80, 255}, 80, 400, 4)
-	w.burst(p, color.RGBA{255, 80, 40, 255}, 50, 250, 5)
-	w.beams = append(w.beams, Beam{Pts: []Vec{{p.X, MapY}, p}, Life: 0.35, Max: 0.35, Col: color.RGBA{255, 220, 150, 255}, W: 22})
-	w.sfx(SfxBoom)
-	return true
-}
-
-func (w *World) Overclock() bool {
-	if !w.meta.Has("overclock") || w.overclockCD > 0 {
-		return false
-	}
-	w.overclockT = 8
-	w.overclockCD = 55
-	for _, t := range w.towers {
-		w.ring(t.Pos, color.RGBA{255, 255, 255, 255}, 30)
-	}
-	w.sfx(SfxUpgrade)
-	return true
 }
 
 // ---------- Simulation ----------
@@ -458,39 +439,88 @@ func (w *World) Step() {
 		return
 	}
 	w.time += dt
-	if w.overclockT > 0 {
-		w.overclockT -= dt
-	}
-	if w.overclockCD > 0 {
-		w.overclockCD -= dt
-	}
-	if w.orbitalCD > 0 {
-		w.orbitalCD -= dt
-	}
+	w.waveT += dt
 	if w.waveFlash > 0 {
 		w.waveFlash -= dt
 	}
-	if w.leakFlash > 0 {
-		w.leakFlash -= dt
+	if w.hurtFlash > 0 {
+		w.hurtFlash -= dt
+	}
+	if w.recoil > 0 {
+		w.recoil -= dt
+	}
+	for len(w.queue) > 0 && w.queue[0].At <= w.waveT {
+		w.spawn(w.queue[0].Kind)
+		w.queue = w.queue[1:]
+	}
+	if w.waveT >= WaveLen {
+		w.nextWave()
 	}
 
-	// spawning
-	if len(w.queue) > 0 {
-		w.spawnT -= dt
-		for len(w.queue) > 0 && w.spawnT <= 0 {
-			s := w.queue[0]
-			w.queue = w.queue[1:]
-			w.spawn(s.Kind, 0)
-			if len(w.queue) > 0 {
-				w.spawnT += w.queue[0].Delay
-			}
+	// regen + shield
+	mh := w.maxHP()
+	w.hp = math.Min(mh, w.hp+w.stat(URegen)*dt)
+	if ms := w.maxShield(); ms > 0 {
+		if w.shieldT > 0 {
+			w.shieldT -= dt
+		} else {
+			w.shield = math.Min(ms, w.shield+ms*0.12*dt)
 		}
 	}
 
-	// enemies
+	w.updateEnemies()
+	w.updateTower()
+	w.updateModules()
+	w.updateProjs()
+
+	n := 0
+	for _, e := range w.enemies {
+		if !e.Dead {
+			w.enemies[n] = e
+			n++
+		}
+	}
+	for i := n; i < len(w.enemies); i++ {
+		w.enemies[i] = nil
+	}
+	w.enemies = w.enemies[:n]
+
+	if w.meta.AutoBuy && w.meta.Has("w_auto") {
+		w.autoT += dt
+		if w.autoT >= 0.5 {
+			w.autoT = 0
+			w.autoBuy()
+		}
+	}
+	w.updateFX()
+}
+
+func (w *World) autoBuy() {
+	best := Upg(-1)
+	bc := math.Inf(1)
+	for u := Upg(0); u < NumUpg; u++ {
+		if !w.meta.AutoTab[upgDefs[u].Tab] || w.Maxed(u) {
+			continue
+		}
+		if c := w.UpgCost(u, w.lv[u]); c < bc {
+			bc, best = c, u
+		}
+	}
+	if best >= 0 && w.cash >= bc {
+		w.Buy(best, 1)
+	}
+}
+
+func (w *World) updateEnemies() {
 	for _, e := range w.enemies {
 		if e.Dead {
 			continue
+		}
+		if e.Hit > 0 {
+			e.Hit -= dt
+		}
+		if e.OrbT > 0 {
+			e.OrbT -= dt
 		}
 		if e.SlowT > 0 {
 			e.SlowT -= dt
@@ -498,57 +528,179 @@ func (w *World) Step() {
 				e.SlowF = 1
 			}
 		}
-		if e.Hit > 0 {
-			e.Hit -= dt
+		e.Spin += dt * 2
+		to := TowerPos.Sub(e.Pos)
+		d := to.Len()
+		stop := TowerR + e.Size
+		if e.Ranged {
+			stop = 200
 		}
-		e.Spin += dt * (1 + e.Speed)
-		e.Dist += e.Speed * Tile * e.SlowF * dt
-		e.Pos = w.posAt(e.Dist)
-		if e.Dist >= w.pathLen {
-			e.Dead = true
-			loss := 1
-			if e.Boss {
-				loss = 5
-			}
-			w.lives -= loss
-			w.leakFlash = 0.5
-			w.shake = math.Max(w.shake, 6)
-			w.burst(e.Pos, color.RGBA{255, 40, 40, 255}, 20, 160, 3)
-			w.sfx(SfxLeak)
-			if w.lives <= 0 {
-				w.lives = 0
-				w.over = true
+		if d > stop {
+			step := e.Speed * e.SlowF * dt
+			e.Pos = e.Pos.Add(to.Norm().Mul(math.Min(step, d-stop)))
+		} else {
+			e.AtkCD -= dt
+			if e.AtkCD <= 0 {
+				if e.Ranged {
+					e.AtkCD = 2
+					w.projs = append(w.projs, &Proj{Pos: e.Pos, Vel: to.Norm().Mul(210), Dmg: e.Dmg, Kind: 2, Col: enemyDefs[e.Kind].Col, Life: 4})
+				} else {
+					e.AtkCD = 1
+					w.hurt(e.Dmg)
+					if th := w.stat(UThorns); th > 0 {
+						w.damage(e, w.dmg()*th, false, true)
+					}
+					w.burst(TowerPos.Add(to.Norm().Mul(-TowerR)), enemyDefs[e.Kind].Col, 6, 90, 2)
+				}
 			}
 		}
 	}
-
-	// towers
-	for _, t := range w.towers {
-		w.updateTower(t)
+	// singularity pull
+	if w.holeT > 0 {
+		w.holeT -= dt
+		lv := float64(w.meta.Mod("hole"))
+		for _, e := range w.enemies {
+			if e.Dead {
+				continue
+			}
+			d := w.holePos.Sub(e.Pos)
+			if d.Len() < 150 {
+				if !e.Boss {
+					e.Pos = e.Pos.Add(d.Norm().Mul(math.Min(d.Len(), 130*dt)))
+				}
+				w.damage(e, 2.5*(1+0.25*(lv-1))*w.dmg()*dt, false, true)
+			}
+		}
 	}
+}
 
-	// projectiles
+func (w *World) hurt(d float64) {
+	d *= 1 - w.stat(UDefense)
+	if w.shield > 0 {
+		a := math.Min(w.shield, d)
+		w.shield -= a
+		d -= a
+	}
+	w.shieldT = 4
+	if d <= 0 {
+		return
+	}
+	w.hp -= d
+	w.hurtFlash = 0.25
+	if d > w.maxHP()*0.02 {
+		w.shake = math.Max(w.shake, 3)
+	}
+	w.sfx(SfxHurt)
+	if w.hp <= 0 {
+		w.hp = 0
+		w.over = true
+		w.shake = 18
+		w.burst(TowerPos, color.RGBA{255, 255, 255, 255}, 120, 420, 4)
+		w.burst(TowerPos, color.RGBA{60, 200, 255, 255}, 80, 300, 5)
+		w.sfx(SfxBoom)
+	}
+}
+
+func (w *World) nearest(p Vec, r float64, skip map[*Enemy]bool) *Enemy {
+	var best *Enemy
+	bd := r
+	for _, e := range w.enemies {
+		if e.Dead || skip[e] {
+			continue
+		}
+		if d := e.Pos.Dist(p) - e.Size; d < bd {
+			bd, best = d, e
+		}
+	}
+	return best
+}
+
+func (w *World) updateTower() {
+	w.atkCD -= dt
+	r := w.rng_()
+	tg := w.nearest(TowerPos, r, nil)
+	if tg != nil {
+		want := math.Atan2(tg.Pos.Y-TowerPos.Y, tg.Pos.X-TowerPos.X)
+		diff := math.Remainder(want-w.angle, 2*math.Pi)
+		w.angle += diff * math.Min(1, dt*18)
+	}
+	if w.atkCD > 0 || tg == nil {
+		return
+	}
+	w.atkCD = 1 / w.stat(URate)
+	w.fire(tg)
+	if w.rng.Float64() < w.stat(UMulti) {
+		extra := 1 + w.lv[UMulti]/10
+		skip := map[*Enemy]bool{tg: true}
+		for i := 0; i < extra; i++ {
+			t2 := w.nearest(TowerPos, r, skip)
+			if t2 == nil {
+				break
+			}
+			skip[t2] = true
+			w.fire(t2)
+		}
+	}
+	w.recoil = math.Max(w.recoil, 0.08)
+	w.sfx(SfxShoot)
+}
+
+func (w *World) fire(tg *Enemy) {
+	dir := tg.Pos.Sub(TowerPos).Norm()
+	b := 0
+	if w.rng.Float64() < w.stat(UBounce) {
+		b = 1 + w.lv[UBounce]/10
+	}
+	w.projs = append(w.projs, &Proj{Pos: TowerPos.Add(dir.Mul(TowerR)), Target: tg, Dmg: w.dmg(), Speed: 720, Bounce: b, Kind: 0, Col: color.RGBA{60, 230, 255, 255}, Life: 3})
+}
+
+func (w *World) updateProjs() {
 	for _, p := range w.projs {
 		if p.Dead {
 			continue
 		}
-		dest := p.Last
-		if p.Target != nil && !p.Target.Dead {
-			dest = p.Target.Pos
-			p.Last = dest
-		}
-		d := dest.Sub(p.Pos)
-		step := p.Speed * dt
-		if d.Len() <= step+4 {
+		p.Life -= dt
+		if p.Life <= 0 {
 			p.Dead = true
-			w.impact(p, dest)
-		} else {
-			p.Pos = p.Pos.Add(d.Norm().Mul(step))
+			continue
+		}
+		if len(p.Trail) > 6 {
+			p.Trail = p.Trail[1:]
+		}
+		p.Trail = append(p.Trail, p.Pos)
+		switch p.Kind {
+		case 2: // enemy shot
+			p.Pos = p.Pos.Add(p.Vel.Mul(dt))
+			if p.Pos.Dist(TowerPos) < TowerR {
+				p.Dead = true
+				w.hurt(p.Dmg)
+				w.burst(p.Pos, p.Col, 6, 80, 2)
+			}
+		default:
+			if p.Target == nil || p.Target.Dead {
+				p.Target = w.nearest(p.Pos, 300, nil)
+				if p.Target == nil {
+					p.Dead = true
+					continue
+				}
+			}
+			d := p.Target.Pos.Sub(p.Pos)
+			step := p.Speed * dt
+			if d.Len() <= step+p.Target.Size {
+				p.Dead = true
+				w.impact(p, p.Target)
+			} else {
+				if p.Kind == 1 {
+					// missiles steer
+					want := d.Norm().Mul(p.Speed)
+					p.Vel = p.Vel.Add(want.Sub(p.Vel).Mul(math.Min(1, dt*6)))
+					p.Pos = p.Pos.Add(p.Vel.Mul(dt))
+				} else {
+					p.Pos = p.Pos.Add(d.Norm().Mul(step))
+				}
+			}
 		}
 	}
-
-	// cleanup
-	w.enemies = filterEnemies(w.enemies)
 	n := 0
 	for _, p := range w.projs {
 		if !p.Dead {
@@ -557,237 +709,273 @@ func (w *World) Step() {
 		}
 	}
 	w.projs = w.projs[:n]
+}
 
-	// wave end
-	if w.inWave && len(w.queue) == 0 && len(w.enemies) == 0 && !w.over {
-		w.waveClear()
+func (w *World) impact(p *Proj, e *Enemy) {
+	if p.Kind == 1 {
+		for _, o := range w.enemies {
+			if !o.Dead && o.Pos.Dist(e.Pos) < p.Splash+o.Size {
+				w.damage(o, p.Dmg, true, false)
+			}
+		}
+		w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.3, Max: 0.3, Size: p.Splash, Col: p.Col, Ring: true})
+		w.burst(e.Pos, p.Col, 12, 150, 3)
+		w.sfx(SfxHit)
+		return
 	}
-	if !w.inWave && w.meta.AutoWave && !w.over {
-		w.autoT += dt
-		if w.autoT > 1.2 {
-			w.autoT = 0
-			w.StartWave()
+	w.damage(e, p.Dmg, true, false)
+	w.spark(e.Pos, p.Col)
+	if !e.Dead && w.rng.Float64() < w.stat(UKnock) && !e.Boss {
+		e.Pos = e.Pos.Add(e.Pos.Sub(TowerPos).Norm().Mul(26))
+	}
+	// arc discharge
+	if lv := w.meta.Mod("chain"); lv > 0 && w.rng.Float64() < 0.1+0.02*float64(lv-1) {
+		hit := map[*Enemy]bool{e: true}
+		cur := e
+		pts := []Vec{e.Pos}
+		cd := p.Dmg * 0.6 * (1 + 0.1*float64(lv-1))
+		for i := 0; i < 2+lv/4; i++ {
+			nx := w.nearest(cur.Pos, 160, hit)
+			if nx == nil {
+				break
+			}
+			hit[nx] = true
+			pts = append(pts, nx.Pos)
+			w.damage(nx, cd, false, false)
+			cur = nx
+		}
+		if len(pts) > 1 {
+			w.beams = append(w.beams, Beam{Pts: jagged(pts, w.rng), Life: 0.18, Max: 0.18, Col: modDefs[1].Col, W: 2.5})
+			w.sfx(SfxZap)
 		}
 	}
+	if p.Bounce > 0 {
+		nx := w.nearest(e.Pos, 180, map[*Enemy]bool{e: true})
+		if nx != nil {
+			w.projs = append(w.projs, &Proj{Pos: e.Pos, Target: nx, Dmg: p.Dmg * 0.75, Speed: p.Speed, Bounce: p.Bounce - 1, Col: color.RGBA{150, 255, 255, 255}, Life: 2})
+		}
+	}
+}
 
-	// auto upgrader
-	if w.meta.AutoUpg && w.meta.Has("autoupg") {
-		w.autoUpgT += dt
-		if w.autoUpgT > 0.4 {
-			w.autoUpgT = 0
-			var best *Tower
-			bc := math.Inf(1)
-			for _, t := range w.towers {
-				if c := w.upgradeCost(t); c < bc {
-					bc, best = c, t
+func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool) {
+	if e.Dead {
+		return
+	}
+	crit := false
+	if canCrit && w.rng.Float64() < w.stat(UCritC) {
+		d *= w.stat(UCritF)
+		crit = true
+	}
+	e.HP -= d
+	e.Hit = 0.08
+	w.dmgDealt += d
+	if ls := w.stat(ULifesteal); ls > 0 {
+		w.hp = math.Min(w.maxHP(), w.hp+math.Min(d*ls, w.maxHP()*0.01))
+	}
+	if w.meta.Set.DmgNums && !quiet && len(w.texts) < 80 && (crit || w.rng.Float64() < 0.25) {
+		c := color.RGBA{220, 230, 255, 255}
+		if crit {
+			c = color.RGBA{255, 230, 80, 255}
+		}
+		w.texts = append(w.texts, FloatText{Pos: e.Pos.Add(Vec{w.rng.Float64()*16 - 8, -e.Size}), Text: fmtNum(d), Life: 0.6, Col: c, Big: false})
+	}
+	if e.HP <= 0 {
+		w.kill(e)
+	}
+}
+
+func (w *World) kill(e *Enemy) {
+	e.Dead = true
+	w.kills++
+	w.meta.Kills++
+	cash := e.Cash * w.stat(UCash)
+	w.cash += cash
+	def := enemyDefs[e.Kind]
+	w.burst(e.Pos, def.Col, int(5+e.Size), 50+e.Size*6, 2.5)
+	if e.Boss {
+		c := math.Floor((2 + float64(w.wave)/10) * tierDefs[w.tier].CoreMul)
+		w.runCores += c
+		w.addText(e.Pos.Add(Vec{0, -30}), "+"+fmtNum(c)+" CORES", color.RGBA{90, 230, 255, 255}, true)
+		w.shake = 12
+		w.burst(e.Pos, color.RGBA{255, 255, 255, 255}, 60, 320, 4)
+		w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.6, Max: 0.6, Size: 120, Col: def.Col, Ring: true})
+		w.sfx(SfxBossDie)
+	} else {
+		w.sfx(SfxPop)
+	}
+}
+
+// ---------- Modules ----------
+
+func (w *World) cd(id string, base, per, min float64) (bool, int) {
+	lv := w.meta.Mod(id)
+	if lv == 0 {
+		return false, 0
+	}
+	w.modCD[id] -= dt
+	if w.modCD[id] > 0 {
+		return false, lv
+	}
+	w.modCD[id] = math.Max(min, base-per*float64(lv-1))
+	return true, lv
+}
+
+func (w *World) ModCooldown(id string) (cur, max float64) {
+	lv := w.meta.Mod(id)
+	if lv == 0 {
+		return 0, 0
+	}
+	switch id {
+	case "nova":
+		max = math.Max(5, 12-0.35*float64(lv-1))
+	case "missile":
+		max = math.Max(2.5, 7-0.22*float64(lv-1))
+	case "shock":
+		max = math.Max(7, 16-0.45*float64(lv-1))
+	case "ray":
+		max = math.Max(10, 22-0.6*float64(lv-1))
+	case "hole":
+		max = math.Max(12, 26-0.7*float64(lv-1))
+	default:
+		return 0, 0
+	}
+	return math.Max(0, w.modCD[id]), max
+}
+
+func (w *World) updateModules() {
+	td := w.dmg()
+	r := w.rng_()
+	// orbitals (continuous)
+	if lv := w.meta.Mod("orbit"); lv > 0 {
+		w.orbAng += dt * 2.6
+		n := 2 + (lv-1)/4
+		od := 0.6 * (1 + 0.15*float64(lv-1)) * td
+		for i := 0; i < n; i++ {
+			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
+			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(74))
+			for _, e := range w.enemies {
+				if !e.Dead && e.OrbT <= 0 && e.Pos.Dist(p) < e.Size+10 {
+					e.OrbT = 0.35
+					w.damage(e, od, false, false)
+					w.spark(e.Pos, modDefs[0].Col)
 				}
 			}
-			if best != nil && w.gold >= bc {
-				w.Upgrade(best)
-				w.sfx(SfxUpgrade)
-			}
 		}
 	}
-
-	w.updateFX()
-}
-
-func filterEnemies(es []*Enemy) []*Enemy {
-	n := 0
-	for _, e := range es {
-		if !e.Dead {
-			es[n] = e
-			n++
-		}
-	}
-	for i := n; i < len(es); i++ {
-		es[i] = nil
-	}
-	return es[:n]
-}
-
-func (w *World) waveClear() {
-	w.inWave = false
-	w.autoT = 0
-	bonus := math.Floor(12 * goldScale(w.wave) * sectors[w.sector].GoldMul * w.meta.GoldMul())
-	cap := 400 * goldScale(w.wave) * sectors[w.sector].GoldMul
-	interest := math.Floor(math.Min(w.gold*w.meta.Interest(), cap))
-	w.gold += bonus + interest
-	mid := Vec{MapX + MapW/2, MapY + MapH/2 - 40}
-	w.addText(mid, "WAVE "+itoa(w.wave)+" CLEAR  +"+fmtNum(bonus+interest), color.RGBA{120, 255, 200, 255}, true)
-	for _, t := range w.towers {
-		if t.Kind == TMint {
-			inc := w.mintIncome(t)
-			w.gold += inc
-			t.Flash = 0.5
-			w.addText(t.Pos.Add(Vec{0, -20}), "+"+fmtNum(inc), color.RGBA{120, 255, 140, 255}, false)
-			w.burst(t.Pos, color.RGBA{120, 255, 140, 255}, 12, 90, 2.5)
-		}
-	}
-	if w.wave > w.meta.Best[w.sector] {
-		w.meta.Best[w.sector] = w.wave
-	}
-	w.sfx(SfxCoin)
-}
-
-func (w *World) inRange(t *Tower, r float64) []*Enemy {
-	var out []*Enemy
-	for _, e := range w.enemies {
-		if !e.Dead && e.Pos.Dist(t.Pos) <= r+e.Size*0.5 {
-			out = append(out, e)
-		}
-	}
-	return out
-}
-
-func (w *World) pickTarget(t *Tower, r float64) *Enemy {
-	var best *Enemy
-	bv := math.Inf(-1)
-	for _, e := range w.enemies {
-		if e.Dead {
-			continue
-		}
-		d := e.Pos.Dist(t.Pos)
-		if d > r+e.Size*0.5 {
-			continue
-		}
-		var v float64
-		switch t.Mode {
-		case 0:
-			v = e.Dist
-		case 1:
-			v = -e.Dist
-		case 2:
-			v = e.HP
-		case 3:
-			v = -d
-		}
-		if v > bv {
-			bv, best = v, e
-		}
-	}
-	return best
-}
-
-func (w *World) updateTower(t *Tower) {
-	if t.Flash > 0 {
-		t.Flash -= dt
-	}
-	if t.Pulse > 0 {
-		t.Pulse -= dt
-	}
-	def := towerDefs[t.Kind]
-	r := w.towerRange(t)
-	switch t.Kind {
-	case TMint:
-		t.Angle += dt
-		return
-	case TLaser:
-		if t.Lock == nil || t.Lock.Dead || t.Lock.Pos.Dist(t.Pos) > r+t.Lock.Size*0.5 {
-			nt := w.pickTarget(t, r)
-			if nt != t.Lock {
-				t.Ramp = 0
-			}
-			t.Lock = nt
-		}
-		if t.Lock == nil {
-			t.Ramp = math.Max(0, t.Ramp-dt*2)
-			return
-		}
-		t.Ramp = math.Min(4, t.Ramp+dt*1.2*w.meta.RateMul())
-		t.Angle = math.Atan2(t.Lock.Pos.Y-t.Pos.Y, t.Lock.Pos.X-t.Pos.X)
-		mult := 1.0
-		if w.overclockT > 0 {
-			mult = 2
-		}
-		w.damage(t.Lock, w.towerDmg(t)*(1+t.Ramp)*dt*mult, t, true)
-		if w.rng.Float64() < 0.3 {
-			w.spark(t.Lock.Pos, def.Col)
-		}
-		return
-	}
-	if t.CD > 0 {
-		t.CD -= dt
-		return
-	}
-	if t.Kind == TFrost {
-		targets := w.inRange(t, r)
-		if len(targets) == 0 {
-			return
-		}
-		t.CD = 1 / w.towerRate(t)
-		t.Pulse = 0.4
-		dmg := w.towerDmg(t)
-		sl := w.slowFor(t)
-		for _, e := range targets {
-			f := 1 - sl
-			if e.Boss {
-				f = 1 - sl*0.5
-			}
-			if f < e.SlowF || e.SlowT <= 0 {
-				e.SlowF = math.Min(f, e.SlowF)
-			}
-			e.SlowT = 1.6
-			w.damage(e, dmg, t, false)
-		}
-		w.parts = append(w.parts, Particle{Pos: t.Pos, Life: 0.45, Max: 0.45, Size: r, Col: def.Col, Ring: true})
-		w.sfx(SfxFrost)
-		return
-	}
-	tg := w.pickTarget(t, r)
-	if tg == nil {
-		return
-	}
-	t.Angle = math.Atan2(tg.Pos.Y-t.Pos.Y, tg.Pos.X-t.Pos.X)
-	t.CD = 1 / w.towerRate(t)
-	t.Pulse = 0.12
-	dir := Vec{math.Cos(t.Angle), math.Sin(t.Angle)}
-	muzzle := t.Pos.Add(dir.Mul(18))
-	switch t.Kind {
-	case TBlaster:
-		w.projs = append(w.projs, &Proj{Pos: muzzle, Target: tg, Last: tg.Pos, Speed: 640, Dmg: w.towerDmg(t), Src: t, Col: def.Col})
-		w.sfx(SfxShoot)
-	case TCannon:
-		w.projs = append(w.projs, &Proj{Pos: muzzle, Target: tg, Last: tg.Pos, Speed: 380, Dmg: w.towerDmg(t), Splash: 1.25 * Tile, Src: t, Col: def.Col})
-		w.sfx(SfxCannon)
-	case TTesla:
-		hit := map[*Enemy]bool{}
-		cur := tg
-		pts := []Vec{t.Pos.Add(Vec{0, -14})}
-		dmg := w.towerDmg(t)
-		for i := 0; i < w.chainsFor(t) && cur != nil; i++ {
-			hit[cur] = true
-			pts = append(pts, cur.Pos)
-			w.damage(cur, dmg, t, false)
-			dmg *= 0.85
-			var nx *Enemy
-			nd := 2.2 * Tile
+	if ok, lv := w.cd("nova", 12, 0.35, 5); ok {
+		if w.nearest(TowerPos, r, nil) != nil {
+			sl := math.Min(0.8, 0.4+0.02*float64(lv-1))
 			for _, e := range w.enemies {
-				if !e.Dead && !hit[e] {
-					if d := e.Pos.Dist(cur.Pos); d < nd {
-						nd, nx = d, e
+				if !e.Dead && e.Pos.Dist(TowerPos) < r+e.Size {
+					f := 1 - sl
+					if e.Boss {
+						f = 1 - sl*0.5
+					}
+					e.SlowF = math.Min(e.SlowF, f)
+					e.SlowT = 3
+					w.damage(e, td*(1+0.2*float64(lv-1)), false, true)
+				}
+			}
+			w.parts = append(w.parts, Particle{Pos: TowerPos, Life: 0.6, Max: 0.6, Size: r, Col: modDefs[2].Col, Ring: true})
+			w.burst(TowerPos, modDefs[2].Col, 30, r*1.5, 2.5)
+			w.sfx(SfxFrost)
+		} else {
+			w.modCD["nova"] = 0.5
+		}
+	}
+	if ok, lv := w.cd("missile", 7, 0.22, 2.5); ok {
+		n := 2 + (lv-1)/3
+		any := false
+		for i := 0; i < n; i++ {
+			tg := w.nearest(TowerPos, r*1.6, nil)
+			if len(w.enemies) > 0 {
+				tg = w.enemies[w.rng.Intn(len(w.enemies))]
+			}
+			if tg == nil || tg.Dead {
+				continue
+			}
+			any = true
+			a := w.rng.Float64() * 2 * math.Pi
+			w.projs = append(w.projs, &Proj{Pos: TowerPos, Vel: Vec{math.Cos(a), math.Sin(a)}.Mul(260), Target: tg, Dmg: td * 1.6 * (1 + 0.2*float64(lv-1)), Speed: 420, Splash: 48, Kind: 1, Col: modDefs[3].Col, Life: 4})
+		}
+		if any {
+			w.sfx(SfxMissile)
+		} else {
+			w.modCD["missile"] = 0.5
+		}
+	}
+	if ok, lv := w.cd("shock", 16, 0.45, 7); ok {
+		if w.nearest(TowerPos, r, nil) != nil {
+			for _, e := range w.enemies {
+				if !e.Dead && e.Pos.Dist(TowerPos) < r+e.Size {
+					w.damage(e, td*3*(1+0.25*float64(lv-1)), false, true)
+					if !e.Boss && !e.Dead {
+						e.Pos = e.Pos.Add(e.Pos.Sub(TowerPos).Norm().Mul(90))
 					}
 				}
 			}
-			cur = nx
+			w.shockT = 0.5
+			for i := 0; i < 3; i++ {
+				w.parts = append(w.parts, Particle{Pos: TowerPos, Life: 0.4 + float64(i)*0.15, Max: 0.4 + float64(i)*0.15, Size: r * (1 + float64(i)*0.15), Col: modDefs[4].Col, Ring: true})
+			}
+			w.shake = math.Max(w.shake, 8)
+			w.sfx(SfxBoom)
+		} else {
+			w.modCD["shock"] = 0.5
 		}
-		w.beams = append(w.beams, Beam{Pts: jagged(pts, w.rng), Life: 0.18, Max: 0.18, Col: def.Col, W: 2.5})
-		w.sfx(SfxZap)
-	case TRail:
-		end := t.Pos.Add(dir.Mul(r))
-		dmg := w.towerDmg(t)
+	}
+	if ok, _ := w.cd("ray", 22, 0.6, 10); ok {
+		if w.nearest(TowerPos, r*1.3, nil) != nil {
+			w.rayT = 3
+			w.rayAng = w.angle
+			w.sfx(SfxLaser)
+		} else {
+			w.modCD["ray"] = 0.5
+		}
+	}
+	if w.rayT > 0 {
+		lv := float64(w.meta.Mod("ray"))
+		w.rayT -= dt
+		w.rayAng += dt * 2 * math.Pi / 3
+		dir := Vec{math.Cos(w.rayAng), math.Sin(w.rayAng)}
+		end := TowerPos.Add(dir.Mul(r * 1.3))
 		for _, e := range w.enemies {
-			if e.Dead {
+			if !e.Dead && segDist(e.Pos, TowerPos, end) < e.Size+8 {
+				w.damage(e, td*6*(1+0.25*(lv-1))*dt, false, true)
+				if w.rng.Float64() < 0.2 {
+					w.spark(e.Pos, modDefs[6].Col)
+				}
+			}
+		}
+	}
+	if ok, _ := w.cd("hole", 26, 0.7, 12); ok {
+		// densest enemy
+		var best *Enemy
+		bn := 0
+		for _, e := range w.enemies {
+			if e.Dead || e.Pos.Dist(TowerPos) > r*1.4 {
 				continue
 			}
-			if segDist(e.Pos, t.Pos, end) < e.Size+6 {
-				w.damage(e, dmg, t, true)
+			c := 0
+			for _, o := range w.enemies {
+				if o.Pos.Dist(e.Pos) < 120 {
+					c++
+				}
+			}
+			if c > bn {
+				bn, best = c, e
 			}
 		}
-		w.beams = append(w.beams, Beam{Pts: []Vec{muzzle, end}, Life: 0.3, Max: 0.3, Col: def.Col, W: 5})
-		w.burst(muzzle, def.Col, 8, 160, 2)
-		w.shake = math.Max(w.shake, 2)
-		w.sfx(SfxRail)
+		if best != nil {
+			w.holePos = best.Pos
+			w.holeT = 4
+			w.sfx(SfxBoom)
+		} else {
+			w.modCD["hole"] = 0.5
+		}
+	}
+	if w.shockT > 0 {
+		w.shockT -= dt
 	}
 }
 
@@ -797,8 +985,7 @@ func segDist(p, a, b Vec) float64 {
 	if l2 == 0 {
 		return p.Dist(a)
 	}
-	t := ((p.X-a.X)*ab.X + (p.Y-a.Y)*ab.Y) / l2
-	t = math.Max(0, math.Min(1, t))
+	t := math.Max(0, math.Min(1, ((p.X-a.X)*ab.X+(p.Y-a.Y)*ab.Y)/l2))
 	return p.Dist(a.Add(ab.Mul(t)))
 }
 
@@ -806,11 +993,10 @@ func jagged(pts []Vec, r *rand.Rand) []Vec {
 	out := []Vec{pts[0]}
 	for i := 1; i < len(pts); i++ {
 		a, b := pts[i-1], pts[i]
-		segs := 4
 		n := b.Sub(a)
 		perp := Vec{-n.Y, n.X}.Norm()
-		for s := 1; s < segs; s++ {
-			f := float64(s) / float64(segs)
+		for s := 1; s < 4; s++ {
+			f := float64(s) / 4
 			out = append(out, a.Add(n.Mul(f)).Add(perp.Mul((r.Float64()-0.5)*14)))
 		}
 		out = append(out, b)
@@ -818,81 +1004,10 @@ func jagged(pts []Vec, r *rand.Rand) []Vec {
 	return out
 }
 
-func (w *World) impact(p *Proj, at Vec) {
-	if p.Splash > 0 {
-		for _, e := range w.enemies {
-			if !e.Dead && e.Pos.Dist(at) <= p.Splash+e.Size*0.5 {
-				w.damage(e, p.Dmg, p.Src, false)
-			}
-		}
-		w.parts = append(w.parts, Particle{Pos: at, Life: 0.3, Max: 0.3, Size: p.Splash, Col: p.Col, Ring: true})
-		w.burst(at, p.Col, 14, 150, 3)
-		w.shake = math.Max(w.shake, 1.5)
-	} else if p.Target != nil && !p.Target.Dead {
-		w.damage(p.Target, p.Dmg, p.Src, false)
-		w.spark(at, p.Col)
-	}
-}
-
-func (w *World) damage(e *Enemy, dmg float64, src *Tower, pierce bool) {
-	if e.Dead {
-		return
-	}
-	crit := false
-	if src != nil && src.Kind != TLaser && w.rng.Float64() < w.meta.Crit() {
-		dmg *= 3
-		crit = true
-	}
-	if !pierce {
-		dmg *= 1 - e.Armor
-	}
-	e.HP -= dmg
-	e.Hit = 0.08
-	if crit && dmg > e.MaxHP*0.05 {
-		w.addText(e.Pos.Add(Vec{0, -e.Size}), fmtNum(dmg)+"!", color.RGBA{255, 255, 120, 255}, false)
-	}
-	if e.HP <= 0 {
-		w.kill(e, src)
-	}
-}
-
-func (w *World) kill(e *Enemy, src *Tower) {
-	e.Dead = true
-	w.kills++
-	w.meta.TotalKills++
-	if src != nil {
-		src.Kills++
-	}
-	w.gold += e.Gold
-	def := enemyDefs[e.Kind]
-	w.burst(e.Pos, def.Col, int(6+e.Size), 60+e.Size*6, 2.5)
-	if e.Kind == ESplitter {
-		for i := 0; i < 2; i++ {
-			c := w.spawn(EShard, math.Max(0, e.Dist-float64(i)*14))
-			c.HP = e.MaxHP * 0.3
-			c.MaxHP = c.HP
-		}
-	}
-	if e.Boss {
-		cores := math.Floor((1+float64(w.wave)/10)*sectors[w.sector].CoreMul) * 1
-		w.runCores += cores
-		w.addText(e.Pos.Add(Vec{0, -30}), "+"+fmtNum(cores)+" CORES", color.RGBA{90, 230, 255, 255}, true)
-		w.shake = 12
-		w.burst(e.Pos, color.RGBA{255, 255, 255, 255}, 60, 320, 4)
-		w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.6, Max: 0.6, Size: 120, Col: def.Col, Ring: true})
-		w.sfx(SfxBossDie)
-	} else {
-		w.sfx(SfxPop)
-	}
-	if len(w.texts) < 60 && (e.Boss || w.rng.Float64() < 0.5) {
-		w.addText(e.Pos, "+"+fmtNum(e.Gold), color.RGBA{255, 215, 70, 255}, false)
-	}
-}
-
 // ---------- FX ----------
 
 func (w *World) burst(p Vec, c color.RGBA, n int, speed, size float64) {
-	for i := 0; i < n && len(w.parts) < 1800; i++ {
+	for i := 0; i < n && len(w.parts) < 1600; i++ {
 		a := w.rng.Float64() * math.Pi * 2
 		s := speed * (0.3 + w.rng.Float64()*0.7)
 		l := 0.3 + w.rng.Float64()*0.5
@@ -901,10 +1016,6 @@ func (w *World) burst(p Vec, c color.RGBA, n int, speed, size float64) {
 }
 
 func (w *World) spark(p Vec, c color.RGBA) { w.burst(p, c, 3, 90, 1.8) }
-
-func (w *World) ring(p Vec, c color.RGBA, r float64) {
-	w.parts = append(w.parts, Particle{Pos: p, Life: 0.35, Max: 0.35, Size: r, Col: c, Ring: true})
-}
 
 func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 	l := 0.9
@@ -938,7 +1049,7 @@ func (w *World) updateFX() {
 		if t.Big {
 			t.Pos.Y -= 12 * dt
 		} else {
-			t.Pos.Y -= 40 * dt
+			t.Pos.Y -= 45 * dt
 		}
 		w.texts[n] = *t
 		n++
@@ -960,44 +1071,10 @@ func (w *World) updateFX() {
 	}
 }
 
-// ---------- Run summary ----------
+// ---------- Rewards ----------
 
 func (w *World) PendingCores() float64 {
-	cleared := w.wave
-	if w.inWave {
-		cleared--
-	}
-	return math.Floor((coresForWave(cleared, w.sector)+w.runCores)*w.meta.CoreMul())
-}
-
-func (w *World) ToSave() *RunSave {
-	rs := &RunSave{Sector: w.sector, Wave: w.wave, Gold: w.gold, Lives: w.lives, Cores: w.runCores, Kills: w.kills}
-	if w.inWave {
-		rs.Wave--
-	}
-	for _, t := range w.towers {
-		rs.Towers = append(rs.Towers, TowerSave{t.Kind, t.GX, t.GY, t.Level, t.Spent, t.Kills, t.Mode})
-	}
-	return rs
-}
-
-func LoadWorld(m *Meta, rs *RunSave, sfx func(Sfx)) *World {
-	w := NewWorld(m, rs.Sector, sfx)
-	w.wave, w.gold, w.lives, w.runCores, w.kills = rs.Wave, rs.Gold, rs.Lives, rs.Cores, rs.Kills
-	for _, ts := range rs.Towers {
-		if ts.GX < 0 || ts.GY < 0 || ts.GX >= GridW || ts.GY >= GridH || w.grid[ts.GX][ts.GY] != nil {
-			continue
-		}
-		t := &Tower{Kind: ts.Kind, GX: ts.GX, GY: ts.GY, Pos: gridCenter(ts.GX, ts.GY), Level: ts.Level, Spent: ts.Spent, Kills: ts.Kills, Mode: ts.Mode, Angle: -math.Pi / 2}
-		w.towers = append(w.towers, t)
-		w.grid[ts.GX][ts.GY] = t
-	}
-	return w
-}
-
-// sorted copy of towers by y for drawing
-func (w *World) sortedTowers() []*Tower {
-	out := append([]*Tower(nil), w.towers...)
-	sort.Slice(out, func(i, j int) bool { return out[i].GY < out[j].GY })
-	return out
+	wv := float64(w.wave - 1)
+	base := math.Floor(0.6 * math.Pow(math.Max(0, wv), 1.35))
+	return math.Floor((base*tierDefs[w.tier].CoreMul + w.runCores) * w.stat(UCoreBonus) * w.meta.CoreMul())
 }
