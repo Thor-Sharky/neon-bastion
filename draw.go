@@ -176,6 +176,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	screen.DrawImage(g.fx, op)
 	g.glow(g.fx, screen, 1.0)
 
+	g.drawLock(screen, w)
 	for _, e := range w.enemies {
 		g.drawEnemyHP(screen, e)
 	}
@@ -592,6 +593,10 @@ func (g *Game) drawPanel(screen *ebiten.Image) {
 		mono(screen, "BUY +"+itoa(cnt), 10, b.X+b.W/2, b.Y+12, map[bool]color.RGBA{true: colText, false: colDim}[afford], AlignC)
 	}
 
+	tb := targetBtn()
+	g.hbtn(screen, tb, "", 12, colBad, true, false)
+	mono(screen, "TARGET [T]", 9, tb.X+16, tb.Y+tb.H/2, colDim, AlignL)
+	mono(screen, "< "+tgtNames[g.meta.TargetMode]+" >", 16, tb.X+tb.W/2+40, tb.Y+tb.H/2, colText, AlignC)
 	a, b := panelBottomBtns()
 	g.hbtn(screen, a, "", 12, colGold, has, false)
 	if !has {
@@ -668,7 +673,7 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 		"COMMAND HUB on permanent upgrades, powerful\n" +
 		"MODULES and harder TIERS with bigger rewards."
 	drawText(dst, left, 14, false, r.X+30, r.Y+82, colText, AlignL)
-	keys := [][2]string{{"1/2/3", "Switch tab"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}}
+	keys := [][2]string{{"1/2/3", "Switch tab"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}}
 	for i, k := range keys {
 		y := r.Y + 96 + float64(i)*34
 		kx := r.X + 520

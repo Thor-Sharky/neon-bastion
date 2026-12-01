@@ -49,7 +49,8 @@ type Enemy struct {
 	Hit    float64
 	SlowF  float64
 	SlowT  float64
-	OrbT   float64
+	OrbT    float64
+	Pending float64 // damage already in flight toward this enemy
 	Spin   float64
 	Age    float64
 	Dead   bool
@@ -70,6 +71,7 @@ type Proj struct {
 	Life   float64
 	Dead   bool
 	Trail  []Vec
+	Pend   float64 // damage reserved on Target
 }
 
 type Particle struct {
@@ -167,6 +169,7 @@ type World struct {
 	beams   []Beam
 
 	atkCD   float64
+	lock    *Enemy
 	barrel  int
 	angle   float64
 	recoil  float64
@@ -648,25 +651,95 @@ func (w *World) nearest(p Vec, r float64, skip map[*Enemy]bool) *Enemy {
 	return best
 }
 
+// ---------- Targeting ----------
+//
+// The tower locks onto one enemy and keeps firing at it until it dies or leaves
+// range. Every bolt in flight reserves its damage on its target ("Pending"), so
+// the tower never wastes shots on an enemy that is already going to die and
+// moves on to the next one instead.
+
+const (
+	TgtClosest = iota
+	TgtWeakest
+	TgtStrongest
+	TgtBoss
+	NumTgt
+)
+
+var tgtNames = []string{"CLOSEST", "WEAKEST", "STRONGEST", "BOSS FIRST"}
+
+func (e *Enemy) doomed() bool { return e.Pending >= e.HP }
+
+func (w *World) inRange(e *Enemy, r float64) bool {
+	return !e.Dead && e.Pos.Dist(TowerPos)-e.Size <= r
+}
+
+// score ranks a candidate under the current targeting mode (higher is better).
+func (w *World) score(e *Enemy) float64 {
+	d := e.Pos.Dist(TowerPos)
+	switch w.meta.TargetMode {
+	case TgtWeakest:
+		return -(e.HP - e.Pending)
+	case TgtStrongest:
+		return e.HP - e.Pending
+	case TgtBoss:
+		s := -d
+		if e.Boss {
+			s += 1e9
+		} else if e.Ranged || e.Kind == ETank {
+			s += 1e6
+		}
+		return s
+	}
+	return -d
+}
+
+func (w *World) pickTarget(r float64, skip map[*Enemy]bool) *Enemy {
+	var best *Enemy
+	bs := math.Inf(-1)
+	for _, e := range w.enemies {
+		if skip[e] || !w.inRange(e, r) || e.doomed() {
+			continue
+		}
+		if sc := w.score(e); sc > bs {
+			bs, best = sc, e
+		}
+	}
+	return best
+}
+
 func (w *World) updateTower() {
 	w.atkCD -= dt
 	r := w.rng_()
-	tg := w.nearest(TowerPos, r, nil)
-	if tg != nil {
-		want := math.Atan2(tg.Pos.Y-TowerPos.Y, tg.Pos.X-TowerPos.X)
+	l := w.lock
+	if l != nil && (l.Dead || !w.inRange(l, r) || l.doomed()) {
+		l = nil
+	}
+	// in Boss First mode, break off as soon as a boss comes into range
+	if l != nil && w.meta.TargetMode == TgtBoss && !l.Boss {
+		if b := w.pickTarget(r, nil); b != nil && b.Boss {
+			l = b
+		}
+	}
+	if l == nil {
+		l = w.pickTarget(r, nil)
+	}
+	w.lock = l
+	if l != nil {
+		want := math.Atan2(l.Pos.Y-TowerPos.Y, l.Pos.X-TowerPos.X)
 		diff := math.Remainder(want-w.angle, 2*math.Pi)
 		w.angle += diff * math.Min(1, dt*18)
 	}
-	if w.atkCD > 0 || tg == nil {
+	if w.atkCD > 0 || l == nil {
 		return
 	}
 	w.atkCD = 1 / w.stat(URate)
-	w.fire(tg)
+	w.fire(l)
 	if w.rng.Float64() < w.stat(UMulti) {
 		extra := 1 + w.lv[UMulti]/10
-		skip := map[*Enemy]bool{tg: true}
+		skip := map[*Enemy]bool{l: true}
 		for i := 0; i < extra; i++ {
-			t2 := w.nearest(TowerPos, r, skip)
+			t2 := w.pickTarget(r, skip)
 			if t2 == nil {
 				break
 			}
@@ -679,6 +752,37 @@ func (w *World) updateTower() {
 	w.sfx(SfxShoot)
 }
 
+// reserve / release a bolt's damage on its target
+func (w *World) reserve(p *Proj, e *Enemy) {
+	p.Target = e
+	if e != nil {
+		e.Pending += p.Dmg
+		p.Pend = p.Dmg
+	}
+}
+
+func (w *World) release(p *Proj) {
+	if p.Target != nil && p.Pend > 0 {
+		p.Target.Pending = math.Max(0, p.Target.Pending-p.Pend)
+	}
+	p.Pend = 0
+}
+
+// retarget finds a live, not-yet-doomed enemy near p for a bolt whose target died.
+func (w *World) retarget(p Vec, r float64, skip *Enemy) *Enemy {
+	var best *Enemy
+	bd := r
+	for _, e := range w.enemies {
+		if e.Dead || e == skip || e.doomed() {
+			continue
+		}
+		if d := e.Pos.Dist(p) - e.Size; d < bd {
+			bd, best = d, e
+		}
+	}
+	return best
+}
+
 func (w *World) fire(tg *Enemy) {
 	dir := tg.Pos.Sub(TowerPos).Norm()
 	b := 0
@@ -689,7 +793,9 @@ func (w *World) fire(tg *Enemy) {
 	w.barrel = 1 - w.barrel
 	side := float64(w.barrel*2 - 1)
 	perp := Vec{-dir.Y, dir.X}.Mul(side * 11)
-	w.projs = append(w.projs, &Proj{Pos: TowerPos.Add(dir.Mul(44)).Add(perp), Target: tg, Dmg: w.dmg(), Speed: 720, Bounce: b, Kind: 0, Col: color.RGBA{60, 230, 255, 255}, Life: 3})
+	pr := &Proj{Pos: TowerPos.Add(dir.Mul(44)).Add(perp), Dmg: w.dmg(), Speed: 720, Bounce: b, Kind: 0, Col: color.RGBA{60, 230, 255, 255}, Life: 3}
+	w.reserve(pr, tg)
+	w.projs = append(w.projs, pr)
 }
 
 func (w *World) updateProjs() {
@@ -700,6 +806,7 @@ func (w *World) updateProjs() {
 		p.Life -= dt
 		if p.Life <= 0 {
 			p.Dead = true
+			w.release(p)
 			continue
 		}
 		if len(p.Trail) > 6 {
@@ -716,8 +823,16 @@ func (w *World) updateProjs() {
 			}
 		default:
 			if p.Target == nil || p.Target.Dead {
-				p.Target = w.nearest(p.Pos, 300, nil)
-				if p.Target == nil {
+				w.release(p)
+				var nt *Enemy
+				if p.Kind == 0 {
+					nt = w.retarget(p.Pos, 300, nil)
+					w.reserve(p, nt)
+				} else {
+					nt = w.nearest(p.Pos, 300, nil)
+					p.Target = nt
+				}
+				if nt == nil {
 					p.Dead = true
 					continue
 				}
@@ -726,6 +841,7 @@ func (w *World) updateProjs() {
 			step := p.Speed * dt
 			if d.Len() <= step+p.Target.Size {
 				p.Dead = true
+				w.release(p)
 				w.impact(p, p.Target)
 			} else {
 				if p.Kind == 1 {
@@ -790,9 +906,11 @@ func (w *World) impact(p *Proj, e *Enemy) {
 		}
 	}
 	if p.Bounce > 0 {
-		nx := w.nearest(e.Pos, 180, map[*Enemy]bool{e: true})
+		nx := w.retarget(e.Pos, 180, e)
 		if nx != nil {
-			w.projs = append(w.projs, &Proj{Pos: e.Pos, Target: nx, Dmg: p.Dmg * 0.75, Speed: p.Speed, Bounce: p.Bounce - 1, Col: color.RGBA{150, 255, 255, 255}, Life: 2})
+			bp := &Proj{Pos: e.Pos, Dmg: p.Dmg * 0.75, Speed: p.Speed, Bounce: p.Bounce - 1, Col: color.RGBA{150, 255, 255, 255}, Life: 2}
+			w.reserve(bp, nx)
+			w.projs = append(w.projs, bp)
 		}
 	}
 }

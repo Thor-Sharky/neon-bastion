@@ -363,6 +363,9 @@ func (g *Game) updateGame() {
 	if jp(ebiten.KeyF) {
 		g.cycleSpeed()
 	}
+	if jp(ebiten.KeyT) {
+		g.cycleTarget()
+	}
 	for i, k := range []ebiten.Key{ebiten.Key1, ebiten.Key2, ebiten.Key3} {
 		if jp(k) {
 			g.tab = i
@@ -402,6 +405,12 @@ func (g *Game) updateGame() {
 		g.lastSaveW = w.wave
 		g.saveAll()
 	}
+}
+
+func (g *Game) cycleTarget() {
+	g.meta.TargetMode = (g.meta.TargetMode + 1) % NumTgt
+	g.w.lock = nil
+	g.sfx(SfxClick)
 }
 
 func (g *Game) cycleSpeed() {
@@ -475,6 +484,10 @@ func (g *Game) gameClick() {
 		g.sfx(SfxClick)
 		return
 	}
+	if targetBtn().In(mx, my) {
+		g.cycleTarget()
+		return
+	}
 	a, b := panelBottomBtns()
 	if a.In(mx, my) {
 		if !g.meta.Has("w_auto") {
@@ -534,6 +547,8 @@ func buyBtn(i int) R    { return R{PX + 10 + float64(i)*62, 104, 58, 28} }
 func autoTabBtn() R     { return R{PX + 266, 104, 164, 28} }
 func upgRow(i int) R    { return R{PX + 10, 142 + float64(i)*70, 420, 64} }
 func upgBtn(i int) R    { r := upgRow(i); return R{r.X + r.W - 140, r.Y + 8, 132, r.H - 16} }
+func targetBtn() R { return R{PX + 10, 634, 420, 32} }
+
 func panelBottomBtns() (R, R) {
 	return R{PX + 10, 672, 206, 40}, R{PX + 224, 672, 206, 40}
 }

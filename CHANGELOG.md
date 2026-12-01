@@ -3,6 +3,14 @@
 Every update is published as its own GitHub Release with a downloadable `NeonBastion.exe`:
 https://github.com/Thor-Sharky/neon-bastion/releases
 
+## v2.5.0
+Targeting system remastered.
+- Target lock: the tower stays on one enemy until it dies or leaves range, instead of re-picking the nearest enemy every shot (it used to drop nearly dead enemies when another one walked closer).
+- No overkill: every bolt in flight reserves its damage on its target. Once enough damage is on the way to kill an enemy, the tower moves to the next one instead of wasting shots. Multishot, Ricochet bounces and retargeting bolts follow the same rule.
+- Targeting modes, switchable with the new TARGET bar in the upgrade panel or the T key: Closest, Weakest (finish enemies off), Strongest, Boss First (bosses, then gunners and tanks). The choice is saved.
+- Lock-on reticle marks the tower's current target.
+- Automated tests cover target lock, overkill prevention, damage reservation and every mode.
+
 ## v2.4.0
 - Pixel-art interface to match the sprites: pixel fonts (Silkscreen for labels and numbers, Pixelify Sans for descriptions), panels and buttons with stepped pixel corners, hard edges and beveled highlight/shadow rows, and solid pixel corner studs.
 - Text is snapped to whole pixels and to the font's 8px grid so it stays crisp.

@@ -282,3 +282,21 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		drawSprite(glow, img, e.Pos.X, e.Pos.Y, size, rot, hc, ebiten.BlendLighter)
 	}
 }
+
+// lock-on reticle: pixel corner brackets that tighten onto the tower's current target
+func (g *Game) drawLock(dst *ebiten.Image, w *World) {
+	e := w.lock
+	if e == nil || e.Dead {
+		return
+	}
+	c := colBad
+	r := snap(e.Size*1.9 + 4 + 3*math.Sin(g.t*8))
+	l := math.Max(6, r*0.5)
+	x, y := snap(e.Pos.X), snap(e.Pos.Y)
+	for _, s := range [][2]float64{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
+		cx, cy := x+s[0]*r, y+s[1]*r
+		rect(dst, math.Min(cx, cx-s[0]*l), cy-1, l, 3, c)
+		rect(dst, cx-1, math.Min(cy, cy-s[1]*l), 3, l, c)
+	}
+	rect(dst, x-1, y-1, 3, 3, alpha(c, 0.8))
+}

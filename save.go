@@ -50,6 +50,7 @@ type Meta struct {
 	AutoBuy    bool
 	AutoTab    [3]bool
 	Speed      int
+	TargetMode int
 	Set        Settings
 	Run        *RunSave
 }
