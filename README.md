@@ -1,7 +1,7 @@
 # Neon Bastion — Incremental Tower Defense
 
 One tower. Endless waves. Exponential upgrades.
-A standalone Windows desktop game (Go + Ebitengine). Just run `build/NeonBastion.exe`.
+A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBastion-vX.Y.Z.exe` from [Releases](https://github.com/Thor-Sharky/neon-bastion/releases). Every version stays available there.
 
 ![Game](build/screenshot-game.png)
 

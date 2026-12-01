@@ -1,3 +1,7 @@
 neontd
 *.prof
 /build/icon.png
+
+# built executables are published as GitHub Releases
+build/*.exe
+dist/
