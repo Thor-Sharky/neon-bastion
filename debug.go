@@ -40,11 +40,18 @@ func (g *Game) debugUpdate() {
 		}
 		g.w.Buy(URange, 6)
 		g.w.Buy(UCritC, 6)
+		g.w.Buy(UMulti, 16)
+		g.w.Buy(UDefense, 18)
+		g.w.Buy(URegen, 10)
 		g.w.cash = 1234
-		g.w.wave = 18
+		g.cashShown = 1234
+		g.w.wave = 19
+		g.w.nextWave()
 		g.meta.Speed = 3
-	case 160:
+	case 120:
 		pendingShot = "game"
+	case 150:
+		pendingShot = "game2"
 	case 170:
 		g.tab = 1
 		g.mx, g.my = 1100, 290

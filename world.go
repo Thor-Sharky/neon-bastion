@@ -50,6 +50,7 @@ type Enemy struct {
 	SlowT  float64
 	OrbT   float64
 	Spin   float64
+	Age    float64
 	Dead   bool
 	Boss   bool
 	Ranged bool
@@ -77,6 +78,9 @@ type Particle struct {
 	Size     float64
 	Col      color.RGBA
 	Ring     bool
+	Shard    bool
+	Rot      float64
+	RotV     float64
 }
 
 type FloatText struct {
@@ -93,6 +97,26 @@ type Beam struct {
 	Max  float64
 	Col  color.RGBA
 	W    float64
+}
+
+// Event is a visual cue emitted by the simulation for the renderer (grid ripples, coins...).
+type EvKind int
+
+const (
+	EvShot EvKind = iota
+	EvHit
+	EvKill
+	EvBlast
+	EvPull
+	EvBossDie
+	EvCoin
+	EvHurt
+)
+
+type Event struct {
+	Kind EvKind
+	Pos  Vec
+	Mag  float64
 }
 
 type Spawn struct {
@@ -162,6 +186,8 @@ type World struct {
 	over      bool
 	autoT     float64
 	dmgDealt  float64
+
+	events []Event
 
 	sfx func(Sfx)
 	rng *rand.Rand
@@ -529,6 +555,7 @@ func (w *World) updateEnemies() {
 			}
 		}
 		e.Spin += dt * 2
+		e.Age += dt
 		to := TowerPos.Sub(e.Pos)
 		d := to.Len()
 		stop := TowerR + e.Size
@@ -558,6 +585,7 @@ func (w *World) updateEnemies() {
 	// singularity pull
 	if w.holeT > 0 {
 		w.holeT -= dt
+		w.emit(EvPull, w.holePos, 1)
 		lv := float64(w.meta.Mod("hole"))
 		for _, e := range w.enemies {
 			if e.Dead {
@@ -587,6 +615,7 @@ func (w *World) hurt(d float64) {
 	}
 	w.hp -= d
 	w.hurtFlash = 0.25
+	w.emit(EvHurt, TowerPos, d/w.maxHP())
 	if d > w.maxHP()*0.02 {
 		w.shake = math.Max(w.shake, 3)
 	}
@@ -597,6 +626,8 @@ func (w *World) hurt(d float64) {
 		w.shake = 18
 		w.burst(TowerPos, color.RGBA{255, 255, 255, 255}, 120, 420, 4)
 		w.burst(TowerPos, color.RGBA{60, 200, 255, 255}, 80, 300, 5)
+		w.shatter(TowerPos, color.RGBA{60, 230, 255, 255}, 26, 30)
+		w.emit(EvBossDie, TowerPos, 2)
 		w.sfx(SfxBoom)
 	}
 }
@@ -642,6 +673,7 @@ func (w *World) updateTower() {
 		}
 	}
 	w.recoil = math.Max(w.recoil, 0.08)
+	w.emit(EvShot, TowerPos, 1)
 	w.sfx(SfxShoot)
 }
 
@@ -720,11 +752,13 @@ func (w *World) impact(p *Proj, e *Enemy) {
 		}
 		w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.3, Max: 0.3, Size: p.Splash, Col: p.Col, Ring: true})
 		w.burst(e.Pos, p.Col, 12, 150, 3)
+		w.emit(EvBlast, e.Pos, 0.6)
 		w.sfx(SfxHit)
 		return
 	}
 	w.damage(e, p.Dmg, true, false)
 	w.spark(e.Pos, p.Col)
+	w.emit(EvHit, e.Pos, 1)
 	if !e.Dead && w.rng.Float64() < w.stat(UKnock) && !e.Boss {
 		e.Pos = e.Pos.Add(e.Pos.Sub(TowerPos).Norm().Mul(26))
 	}
@@ -791,7 +825,13 @@ func (w *World) kill(e *Enemy) {
 	cash := e.Cash * w.stat(UCash)
 	w.cash += cash
 	def := enemyDefs[e.Kind]
-	w.burst(e.Pos, def.Col, int(5+e.Size), 50+e.Size*6, 2.5)
+	w.burst(e.Pos, def.Col, int(4+e.Size*0.6), 50+e.Size*6, 2.2)
+	w.shatter(e.Pos, def.Col, e.Size, 3+int(e.Size/4))
+	w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.25, Max: 0.25, Size: e.Size * 2.2, Col: def.Col, Ring: true})
+	w.emit(EvKill, e.Pos, e.Size)
+	if w.rng.Float64() < 0.35 || e.Boss {
+		w.emit(EvCoin, e.Pos, cash)
+	}
 	if e.Boss {
 		c := math.Floor((2 + float64(w.wave)/10) * tierDefs[w.tier].CoreMul)
 		w.runCores += c
@@ -799,6 +839,11 @@ func (w *World) kill(e *Enemy) {
 		w.shake = 12
 		w.burst(e.Pos, color.RGBA{255, 255, 255, 255}, 60, 320, 4)
 		w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.6, Max: 0.6, Size: 120, Col: def.Col, Ring: true})
+		w.shatter(e.Pos, colWhite, 20, 24)
+		w.emit(EvBossDie, e.Pos, 1)
+		for i := 0; i < 12; i++ {
+			w.emit(EvCoin, e.Pos, cash/12)
+		}
 		w.sfx(SfxBossDie)
 	} else {
 		w.sfx(SfxPop)
@@ -878,6 +923,7 @@ func (w *World) updateModules() {
 			}
 			w.parts = append(w.parts, Particle{Pos: TowerPos, Life: 0.6, Max: 0.6, Size: r, Col: modDefs[2].Col, Ring: true})
 			w.burst(TowerPos, modDefs[2].Col, 30, r*1.5, 2.5)
+			w.emit(EvBlast, TowerPos, 1.2)
 			w.sfx(SfxFrost)
 		} else {
 			w.modCD["nova"] = 0.5
@@ -915,6 +961,7 @@ func (w *World) updateModules() {
 				}
 			}
 			w.shockT = 0.5
+			w.emit(EvBlast, TowerPos, 3)
 			for i := 0; i < 3; i++ {
 				w.parts = append(w.parts, Particle{Pos: TowerPos, Life: 0.4 + float64(i)*0.15, Max: 0.4 + float64(i)*0.15, Size: r * (1 + float64(i)*0.15), Col: modDefs[4].Col, Ring: true})
 			}
@@ -1006,6 +1053,22 @@ func jagged(pts []Vec, r *rand.Rand) []Vec {
 
 // ---------- FX ----------
 
+func (w *World) emit(k EvKind, p Vec, mag float64) {
+	if len(w.events) < 400 {
+		w.events = append(w.events, Event{k, p, mag})
+	}
+}
+
+// shatter breaks an enemy outline into spinning shards.
+func (w *World) shatter(p Vec, c color.RGBA, size float64, n int) {
+	for i := 0; i < n && len(w.parts) < 1700; i++ {
+		a := w.rng.Float64() * math.Pi * 2
+		s := 60 + w.rng.Float64()*160
+		l := 0.5 + w.rng.Float64()*0.5
+		w.parts = append(w.parts, Particle{Pos: p, Vel: Vec{math.Cos(a) * s, math.Sin(a) * s}, Life: l, Max: l, Size: size * (0.35 + w.rng.Float64()*0.4), Col: c, Shard: true, Rot: a, RotV: (w.rng.Float64() - 0.5) * 18})
+	}
+}
+
 func (w *World) burst(p Vec, c color.RGBA, n int, speed, size float64) {
 	for i := 0; i < n && len(w.parts) < 1600; i++ {
 		a := w.rng.Float64() * math.Pi * 2
@@ -1035,6 +1098,7 @@ func (w *World) updateFX() {
 		}
 		p.Pos = p.Pos.Add(p.Vel.Mul(dt))
 		p.Vel = p.Vel.Mul(0.93)
+		p.Rot += p.RotV * dt
 		w.parts[n] = *p
 		n++
 	}

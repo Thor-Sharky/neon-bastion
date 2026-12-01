@@ -1,0 +1,260 @@
+package main
+
+import (
+	"image/color"
+	"math"
+
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+// powerTier grows with total upgrade levels and drives the tower's visual evolution.
+func (w *World) powerTier() int {
+	tot := 0
+	for _, l := range w.lv {
+		tot += l
+	}
+	t := tot / 35
+	if t > 6 {
+		t = 6
+	}
+	return t
+}
+
+func (w *World) bossAlive() bool {
+	for _, e := range w.enemies {
+		if e.Boss && !e.Dead {
+			return true
+		}
+	}
+	return false
+}
+
+var tierCols = []color.RGBA{
+	{90, 230, 255, 255},  // cyan
+	{80, 200, 255, 255},  // azure
+	{150, 140, 255, 255}, // violet
+	{220, 110, 255, 255}, // magenta
+	{255, 120, 200, 255}, // rose
+	{255, 190, 90, 255},  // amber
+	{255, 240, 160, 255}, // radiant gold
+}
+
+func arc(dst *ebiten.Image, cx, cy, r, a0, a1, w float64, c color.RGBA) {
+	n := int(math.Max(3, (a1-a0)*r/6))
+	pts := make([]Vec, 0, n+1)
+	for i := 0; i <= n; i++ {
+		a := a0 + (a1-a0)*float64(i)/float64(n)
+		pts = append(pts, Vec{cx + math.Cos(a)*r, cy + math.Sin(a)*r})
+	}
+	strokePoly(dst, pts, float32(w), c, false)
+}
+
+func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
+	if w.over {
+		return
+	}
+	x, y := TowerPos.X, TowerPos.Y
+	pt := w.powerTier()
+	c := tierCols[pt]
+	accent := tierCols[(pt+2)%len(tierCols)]
+	if w.hurtFlash > 0 {
+		c = lerpC(c, colBad, w.hurtFlash*3)
+	}
+	t := g.t
+	R := 30 + float64(pt)*1.5
+
+	// death ray
+	if w.rayT > 0 {
+		dir := Vec{math.Cos(w.rayAng), math.Sin(w.rayAng)}
+		end := TowerPos.Add(dir.Mul(w.rng_() * 1.3))
+		f := math.Min(1, w.rayT)
+		line(dst, TowerPos, end, 26*f, alpha(modDefs[6].Col, 0.25))
+		line(dst, TowerPos, end, 10*f, modDefs[6].Col)
+		line(dst, TowerPos, end, 3, colWhite)
+		circle(dst, end.X, end.Y, 10*f, alpha(colWhite, 0.8))
+	}
+	// orbital blades with motion trails
+	if lv := w.meta.Mod("orbit"); lv > 0 {
+		n := 2 + (lv-1)/4
+		oc := modDefs[0].Col
+		for i := 0; i < n; i++ {
+			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
+			arc(dst, x, y, 74, a-0.5, a, 3, alpha(oc, 0.25))
+			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(74))
+			pts := regPoly(p.X, p.Y, 11, a*3, 3)
+			fillPoly(dst, pts, scaleC(oc, 0.35))
+			strokePoly(dst, pts, 2, oc, true)
+		}
+	}
+	// shield bubble as a hex lattice dome
+	if ms := w.maxShield(); ms > 0 && w.shield > 0 {
+		f := w.shield / ms
+		sc := modDefs[5].Col
+		circle(dst, x, y, 54, alpha(sc, 0.05*f))
+		strokePoly(dst, regPoly(x, y, 54, t*0.2, 6), float32(1.5+2*f), alpha(sc, 0.3+0.5*f), true)
+		strokePoly(dst, regPoly(x, y, 50, -t*0.25, 6), 1, alpha(sc, 0.25*f), true)
+	}
+	// power rings: one per tier, segmented and counter-rotating
+	for i := 0; i < pt; i++ {
+		r := R + 14 + float64(i)*7
+		sp := (0.4 + float64(i)*0.15) * float64(1-2*(i%2))
+		segs := 3 + i
+		rc := tierCols[i+1]
+		for s := 0; s < segs; s++ {
+			a := t*sp + float64(s)*2*math.Pi/float64(segs)
+			arc(dst, x, y, r, a, a+math.Pi/float64(segs)*0.9, 2, alpha(rc, 0.75))
+		}
+	}
+	// regen pulse
+	if w.lv[URegen] > 0 {
+		p := math.Mod(t*0.7, 1)
+		ringC(dst, x, y, R+p*40, 2*(1-p), alpha(colGood, 0.5*(1-p)))
+	}
+	// armor plates
+	plates := 0
+	if w.lv[UDefense] > 0 {
+		plates = 2 + w.lv[UDefense]/6
+		if plates > 6 {
+			plates = 6
+		}
+	}
+	for i := 0; i < plates; i++ {
+		a := float64(i)*math.Pi/3 + math.Pi/6
+		p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(R + 5))
+		pts := regPoly(p.X, p.Y, 7, a, 4)
+		fillPoly(dst, pts, color.RGBA{20, 40, 60, 255})
+		strokePoly(dst, pts, 1.5, alpha(colGood, 0.8), true)
+	}
+	// hull
+	strokePoly(dst, regPoly(x, y, R+8, t*0.3, 6), 2, alpha(c, 0.45), true)
+	fillPoly(dst, regPoly(x, y, R, math.Pi/6, 6), color.RGBA{10, 18, 40, 255})
+	strokePoly(dst, regPoly(x, y, R, math.Pi/6, 6), 3, c, true)
+	// inner facets light up with tier
+	for i := 0; i < 6; i++ {
+		a := float64(i)*math.Pi/3 + math.Pi/6
+		line(dst, TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(R*0.45)), TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(R*0.92)), 1, alpha(c, 0.25+0.08*float64(pt)))
+	}
+	strokePoly(dst, regPoly(x, y, R*0.6, -t*0.8, 6), 2, accent, true)
+
+	// barrels (multishot shows as extra barrels)
+	nb := 1 + w.lv[UMulti]/8
+	if nb > 4 {
+		nb = 4
+	}
+	rec := math.Min(10, math.Max(0, w.recoil)*40)
+	blen := 40.0 + float64(w.lv[URange])*0.4
+	for b := 0; b < nb; b++ {
+		off := (float64(b) - float64(nb-1)/2) * 0.22
+		a := w.angle + off
+		dir := Vec{math.Cos(a), math.Sin(a)}
+		tip := TowerPos.Add(dir.Mul(blen - rec))
+		line(dst, TowerPos.Add(dir.Mul(8)), tip, 9-float64(nb), c)
+		line(dst, TowerPos.Add(dir.Mul(8)), tip, 3, colWhite)
+		if w.recoil > 0.04 {
+			circle(dst, tip.X, tip.Y, 3+w.recoil*14, alpha(colWhite, 0.55))
+			circle(dst, tip.X, tip.Y, 6+w.recoil*18, alpha(c, 0.2))
+		}
+	}
+	// core
+	pulse := 1 + 0.15*math.Sin(t*4)
+	circle(dst, x, y, (8+float64(pt)*0.6)*pulse, alpha(accent, 0.35))
+	circle(dst, x, y, 5*pulse, colWhite)
+	// hp arc
+	f := w.hp / w.maxHP()
+	arc(dst, x, y, R+14+float64(pt)*7+6, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 3, lerpC(colBad, colGood, f))
+	if w.shockT > 0 {
+		circle(dst, x, y, 60, alpha(modDefs[4].Col, w.shockT))
+	}
+}
+
+// radar sweep and soft field inside the tower's range
+func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
+	r := w.rng_()
+	c := tierCols[w.powerTier()]
+	circle(dst, TowerPos.X, TowerPos.Y, r, alpha(c, 0.03))
+	for i := 0; i < 72; i += 2 {
+		a0 := float64(i)/72*math.Pi*2 + g.t*0.15
+		a1 := float64(i+1)/72*math.Pi*2 + g.t*0.15
+		line(dst, Vec{TowerPos.X + math.Cos(a0)*r, TowerPos.Y + math.Sin(a0)*r}, Vec{TowerPos.X + math.Cos(a1)*r, TowerPos.Y + math.Sin(a1)*r}, 1.5, alpha(c, 0.4))
+	}
+	sw := g.t * 1.4
+	for k := 0; k < 14; k++ {
+		a := sw - float64(k)*0.035
+		line(dst, TowerPos, TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(r)), 2, alpha(c, 0.07*(1-float64(k)/14)))
+	}
+	// blips on enemies the sweep just passed
+	for _, e := range w.enemies {
+		d := e.Pos.Sub(TowerPos)
+		if d.Len() > r {
+			continue
+		}
+		ea := math.Atan2(d.Y, d.X)
+		diff := math.Mod(sw-ea+20*math.Pi, 2*math.Pi)
+		if diff < 0.8 {
+			ringC(dst, e.Pos.X, e.Pos.Y, e.Size+4+diff*10, 1, alpha(c, 0.5*(1-diff/0.8)))
+		}
+	}
+}
+
+func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
+	def := enemyDefs[e.Kind]
+	// spawn warp-in
+	if e.Age < 0.4 {
+		f := e.Age / 0.4
+		ringC(dst, e.Pos.X, e.Pos.Y, e.Size*(3-2*f), 2, alpha(def.Col, 1-f))
+	}
+	// afterimages for fast movers
+	if e.Speed*e.SlowF > 70 {
+		dir := TowerPos.Sub(e.Pos).Norm()
+		for k := 1; k <= 3; k++ {
+			p := e.Pos.Sub(dir.Mul(float64(k) * 9))
+			pts := regPoly(p.X, p.Y, e.Size*(1-0.15*float64(k)), math.Atan2(dir.Y, dir.X), 3)
+			strokePoly(dst, pts, 1.5, alpha(def.Col, 0.35-0.1*float64(k)), true)
+		}
+	}
+	// boss aura
+	if e.Boss {
+		for k := 0; k < 3; k++ {
+			p := math.Mod(g.t*0.8+float64(k)/3, 1)
+			ringC(dst, e.Pos.X, e.Pos.Y, e.Size+p*40, 2, alpha(def.Col, 0.4*(1-p)))
+		}
+	}
+}
+
+// enemy draw scale: pop in on spawn, squash on hit
+func enemyScale(e *Enemy) float64 {
+	s := 1.0
+	if e.Age < 0.25 {
+		s = e.Age / 0.25
+	}
+	if e.Hit > 0 {
+		s *= 1 + e.Hit*3
+	}
+	return s
+}
+
+func (g *Game) drawScreenFX(dst *ebiten.Image) {
+	w := g.w
+	// cash orbs
+	for _, o := range g.orbs {
+		circle(dst, o.Pos.X, o.Pos.Y, 6, alpha(colGold, 0.25))
+		circle(dst, o.Pos.X, o.Pos.Y, 3.5, colGold)
+		circle(dst, o.Pos.X-1, o.Pos.Y-1, 1.5, colWhite)
+	}
+	// low hull warning
+	f := w.hp / w.maxHP()
+	if f < 0.35 && !w.over {
+		a := (0.35 - f) / 0.35 * (0.5 + 0.5*math.Sin(g.t*6))
+		for i := 0; i < 8; i++ {
+			k := float64(i)
+			c := alpha(colBad, a*0.08*(1-k/8))
+			rect(dst, ArenaX, ArenaY+k*6, ArenaW, 6, c)
+			rect(dst, ArenaX, ScreenH-(k+1)*6, ArenaW, 6, c)
+			rect(dst, ArenaX+k*6, ArenaY, 6, ArenaH, c)
+			rect(dst, ArenaX+ArenaW-(k+1)*6, ArenaY, 6, ArenaH, c)
+		}
+	}
+	if g.flash > 0 {
+		rect(dst, ArenaX, ArenaY, ArenaW, ArenaH, alpha(colWhite, g.flash*0.5))
+	}
+}

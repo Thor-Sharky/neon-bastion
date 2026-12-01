@@ -18,12 +18,6 @@ func makeArenaBG() *ebiten.Image {
 		f := float64(i) / 24
 		circle(img, TowerPos.X, TowerPos.Y, 700-f*620, alpha(color.RGBA{14, 20, 46, 255}, 0.18))
 	}
-	for x := 0.0; x <= ArenaW; x += 40 {
-		line(img, Vec{x, ArenaY}, Vec{x, ArenaY + ArenaH}, 1, alpha(colAccent, 0.05))
-	}
-	for y := ArenaY; y <= ArenaY+ArenaH; y += 40 {
-		line(img, Vec{0, y}, Vec{ArenaW, y}, 1, alpha(colAccent, 0.05))
-	}
 	for r := 80.0; r < 600; r += 80 {
 		ringC(img, TowerPos.X, TowerPos.Y, r, 1, alpha(colAccent, 0.06))
 	}
@@ -156,17 +150,14 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	op.GeoM.Translate(sx, sy)
 	screen.DrawImage(arenaBG, op)
 
-	// range ring
-	r := w.rng_()
-	for i := 0; i < 72; i += 2 {
-		a0 := float64(i)/72*math.Pi*2 + g.t*0.15
-		a1 := float64(i+1)/72*math.Pi*2 + g.t*0.15
-		line(screen, Vec{TowerPos.X + math.Cos(a0)*r + sx, TowerPos.Y + math.Sin(a0)*r + sy}, Vec{TowerPos.X + math.Cos(a1)*r + sx, TowerPos.Y + math.Sin(a1)*r + sy}, 1.5, alpha(colAccent, 0.35))
-	}
-	circle(screen, TowerPos.X+sx, TowerPos.Y+sy, r, alpha(colAccent, 0.025))
-
 	g.fx.Clear()
 	AA = false
+	gc := colAccent
+	if w.bossAlive() {
+		gc = lerpC(colAccent, colBad, 0.55+0.25*math.Sin(g.t*3))
+	}
+	g.grid.Draw(screen, g.fx, gc, Vec{}, g.t)
+	g.drawRangeField(screen, w)
 	g.drawWorld(g.fx, w)
 	AA = true
 	screen.DrawImage(g.fx, op)
@@ -180,9 +171,12 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 		size := 12.0
 		if t.Big {
 			size = 22
+		} else if t.Life > 0.45 {
+			size *= 1 + (t.Life-0.45)*4
 		}
 		mono(screen, t.Text, size, t.Pos.X, t.Pos.Y, alpha(t.Col, a), AlignC)
 	}
+	g.drawScreenFX(screen)
 	g.drawModuleHUD(screen)
 	g.drawBanners(screen)
 	g.drawTopBar(screen)
@@ -212,9 +206,10 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		ringC(fx, p.X, p.Y, 22, 3, modDefs[7].Col)
 	}
 	for _, e := range w.enemies {
+		g.drawEnemyFX(fx, e)
 		g.drawEnemy(fx, e)
 	}
-	g.drawTower(fx, w)
+	g.drawTowerEvolved(fx, w)
 	for _, p := range w.projs {
 		switch p.Kind {
 		case 1:
@@ -228,9 +223,10 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			circle(fx, p.Pos.X, p.Pos.Y, 3, p.Col)
 		default:
 			if len(p.Trail) > 1 {
-				line(fx, p.Trail[0], p.Pos, 3, alpha(p.Col, 0.6))
+				line(fx, p.Trail[0], p.Pos, 5, alpha(p.Col, 0.25))
+				line(fx, p.Trail[len(p.Trail)/2], p.Pos, 3, alpha(p.Col, 0.8))
 			}
-			circle(fx, p.Pos.X, p.Pos.Y, 2.5, colWhite)
+			circle(fx, p.Pos.X, p.Pos.Y, 3, colWhite)
 		}
 	}
 	for _, b := range w.beams {
@@ -240,6 +236,10 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	}
 	for _, p := range w.parts {
 		f := p.Life / p.Max
+		if p.Shard {
+			strokePoly(fx, regPoly(p.Pos.X, p.Pos.Y, p.Size, p.Rot, 3), 2, alpha(p.Col, math.Min(1, f*1.4)), true)
+			continue
+		}
 		if p.Ring {
 			rr := p.Size * (1 - f*f*0.7)
 			ringC(fx, p.Pos.X, p.Pos.Y, rr, 3*f+0.5, alpha(p.Col, f*0.9))
@@ -249,78 +249,13 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	}
 }
 
-func (g *Game) drawTower(dst *ebiten.Image, w *World) {
-	if w.over {
-		return
-	}
-	x, y := TowerPos.X, TowerPos.Y
-	c := colCore
-	if w.hurtFlash > 0 {
-		c = lerpC(c, colBad, w.hurtFlash*3)
-	}
-	// death ray
-	if w.rayT > 0 {
-		dir := Vec{math.Cos(w.rayAng), math.Sin(w.rayAng)}
-		end := TowerPos.Add(dir.Mul(w.rng_() * 1.3))
-		f := math.Min(1, w.rayT)
-		line(dst, TowerPos, end, 22*f, alpha(modDefs[6].Col, 0.3))
-		line(dst, TowerPos, end, 9*f, modDefs[6].Col)
-		line(dst, TowerPos, end, 3, colWhite)
-	}
-	// orbit blades
-	if lv := w.meta.Mod("orbit"); lv > 0 {
-		n := 2 + (lv-1)/4
-		for i := 0; i < n; i++ {
-			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
-			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(74))
-			pts := regPoly(p.X, p.Y, 10, a*3, 3)
-			fillPoly(dst, pts, scaleC(modDefs[0].Col, 0.3))
-			strokePoly(dst, pts, 2, modDefs[0].Col, true)
-		}
-		ringC(dst, x, y, 74, 1, alpha(modDefs[0].Col, 0.15))
-	}
-	// shield bubble
-	if ms := w.maxShield(); ms > 0 && w.shield > 0 {
-		f := w.shield / ms
-		ringC(dst, x, y, 50, 2+2*f, alpha(modDefs[5].Col, 0.3+0.5*f))
-		circle(dst, x, y, 50, alpha(modDefs[5].Col, 0.06*f))
-	}
-	// base
-	strokePoly(dst, regPoly(x, y, 38, g.t*0.3, 6), 2, alpha(c, 0.5), true)
-	fillPoly(dst, regPoly(x, y, 30, math.Pi/6, 6), color.RGBA{10, 18, 40, 255})
-	strokePoly(dst, regPoly(x, y, 30, math.Pi/6, 6), 3, c, true)
-	strokePoly(dst, regPoly(x, y, 18, -g.t*0.8, 6), 2, colMag, true)
-	// barrel
-	dir := Vec{math.Cos(w.angle), math.Sin(w.angle)}
-	rec := math.Max(0, w.recoil) * 40
-	tip := TowerPos.Add(dir.Mul(40 - math.Min(rec, 10)))
-	line(dst, TowerPos.Add(dir.Mul(8)), tip, 9, c)
-	line(dst, TowerPos.Add(dir.Mul(8)), tip, 3, colWhite)
-	circle(dst, x, y, 8+math.Sin(g.t*4), colWhite)
-	// hp arc
-	f := w.hp / w.maxHP()
-	var arc []Vec
-	n := int(60 * f)
-	for i := 0; i <= n; i++ {
-		a := -math.Pi/2 + float64(i)/60*math.Pi*2
-		arc = append(arc, Vec{x + math.Cos(a)*44, y + math.Sin(a)*44})
-	}
-	if len(arc) > 1 {
-		strokePoly(dst, arc, 3, lerpC(colBad, colGood, f), false)
-	}
-	// shockwave flash
-	if w.shockT > 0 {
-		circle(dst, x, y, 60, alpha(modDefs[4].Col, w.shockT))
-	}
-}
-
 func (g *Game) drawEnemy(dst *ebiten.Image, e *Enemy) {
 	def := enemyDefs[e.Kind]
 	c := def.Col
 	if e.Hit > 0 {
 		c = lerpC(c, colWhite, 0.7)
 	}
-	x, y, r := e.Pos.X, e.Pos.Y, e.Size
+	x, y, r := e.Pos.X, e.Pos.Y, e.Size*enemyScale(e)
 	dark := scaleC(def.Col, 0.22)
 	switch def.Sides {
 	case 0:
@@ -448,7 +383,11 @@ func (g *Game) drawTopBar(screen *ebiten.Image) {
 	r = R{242, 5, 170, 38}
 	plate(screen, r, "CASH", colGold)
 	coinIcon(screen, r.X+20, r.Y+25, 7)
-	mono(screen, fmtNum(w.cash), 18, r.X+34, r.Y+25, colGold, AlignL)
+	cs := 18.0
+	if g.cashPulse > 0 {
+		cs += g.cashPulse * 14
+	}
+	mono(screen, fmtNum(g.cashShown), cs, r.X+34, r.Y+25, lerpC(colGold, colWhite, math.Max(0, g.cashPulse*3)), AlignL)
 
 	r = R{418, 5, 136, 38}
 	plate(screen, r, fmt.Sprintf("WAVE %d", w.wave), colAccent)
@@ -597,6 +536,9 @@ func (g *Game) drawPanel(screen *ebiten.Image) {
 		fillPoly(screen, chamferPts(r.X, r.Y, r.W, r.H, 10), holoFill)
 		strokePoly(screen, chamferPts(r.X, r.Y, r.W, r.H, 10), 1, alpha(tcol[g.tab], 0.3), true)
 		fillPoly(screen, []Vec{{r.X, r.Y + 10}, {r.X + 4, r.Y + 6}, {r.X + 4, r.Y + r.H}, {r.X, r.Y + r.H}}, tcol[g.tab])
+		if i < len(g.rowFlash) && g.rowFlash[i] > 0 {
+			fillPoly(screen, chamferPts(r.X, r.Y, r.W, r.H, 10), alpha(tcol[g.tab], g.rowFlash[i]*0.6))
+		}
 		drawText(screen, d.Name, 15, true, r.X+14, r.Y+6, colText, AlignL)
 		mono(screen, "LV "+itoa(w.lv[u]), 10, r.X+14+textW(d.Name, 15, true)+10, r.Y+16, alpha(tcol[g.tab], 0.9), AlignL)
 		drawText(screen, upgDesc[u], 11, false, r.X+14, r.Y+28, colDim, AlignL)
@@ -615,6 +557,16 @@ func (g *Game) drawPanel(screen *ebiten.Image) {
 		}
 		afford := w.cash >= cost && cnt > 0
 		g.hbtn(screen, b, "", 12, colGood, afford, false)
+		if !afford && cost > 0 {
+			fr := math.Min(1, w.cash/cost)
+			fillPoly(screen, []Vec{{b.X + 6, b.Y + b.H - 5}, {b.X + 6 + (b.W-16)*fr, b.Y + b.H - 5}, {b.X + 6 + (b.W-16)*fr, b.Y + b.H - 2}, {b.X + 6, b.Y + b.H - 2}}, alpha(colGold, 0.7))
+		} else if afford {
+			sp := math.Mod(g.t*0.6+float64(i)*0.13, 1.6)
+			if sp < 1 {
+				sx := b.X + 10 + (b.W-30)*sp
+				fillPoly(screen, []Vec{{sx, b.Y + 3}, {sx + 10, b.Y + 3}, {sx + 2, b.Y + b.H - 3}, {sx - 8, b.Y + b.H - 3}}, alpha(colWhite, 0.10))
+			}
+		}
 		cc := colGold
 		if !afford {
 			cc = colBad

@@ -61,6 +61,94 @@ type Game struct {
 	parts     []Particle
 	labGain   float64
 	bgStars   []Vec
+
+	grid      *FieldGrid
+	orbs      []Orb
+	hitstop   int
+	flash     float64
+	cashShown float64
+	cashPulse float64
+	rowFlash  [8]float64
+}
+
+// Orb is a purely visual cash pickup that flies from a kill into the cash counter.
+type Orb struct {
+	Pos, Vel Vec
+	Age      float64
+}
+
+var cashTarget = Vec{262, 30}
+
+func (g *Game) consumeEvents() {
+	w := g.w
+	for _, ev := range w.events {
+		switch ev.Kind {
+		case EvShot:
+			g.grid.Impulse(TowerPos, 30, 80)
+		case EvHit:
+			g.grid.Impulse(ev.Pos, 22, 46)
+		case EvKill:
+			g.grid.Impulse(ev.Pos, 50+ev.Mag*4, 60+ev.Mag*3)
+		case EvBlast:
+			g.grid.Impulse(ev.Pos, 160*ev.Mag, 110*ev.Mag)
+		case EvPull:
+			g.grid.Impulse(ev.Pos, -14, 170)
+		case EvBossDie:
+			g.grid.Impulse(ev.Pos, 520*ev.Mag, 320)
+			g.hitstop = 7
+			g.flash = 0.5
+		case EvHurt:
+			g.grid.Impulse(TowerPos, 40+400*ev.Mag, 120)
+		case EvCoin:
+			if len(g.orbs) < 70 {
+				a := rand.Float64() * math.Pi * 2
+				sp := 80 + rand.Float64()*120
+				g.orbs = append(g.orbs, Orb{Pos: ev.Pos, Vel: Vec{math.Cos(a) * sp, math.Sin(a) * sp}})
+			}
+		}
+	}
+	w.events = w.events[:0]
+}
+
+func (g *Game) updateVisuals() {
+	const fdt = 1.0 / 60
+	g.grid.Update()
+	n := 0
+	for i := range g.orbs {
+		o := &g.orbs[i]
+		o.Age += fdt
+		if o.Age < 0.22 {
+			o.Vel = o.Vel.Mul(0.9)
+		} else {
+			to := cashTarget.Sub(o.Pos)
+			d := to.Len()
+			if d < 16 {
+				g.cashPulse = 0.18
+				continue
+			}
+			o.Vel = o.Vel.Mul(0.86).Add(to.Norm().Mul(2600 * fdt * math.Min(3, o.Age*2)))
+		}
+		o.Pos = o.Pos.Add(o.Vel.Mul(fdt))
+		g.orbs[n] = *o
+		n++
+	}
+	g.orbs = g.orbs[:n]
+	diff := g.w.cash - g.cashShown
+	g.cashShown += diff * 0.18
+	if math.Abs(diff) < 0.5 {
+		g.cashShown = g.w.cash
+	}
+	if g.cashPulse > 0 {
+		g.cashPulse -= fdt
+	}
+	if g.flash > 0 {
+		g.flash -= fdt
+	}
+	for i := range g.rowFlash {
+		if g.rowFlash[i] > 0 {
+			g.rowFlash[i] -= fdt
+		}
+	}
 }
 
 func NewGame() *Game {
@@ -103,6 +191,9 @@ func (g *Game) startRun(resume bool) {
 	g.awarded = -1
 	g.paused = false
 	g.lastSaveW = g.w.wave
+	g.grid = NewFieldGrid()
+	g.orbs = nil
+	g.cashShown = g.w.cash
 	if g.meta.Speed > g.meta.MaxSpeed() {
 		g.meta.Speed = 1
 	}
@@ -207,6 +298,8 @@ func (g *Game) updateGame() {
 	switch g.ov {
 	case OvResults:
 		w.Step()
+		g.consumeEvents()
+		g.updateVisuals()
 		a, b := resultsBtns()
 		if g.click && a.In(g.mx, g.my) || jp(ebiten.KeyEnter) {
 			g.sfx(SfxClick)
@@ -290,10 +383,16 @@ func (g *Game) updateGame() {
 	}
 
 	if !g.paused {
-		for i := 0; i < g.meta.Speed; i++ {
-			w.Step()
+		if g.hitstop > 0 {
+			g.hitstop--
+		} else {
+			for i := 0; i < g.meta.Speed; i++ {
+				w.Step()
+			}
 		}
 	}
+	g.consumeEvents()
+	g.updateVisuals()
 	if w.over && g.awarded < 0 {
 		g.finishRun()
 		g.sfx(SfxBossDie)
@@ -396,6 +495,7 @@ func (g *Game) gameClick() {
 			n := w.Buy(u, g.buyN)
 			if n > 0 {
 				g.sfx(SfxBuy)
+				g.rowFlash[i] = 0.35
 				r := upgBtn(i)
 				g.parts = append(g.parts, Particle{Pos: Vec{r.X + r.W/2, r.Y + r.H/2}, Life: 0.3, Max: 0.3, Size: 50, Col: colGood, Ring: true})
 			} else {
