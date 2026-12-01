@@ -37,6 +37,7 @@ type Game struct {
 	snd   *Sound
 	w     *World
 	fx    *ebiten.Image
+	spr   *ebiten.Image
 	bloom *Bloom
 	ovl   *Overlays
 
@@ -152,7 +153,7 @@ func (g *Game) updateVisuals() {
 }
 
 func NewGame() *Game {
-	g := &Game{meta: loadMeta(), fx: ebiten.NewImage(ScreenW, ScreenH), bloom: NewBloom(), ovl: makeOverlays(), buyN: 1, drag: -1}
+	g := &Game{meta: loadMeta(), fx: ebiten.NewImage(ScreenW, ScreenH), spr: ebiten.NewImage(ScreenW, ScreenH), bloom: NewBloom(), ovl: makeOverlays(), buyN: 1, drag: -1}
 	g.snd = NewSound(true, true)
 	for i := 0; i < 90; i++ {
 		g.bgStars = append(g.bgStars, Vec{rand.Float64() * ScreenW, rand.Float64() * ScreenH})

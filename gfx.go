@@ -40,17 +40,14 @@ func init() {
 }
 
 func face(size float64, bold bool) *text.GoTextFace {
-	k := itoa(int(size*10)) + map[bool]string{true: "b", false: "r"}[bold]
-	if f, ok := faces[k]; ok {
-		return f
+	// large bold text uses the Orbitron display face, everything else Rajdhani
+	if bold && size >= 30 {
+		return cachedFace(srcOrbBlack, size*0.82)
 	}
-	src := fontReg
 	if bold {
-		src = fontBold
+		return cachedFace(srcRajBold, size*1.18)
 	}
-	f := &text.GoTextFace{Source: src, Size: size}
-	faces[k] = f
-	return f
+	return cachedFace(srcRajMed, size*1.18)
 }
 
 // premultiplied color with alpha

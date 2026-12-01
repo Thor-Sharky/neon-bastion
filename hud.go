@@ -22,13 +22,10 @@ func init() {
 }
 
 func monoFace(size float64) *text.GoTextFace {
-	k := int(size * 10)
-	if f, ok := monoFaces[k]; ok {
-		return f
+	if size >= 20 {
+		return cachedFace(srcOrbBold, size*0.8)
 	}
-	f := &text.GoTextFace{Source: fontMono, Size: size}
-	monoFaces[k] = f
-	return f
+	return cachedFace(srcRajSemi, size*1.2)
 }
 
 // mono text, vertically centered at y, with soft outline

@@ -61,7 +61,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		c = lerpC(c, colBad, w.hurtFlash*3)
 	}
 	t := g.t
-	R := 30 + float64(pt)*1.5
+	R := 46 + float64(pt)*2.5
 
 	// death ray
 	if w.rayT > 0 {
@@ -79,8 +79,8 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		oc := modDefs[0].Col
 		for i := 0; i < n; i++ {
 			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
-			arc(dst, x, y, 74, a-0.5, a, 3, alpha(oc, 0.25))
-			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(74))
+			arc(dst, x, y, OrbitR, a-0.45, a, 2, alpha(oc, 0.18))
+			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(OrbitR))
 			pts := regPoly(p.X, p.Y, 11, a*3, 3)
 			fillPoly(dst, pts, scaleC(oc, 0.35))
 			strokePoly(dst, pts, 2, oc, true)
@@ -90,19 +90,18 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	if ms := w.maxShield(); ms > 0 && w.shield > 0 {
 		f := w.shield / ms
 		sc := modDefs[5].Col
-		circle(dst, x, y, 54, alpha(sc, 0.05*f))
-		strokePoly(dst, regPoly(x, y, 54, t*0.2, 6), float32(1.5+2*f), alpha(sc, 0.3+0.5*f), true)
-		strokePoly(dst, regPoly(x, y, 50, -t*0.25, 6), 1, alpha(sc, 0.25*f), true)
+		sr := R + 12
+		strokePoly(dst, regPoly(x, y, sr, t*0.2, 6), float32(1+f), alpha(sc, 0.15+0.3*f), true)
 	}
 	// power rings: one per tier, segmented and counter-rotating
 	for i := 0; i < pt; i++ {
-		r := R + 14 + float64(i)*7
+		r := R + 16 + float64(i)*7
 		sp := (0.4 + float64(i)*0.15) * float64(1-2*(i%2))
 		segs := 3 + i
 		rc := tierCols[i+1]
 		for s := 0; s < segs; s++ {
 			a := t*sp + float64(s)*2*math.Pi/float64(segs)
-			arc(dst, x, y, r, a, a+math.Pi/float64(segs)*0.9, 2, alpha(rc, 0.75))
+			arc(dst, x, y, r, a, a+math.Pi/float64(segs)*0.7, 1.5, alpha(rc, 0.55))
 		}
 	}
 	// regen pulse
@@ -120,48 +119,46 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	}
 	for i := 0; i < plates; i++ {
 		a := float64(i)*math.Pi/3 + math.Pi/6
-		p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(R + 5))
-		pts := regPoly(p.X, p.Y, 7, a, 4)
-		fillPoly(dst, pts, color.RGBA{20, 40, 60, 255})
-		strokePoly(dst, pts, 1.5, alpha(colGood, 0.8), true)
+		p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(R + 4))
+		drawShadow(g.spr, sprPlate, p.X, p.Y, 30, a+math.Pi/2)
+		drawSprite(g.spr, sprPlate, p.X, p.Y, 30, a+math.Pi/2, plainCS(), ebiten.BlendSourceOver)
 	}
-	// hull
-	strokePoly(dst, regPoly(x, y, R+8, t*0.3, 6), 2, alpha(c, 0.45), true)
-	fillPoly(dst, regPoly(x, y, R, math.Pi/6, 6), color.RGBA{10, 18, 40, 255})
-	strokePoly(dst, regPoly(x, y, R, math.Pi/6, 6), 3, c, true)
-	// inner facets light up with tier
-	for i := 0; i < 6; i++ {
-		a := float64(i)*math.Pi/3 + math.Pi/6
-		line(dst, TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(R*0.45)), TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(R*0.92)), 1, alpha(c, 0.25+0.08*float64(pt)))
-	}
-	strokePoly(dst, regPoly(x, y, R*0.6, -t*0.8, 6), 2, accent, true)
+	// base platform, reactor core and turret sprites
+	bs := 104 + float64(pt)*5
+	drawShadow(g.spr, sprBase, x, y, bs, 0)
+	drawSprite(g.spr, sprBase, x, y, bs, 0, plainCS(), ebiten.BlendSourceOver)
+	pulse := 1 + 0.06*math.Sin(t*4)
+	drawSprite(g.spr, sprCore, x, y, 46*pulse, t*0.5, plainCS(), ebiten.BlendSourceOver)
+	glowDot(dst, x, y, 14+float64(pt), accent, 0.25)
 
-	// barrels (multishot shows as extra barrels)
+	// extra barrels for multishot sit under the turret
 	nb := 1 + w.lv[UMulti]/8
 	if nb > 4 {
 		nb = 4
 	}
-	rec := math.Min(10, math.Max(0, w.recoil)*40)
-	blen := 40.0 + float64(w.lv[URange])*0.4
-	for b := 0; b < nb; b++ {
-		off := (float64(b) - float64(nb-1)/2) * 0.22
-		a := w.angle + off
-		dir := Vec{math.Cos(a), math.Sin(a)}
-		tip := TowerPos.Add(dir.Mul(blen - rec))
-		line(dst, TowerPos.Add(dir.Mul(8)), tip, 9-float64(nb), c)
-		line(dst, TowerPos.Add(dir.Mul(8)), tip, 3, colWhite)
-		if w.recoil > 0.04 {
-			circle(dst, tip.X, tip.Y, 3+w.recoil*14, alpha(colWhite, 0.55))
-			circle(dst, tip.X, tip.Y, 6+w.recoil*18, alpha(c, 0.2))
+	rec := math.Min(8, math.Max(0, w.recoil)*40)
+	ts := 74 + float64(pt)*3
+	for b := 1; b < nb; b++ {
+		off := float64(b) * 0.32 * float64(1-2*(b%2))
+		aa := w.angle + off
+		dir := Vec{math.Cos(aa), math.Sin(aa)}
+		line(g.spr, TowerPos.Add(dir.Mul(14)), TowerPos.Add(dir.Mul(ts*0.55-rec)), 6, color.RGBA{60, 66, 80, 255})
+		line(g.spr, TowerPos.Add(dir.Mul(20)), TowerPos.Add(dir.Mul(ts*0.55-rec)), 2, c)
+	}
+	dir := Vec{math.Cos(w.angle), math.Sin(w.angle)}
+	tp := TowerPos.Sub(dir.Mul(rec))
+	drawShadow(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle+math.Pi/2)
+	drawSprite(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle+math.Pi/2, plainCS(), ebiten.BlendSourceOver)
+	if w.recoil > 0.04 {
+		for _, side := range []float64{-1, 1} {
+			perp := Vec{-dir.Y, dir.X}.Mul(side * ts * 0.11)
+			tip := tp.Add(dir.Mul(ts * 0.48)).Add(perp)
+			glowDot(dst, tip.X, tip.Y, 8+w.recoil*40, c, 0.9)
 		}
 	}
-	// core
-	pulse := 1 + 0.15*math.Sin(t*4)
-	circle(dst, x, y, (8+float64(pt)*0.6)*pulse, alpha(accent, 0.35))
-	circle(dst, x, y, 5*pulse, colWhite)
 	// hp arc
 	f := w.hp / w.maxHP()
-	arc(dst, x, y, R+14+float64(pt)*7+6, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 3, lerpC(colBad, colGood, f))
+	arc(dst, x, y, R+16+float64(pt)*7+6, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, alpha(lerpC(colBad, colGood, f), 0.6))
 	if w.shockT > 0 {
 		circle(dst, x, y, 60, alpha(modDefs[4].Col, w.shockT))
 	}
@@ -216,7 +213,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 	if e.Boss {
 		for k := 0; k < 3; k++ {
 			p := math.Mod(g.t*0.8+float64(k)/3, 1)
-			ringC(dst, e.Pos.X, e.Pos.Y, e.Size+p*40, 2, alpha(def.Col, 0.4*(1-p)))
+			ringC(dst, e.Pos.X, e.Pos.Y, e.Size*1.8+p*40, 1.5, alpha(def.Col, 0.3*(1-p)))
 		}
 	}
 }
@@ -237,9 +234,8 @@ func (g *Game) drawScreenFX(dst *ebiten.Image) {
 	w := g.w
 	// cash orbs
 	for _, o := range g.orbs {
-		circle(dst, o.Pos.X, o.Pos.Y, 6, alpha(colGold, 0.25))
-		circle(dst, o.Pos.X, o.Pos.Y, 3.5, colGold)
-		circle(dst, o.Pos.X-1, o.Pos.Y-1, 1.5, colWhite)
+		glowDot(dst, o.Pos.X, o.Pos.Y, 12, colGold, 0.5)
+		drawSprite(dst, sprCoin, o.Pos.X, o.Pos.Y, 15, o.Age*6, plainCS(), ebiten.BlendSourceOver)
 	}
 	// low hull warning
 	f := w.hp / w.maxHP()
@@ -256,5 +252,33 @@ func (g *Game) drawScreenFX(dst *ebiten.Image) {
 	}
 	if g.flash > 0 {
 		rect(dst, ArenaX, ArenaY, ArenaW, ArenaH, alpha(colWhite, g.flash*0.5))
+	}
+}
+
+// sprite-based enemy rendering with shadow, hit flash and slow tint
+func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
+	img := sprEnemy[e.Kind]
+	if img == nil {
+		g.drawEnemy(glow, e)
+		return
+	}
+	size := e.Size * 3.6 * enemyScale(e)
+	if e.Boss {
+		size = e.Size * 3.4 * enemyScale(e)
+	}
+	rot := math.Atan2(TowerPos.Y-e.Pos.Y, TowerPos.X-e.Pos.X) + math.Pi/2
+	if e.Boss || e.Kind == ETank {
+		rot = e.Spin * 0.25
+	}
+	drawShadow(dst, img, e.Pos.X, e.Pos.Y, size, rot)
+	cs := plainCS()
+	if e.SlowT > 0 && e.SlowF < 1 {
+		cs.Scale(0.75, 0.9, 1.2, 1)
+	}
+	drawSprite(dst, img, e.Pos.X, e.Pos.Y, size, rot, cs, ebiten.BlendSourceOver)
+	if e.Hit > 0 {
+		var hc ebiten.ColorScale
+		hc.ScaleAlpha(float32(e.Hit / 0.08 * 0.35))
+		drawSprite(glow, img, e.Pos.X, e.Pos.Y, size, rot, hc, ebiten.BlendLighter)
 	}
 }

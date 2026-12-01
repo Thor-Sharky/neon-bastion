@@ -149,6 +149,12 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(sx, sy)
 	screen.DrawImage(arenaBG, op)
+	if sprFloor != nil {
+		fo := &ebiten.DrawImageOptions{}
+		fo.GeoM.Translate(ArenaX+sx, ArenaY+sy)
+		fo.ColorScale.Scale(0.62, 0.62, 0.7, 1)
+		screen.DrawImage(sprFloor, fo)
+	}
 
 	g.fx.Clear()
 	AA = false
@@ -158,8 +164,10 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	}
 	g.grid.Draw(screen, g.fx, gc, Vec{}, g.t)
 	g.drawRangeField(screen, w)
+	g.spr.Clear()
 	g.drawWorld(g.fx, w)
 	AA = true
+	screen.DrawImage(g.spr, op)
 	screen.DrawImage(g.fx, op)
 	g.glow(g.fx, screen, 1.0)
 
@@ -207,7 +215,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	}
 	for _, e := range w.enemies {
 		g.drawEnemyFX(fx, e)
-		g.drawEnemy(fx, e)
+		g.drawEnemySprite(g.spr, fx, e)
 	}
 	g.drawTowerEvolved(fx, w)
 	for _, p := range w.projs {
@@ -244,7 +252,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			rr := p.Size * (1 - f*f*0.7)
 			ringC(fx, p.Pos.X, p.Pos.Y, rr, 3*f+0.5, alpha(p.Col, f*0.9))
 		} else {
-			circle(fx, p.Pos.X, p.Pos.Y, p.Size*f+0.4, alpha(p.Col, math.Min(1, f*1.5)))
+			glowDot(fx, p.Pos.X, p.Pos.Y, (p.Size*f+0.6)*2.2, p.Col, float32(math.Min(1, f*1.6)))
 		}
 	}
 }
@@ -686,14 +694,13 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 		circle(g.fx, s.X, s.Y, 1.2, alpha(colAccent, tw))
 	}
 	cx, cy := ScreenW/2.0, 140.0
-	for i := 0; i < 3; i++ {
-		r := 64 - float64(i)*17
-		rot := g.t * (0.4 + float64(i)*0.3) * float64(1-2*(i%2))
-		strokePoly(g.fx, regPoly(cx, cy, r, rot, 6), 3, []color.RGBA{colAccent, colMag, colCore}[i], true)
-	}
-	a := g.t * 1.3
-	line(g.fx, Vec{cx, cy}, Vec{cx + math.Cos(a)*80, cy + math.Sin(a)*80}, 4, colCore)
-	circle(g.fx, cx, cy, 8+2*math.Sin(g.t*3), colWhite)
+	ringC(g.fx, cx, cy, 78+3*math.Sin(g.t*2), 2, alpha(colCore, 0.6))
+	arc(g.fx, cx, cy, 90, g.t*0.6, g.t*0.6+1.6, 2, alpha(colMag, 0.7))
+	arc(g.fx, cx, cy, 90, g.t*0.6+math.Pi, g.t*0.6+math.Pi+1.6, 2, alpha(colMag, 0.7))
+	drawShadow(screen, sprBase, cx, cy, 140, 0)
+	drawSprite(screen, sprBase, cx, cy, 140, 0, plainCS(), ebiten.BlendSourceOver)
+	drawSprite(screen, sprCore, cx, cy, 60, g.t*0.5, plainCS(), ebiten.BlendSourceOver)
+	drawSprite(screen, sprTurret, cx, cy, 98, g.t*0.7, plainCS(), ebiten.BlendSourceOver)
 	drawTextOutlined(g.fx, "NEON BASTION", 66, true, cx, 256, colAccent, AlignC)
 	screen.DrawImage(g.fx, nil)
 	g.glow(g.fx, screen, 1.2)

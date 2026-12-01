@@ -88,7 +88,7 @@ func (g *FieldGrid) Draw(dst, glow *ebiten.Image, base color.RGBA, off Vec, t fl
 		m := (a.Add(b)).Mul(0.5)
 		dist := m.Dist(TowerPos)
 		wave := 0.5 + 0.5*math.Sin(dist*0.03-t*2)
-		al := 0.09 + 0.04*wave + 0.45*e
+		al := 0.035 + 0.03*wave + 0.5*e
 		line(dst, a, b, 1, alpha(lerpC(base, colWhite, e*0.6), al))
 		if e > 0.3 && glow != nil {
 			line(glow, a, b, 1.2, alpha(base, e*0.45))

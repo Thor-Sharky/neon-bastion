@@ -3,6 +3,16 @@
 Every update is published as its own GitHub Release with a downloadable `NeonBastion.exe`:
 https://github.com/Thor-Sharky/neon-bastion/releases
 
+## v2.2.0
+Art overhaul: real illustrated sprites instead of plain vector shapes.
+- New hand-detailed top-down sprites (generated with ElevenLabs image models) for every enemy: scout drone, interceptor, bulwark tank, gunner, swarm mite and the Overlord boss. Enemies rotate to face the tower and cast drop shadows.
+- The tower is now built from an armored hexagonal base, a glowing reactor core and a twin-barrel turret sprite; armor upgrades attach real armor plates around it.
+- Illustrated sci-fi arena floor with a central landing pad under the tower; the reactive grid now sits subtly on top of it.
+- Gold credit-chip coins fly into the cash counter; particles are now soft glowing light instead of flat dots.
+- New typography: Orbitron for titles and big numbers, Rajdhani for all interface text (both SIL Open Font License).
+- Title screen shows the actual tower art.
+- Orbital Blades orbit further out to clear the bigger tower.
+
 ## v2.1.0
 Visual overhaul focused on the battlefield.
 - Reactive energy grid across the arena that ripples from shots, kills, explosions and abilities, gets pulled in by the Singularity, and turns red while a boss is alive.

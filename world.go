@@ -14,8 +14,9 @@ const (
 	ArenaY  = 48.0
 	ArenaW  = 840.0
 	ArenaH  = 672.0
-	TowerR  = 26.0
+	TowerR  = 44.0
 	WaveLen = 24.0
+	OrbitR  = 96.0
 )
 
 var TowerPos = Vec{ArenaX + ArenaW/2, ArenaY + ArenaH/2}
@@ -897,7 +898,7 @@ func (w *World) updateModules() {
 		od := 0.6 * (1 + 0.15*float64(lv-1)) * td
 		for i := 0; i < n; i++ {
 			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
-			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(74))
+			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(OrbitR))
 			for _, e := range w.enemies {
 				if !e.Dead && e.OrbT <= 0 && e.Pos.Dist(p) < e.Size+10 {
 					e.OrbT = 0.35
