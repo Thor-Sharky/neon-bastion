@@ -26,7 +26,7 @@ Keys: `1/2/3` tabs, `Q` buy amount, `Space` pause, `F` speed, `Esc` menu, `F11` 
 Progress autosaves to `%APPDATA%\NeonBastion\save2.json`.
 
 ## Art and audio
-Sprites and the arena floor in `assets/sprites/` were generated with ElevenLabs image models.
+Pixel-art sprites and the arena floor in `assets/sprites/` were supplied by the project owner.
 Fonts in `assets/fonts/` are Orbitron and Rajdhani under the SIL Open Font License.
 The music and sound effects in `assets/audio/` were generated with ElevenLabs and are embedded
 in the executable. Any missing file falls back to built-in synthesized sounds.

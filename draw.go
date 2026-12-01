@@ -152,7 +152,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	if sprFloor != nil {
 		fo := &ebiten.DrawImageOptions{}
 		fo.GeoM.Translate(ArenaX+sx, ArenaY+sy)
-		fo.ColorScale.Scale(0.62, 0.62, 0.7, 1)
+		fo.ColorScale.Scale(0.5, 0.5, 0.58, 1)
 		screen.DrawImage(sprFloor, fo)
 	}
 
@@ -231,10 +231,13 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			circle(fx, p.Pos.X, p.Pos.Y, 3, p.Col)
 		default:
 			if len(p.Trail) > 1 {
-				line(fx, p.Trail[0], p.Pos, 5, alpha(p.Col, 0.25))
-				line(fx, p.Trail[len(p.Trail)/2], p.Pos, 3, alpha(p.Col, 0.8))
+				line(fx, p.Trail[0], p.Pos, 4, alpha(p.Col, 0.2))
+				d := p.Pos.Sub(p.Trail[0])
+				if sprBolt != nil && d.Len() > 0.5 {
+					drawSprite(g.spr, sprBolt, p.Pos.X, p.Pos.Y, 24, math.Atan2(d.Y, d.X)+math.Pi/2, plainCS(), ebiten.BlendSourceOver)
+				}
 			}
-			circle(fx, p.Pos.X, p.Pos.Y, 3, colWhite)
+			glowDot(fx, p.Pos.X, p.Pos.Y, 9, p.Col, 0.6)
 		}
 	}
 	for _, b := range w.beams {

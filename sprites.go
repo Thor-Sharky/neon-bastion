@@ -11,14 +11,14 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-// Sprite art generated with ElevenLabs image models (see assets/sprites).
+// Pixel-art sprites and arena floor supplied by the project owner (see assets/sprites).
 //
 //go:embed assets/sprites/*.png
 var spriteFS embed.FS
 
 var (
 	sprEnemy = map[EnemyKind]*ebiten.Image{}
-	sprBase, sprTurret, sprCore, sprCoin, sprPlate, sprFloor *ebiten.Image
+	sprBase, sprTurret, sprCore, sprCoin, sprPlate, sprFloor, sprBolt *ebiten.Image
 	glowTex                                                  *ebiten.Image
 )
 
@@ -46,6 +46,7 @@ func init() {
 	sprCoin = loadSprite("coin")
 	sprPlate = loadSprite("plate")
 	sprFloor = loadSprite("floor")
+	sprBolt = loadSprite("bolt")
 
 	// soft radial glow used for particles
 	const n = 64

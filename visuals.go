@@ -61,7 +61,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		c = lerpC(c, colBad, w.hurtFlash*3)
 	}
 	t := g.t
-	R := 46 + float64(pt)*2.5
+	R := 54 + float64(pt)*2.5
 
 	// death ray
 	if w.rayT > 0 {
@@ -124,11 +124,11 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		drawSprite(g.spr, sprPlate, p.X, p.Y, 30, a+math.Pi/2, plainCS(), ebiten.BlendSourceOver)
 	}
 	// base platform, reactor core and turret sprites
-	bs := 104 + float64(pt)*5
+	bs := 124 + float64(pt)*5
 	drawShadow(g.spr, sprBase, x, y, bs, 0)
 	drawSprite(g.spr, sprBase, x, y, bs, 0, plainCS(), ebiten.BlendSourceOver)
 	pulse := 1 + 0.06*math.Sin(t*4)
-	drawSprite(g.spr, sprCore, x, y, 46*pulse, t*0.5, plainCS(), ebiten.BlendSourceOver)
+	drawSprite(g.spr, sprCore, x, y, 54*pulse, t*0.5, plainCS(), ebiten.BlendSourceOver)
 	glowDot(dst, x, y, 14+float64(pt), accent, 0.25)
 
 	// extra barrels for multishot sit under the turret
@@ -137,7 +137,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		nb = 4
 	}
 	rec := math.Min(8, math.Max(0, w.recoil)*40)
-	ts := 74 + float64(pt)*3
+	ts := 88 + float64(pt)*3
 	for b := 1; b < nb; b++ {
 		off := float64(b) * 0.32 * float64(1-2*(b%2))
 		aa := w.angle + off

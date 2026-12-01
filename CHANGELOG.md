@@ -3,6 +3,11 @@
 Every update is published as its own GitHub Release with a downloadable `NeonBastion.exe`:
 https://github.com/Thor-Sharky/neon-bastion/releases
 
+## v2.3.0
+- Switched to new pixel-art sprites for every enemy, the tower base, reactor core, turret, armor plates and credit coins, plus a pixel-art arena floor.
+- The tower now fires pixel plasma bolts.
+- Tower art scaled up to fit the landing pad; floor dimmed slightly so enemies stand out.
+
 ## v2.2.0
 Art overhaul: real illustrated sprites instead of plain vector shapes.
 - New hand-detailed top-down sprites (generated with ElevenLabs image models) for every enemy: scout drone, interceptor, bulwark tank, gunner, swarm mite and the Overlord boss. Enemies rotate to face the tower and cast drop shadows.

@@ -14,9 +14,9 @@ const (
 	ArenaY  = 48.0
 	ArenaW  = 840.0
 	ArenaH  = 672.0
-	TowerR  = 44.0
+	TowerR  = 50.0
 	WaveLen = 24.0
-	OrbitR  = 96.0
+	OrbitR  = 104.0
 )
 
 var TowerPos = Vec{ArenaX + ArenaW/2, ArenaY + ArenaH/2}
