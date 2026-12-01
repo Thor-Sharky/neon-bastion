@@ -1,0 +1,81 @@
+name: Release
+
+# Publishes a GitHub Release (with the Windows .exe) for every new version.
+# Runs automatically when version.go changes on main, or manually for any commit.
+# Never overwrites an existing release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - version.go
+      - .github/workflows/release.yml
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit, branch or tag to build"
+        required: true
+        default: main
+      version:
+        description: "Version to publish (e.g. 1.0.0). Leave empty to read version.go"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Determine version
+        id: ver
+        run: |
+          V="${{ github.event.inputs.version }}"
+          if [ -z "$V" ]; then
+            V=$(sed -n 's/^const Version = "\(.*\)"/\1/p' version.go)
+          fi
+          if [ -z "$V" ]; then echo "No version found"; exit 1; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if release exists
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Release ${{ steps.ver.outputs.tag }} already exists; not overwriting it."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Windows executable
+        if: steps.exists.outputs.skip != 'true'
+        run: |
+          mkdir -p dist
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -s -w" -o "dist/NeonBastion-${{ steps.ver.outputs.tag }}.exe" .
+
+      - name: Release notes from CHANGELOG
+        if: steps.exists.outputs.skip != 'true'
+        run: |
+          git show origin/main:CHANGELOG.md > /tmp/CHANGELOG.md 2>/dev/null || cp CHANGELOG.md /tmp/CHANGELOG.md || touch /tmp/CHANGELOG.md
+          awk -v t="## ${{ steps.ver.outputs.tag }}" '$0==t{f=1;next} /^## /{f=0} f' /tmp/CHANGELOG.md > notes.md
+          printf '\n**Download** `NeonBastion-%s.exe` below and run it. Windows 10/11, no install needed.\n' "${{ steps.ver.outputs.tag }}" >> notes.md
+          cat notes.md
+
+      - name: Publish release
+        if: steps.exists.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" "dist/NeonBastion-${{ steps.ver.outputs.tag }}.exe" \
+            --target "$(git rev-parse HEAD)" \
+            --title "Neon Bastion ${{ steps.ver.outputs.tag }}" \
+            --notes-file notes.md
