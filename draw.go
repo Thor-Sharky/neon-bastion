@@ -765,7 +765,7 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 		s := fmt.Sprintf("RUNS %d  //  BEST WAVE %d  //  KILLS %s  //  CORES %s", g.meta.Runs, g.meta.Best[0], fmtNum(float64(g.meta.Kills)), fmtNum(g.meta.Cores))
 		mono(screen, s, 12, cx, ScreenH-28, colDim, AlignC)
 	}
-	mono(screen, "v2.0", 10, ScreenW-14, ScreenH-14, alpha(colDim, 0.5), AlignR)
+	mono(screen, "v"+Version, 10, ScreenW-14, ScreenH-14, alpha(colDim, 0.5), AlignR)
 }
 
 // ---------- Hub ----------
