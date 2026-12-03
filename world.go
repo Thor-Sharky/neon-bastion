@@ -292,7 +292,7 @@ func (w *World) maxShield() float64 {
 	if l == 0 {
 		return 0
 	}
-	return w.maxHP() * (0.2 + 0.03*float64(l-1))
+	return w.maxHP() * shieldFrac(l)
 }
 
 func (w *World) UpgCost(u Upg, lvl int) float64 {
@@ -495,7 +495,7 @@ func (w *World) Step() {
 		if w.shieldT > 0 {
 			w.shieldT -= dt
 		} else {
-			w.shield = math.Min(ms, w.shield+ms*0.12*dt)
+			w.shield = math.Min(ms, w.shield+ms*shieldRegen*dt)
 		}
 	}
 
@@ -591,17 +591,17 @@ func (w *World) updateEnemies() {
 	if w.holeT > 0 {
 		w.holeT -= dt
 		w.emit(EvPull, w.holePos, 1)
-		lv := float64(w.meta.Mod("hole"))
+		lv := w.meta.Mod("hole")
 		for _, e := range w.enemies {
 			if e.Dead {
 				continue
 			}
 			d := w.holePos.Sub(e.Pos)
-			if d.Len() < 150 {
+			if d.Len() < holeRadius {
 				if !e.Boss {
 					e.Pos = e.Pos.Add(d.Norm().Mul(math.Min(d.Len(), 130*dt)))
 				}
-				w.damage(e, 2.5*(1+0.25*(lv-1))*w.dmg()*dt, false, true)
+				w.damage(e, holeDPS(lv)*w.dmg()*dt, false, true)
 			}
 		}
 	}
@@ -614,7 +614,7 @@ func (w *World) hurt(d float64) {
 		w.shield -= a
 		d -= a
 	}
-	w.shieldT = 4
+	w.shieldT = shieldDelay
 	if d <= 0 {
 		return
 	}
@@ -885,12 +885,12 @@ func (w *World) impact(p *Proj, e *Enemy) {
 		e.Pos = e.Pos.Add(e.Pos.Sub(TowerPos).Norm().Mul(26))
 	}
 	// arc discharge
-	if lv := w.meta.Mod("chain"); lv > 0 && w.rng.Float64() < 0.1+0.02*float64(lv-1) {
+	if lv := w.meta.Mod("chain"); lv > 0 && w.rng.Float64() < chainChance(lv) {
 		hit := map[*Enemy]bool{e: true}
 		cur := e
 		pts := []Vec{e.Pos}
-		cd := p.Dmg * 0.6 * (1 + 0.1*float64(lv-1))
-		for i := 0; i < 2+lv/4; i++ {
+		cd := p.Dmg * chainDmg(lv)
+		for i := 0; i < chainJumps(lv); i++ {
 			nx := w.nearest(cur.Pos, 160, hit)
 			if nx == nil {
 				break
@@ -976,7 +976,8 @@ func (w *World) kill(e *Enemy) {
 
 // ---------- Modules ----------
 
-func (w *World) cd(id string, base, per, min float64) (bool, int) {
+// cdFn ticks a module's cooldown; it returns true (and the level) when the module fires.
+func (w *World) cdFn(id string, cdOf func(int) float64) (bool, int) {
 	lv := w.meta.Mod(id)
 	if lv == 0 {
 		return false, 0
@@ -985,30 +986,19 @@ func (w *World) cd(id string, base, per, min float64) (bool, int) {
 	if w.modCD[id] > 0 {
 		return false, lv
 	}
-	w.modCD[id] = math.Max(min, base-per*float64(lv-1))
+	w.modCD[id] = cdOf(lv)
 	return true, lv
 }
 
+var modCDs = map[string]func(int) float64{"nova": novaCD, "missile": missileCD, "shock": shockCD, "ray": rayCD, "hole": holeCD}
+
 func (w *World) ModCooldown(id string) (cur, max float64) {
 	lv := w.meta.Mod(id)
-	if lv == 0 {
+	f, ok := modCDs[id]
+	if lv == 0 || !ok {
 		return 0, 0
 	}
-	switch id {
-	case "nova":
-		max = math.Max(5, 12-0.35*float64(lv-1))
-	case "missile":
-		max = math.Max(2.5, 7-0.22*float64(lv-1))
-	case "shock":
-		max = math.Max(7, 16-0.45*float64(lv-1))
-	case "ray":
-		max = math.Max(10, 22-0.6*float64(lv-1))
-	case "hole":
-		max = math.Max(12, 26-0.7*float64(lv-1))
-	default:
-		return 0, 0
-	}
-	return math.Max(0, w.modCD[id]), max
+	return math.Max(0, w.modCD[id]), f(lv)
 }
 
 func (w *World) updateModules() {
@@ -1017,8 +1007,8 @@ func (w *World) updateModules() {
 	// orbitals (continuous)
 	if lv := w.meta.Mod("orbit"); lv > 0 {
 		w.orbAng += dt * 2.6
-		n := 2 + (lv-1)/4
-		od := 0.6 * (1 + 0.15*float64(lv-1)) * td
+		n := orbitBlades(lv)
+		od := orbitDmg(lv) * td
 		for i := 0; i < n; i++ {
 			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
 			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(OrbitR))
@@ -1031,9 +1021,9 @@ func (w *World) updateModules() {
 			}
 		}
 	}
-	if ok, lv := w.cd("nova", 12, 0.35, 5); ok {
+	if ok, lv := w.cdFn("nova", novaCD); ok {
 		if w.nearest(TowerPos, r, nil) != nil {
-			sl := math.Min(0.8, 0.4+0.02*float64(lv-1))
+			sl := novaSlow(lv)
 			for _, e := range w.enemies {
 				if !e.Dead && e.Pos.Dist(TowerPos) < r+e.Size {
 					f := 1 - sl
@@ -1042,7 +1032,7 @@ func (w *World) updateModules() {
 					}
 					e.SlowF = math.Min(e.SlowF, f)
 					e.SlowT = 3
-					w.damage(e, td*(1+0.2*float64(lv-1)), false, true)
+					w.damage(e, td*novaDmg(lv), false, true)
 				}
 			}
 			w.parts = append(w.parts, Particle{Pos: TowerPos, Life: 0.6, Max: 0.6, Size: r, Col: modDefs[2].Col, Ring: true})
@@ -1053,8 +1043,8 @@ func (w *World) updateModules() {
 			w.modCD["nova"] = 0.5
 		}
 	}
-	if ok, lv := w.cd("missile", 7, 0.22, 2.5); ok {
-		n := 2 + (lv-1)/3
+	if ok, lv := w.cdFn("missile", missileCD); ok {
+		n := missileCount(lv)
 		any := false
 		for i := 0; i < n; i++ {
 			tg := w.nearest(TowerPos, r*1.6, nil)
@@ -1066,7 +1056,7 @@ func (w *World) updateModules() {
 			}
 			any = true
 			a := w.rng.Float64() * 2 * math.Pi
-			w.projs = append(w.projs, &Proj{Pos: TowerPos, Vel: Vec{math.Cos(a), math.Sin(a)}.Mul(260), Target: tg, Dmg: td * 1.6 * (1 + 0.2*float64(lv-1)), Speed: 420, Splash: 48, Kind: 1, Col: modDefs[3].Col, Life: 4})
+			w.projs = append(w.projs, &Proj{Pos: TowerPos, Vel: Vec{math.Cos(a), math.Sin(a)}.Mul(260), Target: tg, Dmg: td * missileDmg(lv), Speed: 420, Splash: missileSplah, Kind: 1, Col: modDefs[3].Col, Life: 4})
 		}
 		if any {
 			w.sfx(SfxMissile)
@@ -1074,13 +1064,13 @@ func (w *World) updateModules() {
 			w.modCD["missile"] = 0.5
 		}
 	}
-	if ok, lv := w.cd("shock", 16, 0.45, 7); ok {
+	if ok, lv := w.cdFn("shock", shockCD); ok {
 		if w.nearest(TowerPos, r, nil) != nil {
 			for _, e := range w.enemies {
 				if !e.Dead && e.Pos.Dist(TowerPos) < r+e.Size {
-					w.damage(e, td*3*(1+0.25*float64(lv-1)), false, true)
+					w.damage(e, td*shockDmg(lv), false, true)
 					if !e.Boss && !e.Dead {
-						e.Pos = e.Pos.Add(e.Pos.Sub(TowerPos).Norm().Mul(90))
+						e.Pos = e.Pos.Add(e.Pos.Sub(TowerPos).Norm().Mul(shockKnock))
 					}
 				}
 			}
@@ -1095,9 +1085,9 @@ func (w *World) updateModules() {
 			w.modCD["shock"] = 0.5
 		}
 	}
-	if ok, _ := w.cd("ray", 22, 0.6, 10); ok {
+	if ok, _ := w.cdFn("ray", rayCD); ok {
 		if w.nearest(TowerPos, r*1.3, nil) != nil {
-			w.rayT = 3
+			w.rayT = rayDur
 			w.rayAng = w.angle
 			w.sfx(SfxLaser)
 		} else {
@@ -1105,21 +1095,21 @@ func (w *World) updateModules() {
 		}
 	}
 	if w.rayT > 0 {
-		lv := float64(w.meta.Mod("ray"))
+		lv := w.meta.Mod("ray")
 		w.rayT -= dt
-		w.rayAng += dt * 2 * math.Pi / 3
+		w.rayAng += dt * 2 * math.Pi / rayDur
 		dir := Vec{math.Cos(w.rayAng), math.Sin(w.rayAng)}
 		end := TowerPos.Add(dir.Mul(r * 1.3))
 		for _, e := range w.enemies {
 			if !e.Dead && segDist(e.Pos, TowerPos, end) < e.Size+8 {
-				w.damage(e, td*6*(1+0.25*(lv-1))*dt, false, true)
+				w.damage(e, td*rayDPS(lv)*dt, false, true)
 				if w.rng.Float64() < 0.2 {
 					w.spark(e.Pos, modDefs[6].Col)
 				}
 			}
 		}
 	}
-	if ok, _ := w.cd("hole", 26, 0.7, 12); ok {
+	if ok, _ := w.cdFn("hole", holeCD); ok {
 		// densest enemy
 		var best *Enemy
 		bn := 0
@@ -1139,7 +1129,7 @@ func (w *World) updateModules() {
 		}
 		if best != nil {
 			w.holePos = best.Pos
-			w.holeT = 4
+			w.holeT = holeDur
 			w.sfx(SfxBoom)
 		} else {
 			w.modCD["hole"] = 0.5

@@ -3,6 +3,11 @@
 Every update is published as its own GitHub Release with a downloadable `NeonBastion.exe`:
 https://github.com/Thor-Sharky/neon-bastion/releases
 
+## v2.6.0
+- Module cards in the Command Hub now list exactly what each module does: three stats per module (cooldown, damage, count, slow, shield size and so on), with the next upgrade's values shown in green beside the current ones. Locked modules preview what you get on unlock.
+- A footnote on each card explains what the percentages mean (share of your tower's damage, or of your max hull for the shield).
+- Module formulas now live in one place shared by the game and the cards, with tests that keep the numbers in sync.
+
 ## v2.5.0
 Targeting system remastered.
 - Target lock: the tower stays on one enemy until it dies or leaves range, instead of re-picking the nearest enemy every shot (it used to drop nearly dead enemies when another one walked closer).

@@ -871,31 +871,67 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 			if l == 0 {
 				ic = scaleC(d.Col, 0.4)
 			}
-			fillPoly(screen, regPoly(r.X+50, r.Y+56, 36, -math.Pi/2, 6), color.RGBA{8, 12, 28, 255})
-			strokePoly(screen, regPoly(r.X+50, r.Y+56, 36, -math.Pi/2, 6), 2, alpha(ic, 0.7), true)
-			modIcon(g.fx, d.ID, r.X+50, r.Y+56, ic, g.t)
-			drawText(screen, d.Name, 16, true, r.X+98, r.Y+20, map[bool]color.RGBA{true: colText, false: colDim}[l > 0 || afford], AlignL)
-			if l == 0 {
-				mono(screen, "OFFLINE", 11, r.X+98, r.Y+54, alpha(colDim, 0.8), AlignL)
-			} else {
-				mono(screen, fmt.Sprintf("MK %d", l), 12, r.X+98, r.Y+54, d.Col, AlignL)
+			ix, iy := r.X+40, r.Y+46
+			fillPoly(screen, regPoly(ix, iy, 30, -math.Pi/2, 6), color.RGBA{8, 12, 28, 255})
+			strokePoly(screen, regPoly(ix, iy, 30, -math.Pi/2, 6), 2, alpha(ic, 0.7), true)
+			modIcon(g.fx, d.ID, ix, iy, ic, g.t*0.9)
+			nameCol := colDim
+			if l > 0 || afford {
+				nameCol = colText
 			}
-			drawText(screen, d.Desc, 12, false, r.X+14, r.Y+100, colDim, AlignL)
-			segBar(screen, r.X+14, r.Y+144, r.W-28, 6, d.Max, float64(l)/float64(d.Max), d.Col, color.RGBA{20, 28, 52, 255})
+			mono(screen, strings.ToUpper(d.Name), 16, r.X+80, r.Y+20, nameCol, AlignL)
+			if l == 0 {
+				mono(screen, "OFFLINE", 8, r.X+r.W-14, r.Y+20, alpha(colDim, 0.8), AlignR)
+			} else {
+				mono(screen, fmt.Sprintf("MK %d/%d", l, d.Max), 8, r.X+r.W-14, r.Y+20, d.Col, AlignR)
+			}
+			drawText(screen, d.Desc, 11, false, r.X+80, r.Y+32, colDim, AlignL)
+
+			// exact stats: current value, and the next level's value in green
+			cur := modStats(d.ID, max(l, 1))
+			var nxt []ModStat
+			if l > 0 && !maxed {
+				nxt = modStats(d.ID, l+1)
+			}
+			hdr := "CURRENT"
+			if l == 0 {
+				hdr = "ON UNLOCK"
+			}
+			if len(nxt) > 0 {
+				hdr += "  >  NEXT MK"
+			}
+			rect(screen, r.X+14, r.Y+84, r.W-28, 1, alpha(d.Col, 0.35))
+			mono(screen, hdr, 8, r.X+r.W-14, r.Y+92, alpha(d.Col, 0.8), AlignR)
+			for k, st := range cur {
+				y := r.Y + 106 + float64(k)*17
+				drawTextOutlined(screen, st.Label, 11, false, r.X+14, y, colDim, AlignL)
+				vc := colText
+				if l == 0 {
+					vc = colDim
+				}
+				right := r.X + r.W - 14
+				if len(nxt) > k && nxt[k].Value != st.Value {
+					mono(screen, "> "+nxt[k].Value, 8, right, y, colGood, AlignR)
+					right -= monoW("> "+nxt[k].Value, 8) + 8
+				}
+				mono(screen, st.Value, 8, right, y, vc, AlignR)
+			}
+			mono(screen, strings.ToUpper(modNote(d.ID)), 8, r.X+14, r.Y+160, alpha(colDim, 0.7), AlignL)
+			segBar(screen, r.X+14, r.Y+170, r.W-28, 4, d.Max, float64(l)/float64(d.Max), d.Col, color.RGBA{20, 28, 52, 255})
 			if maxed {
-				mono(screen, "FULLY UPGRADED", 13, r.X+14, r.Y+r.H-22, colGood, AlignL)
+				mono(screen, "FULLY UPGRADED", 13, r.X+14, r.Y+r.H-14, colGood, AlignL)
 			} else {
 				act := "UPGRADE"
 				if l == 0 {
 					act = "UNLOCK"
 				}
-				mono(screen, act, 12, r.X+14, r.Y+r.H-22, colText, AlignL)
+				mono(screen, act, 12, r.X+14, r.Y+r.H-14, colText, AlignL)
 				cc := colCore
 				if !afford {
 					cc = colBad
 				}
-				mono(screen, fmtNum(cost), 16, r.X+r.W-14, r.Y+r.H-22, cc, AlignR)
-				coreIcon(screen, r.X+r.W-26-monoW(fmtNum(cost), 16), r.Y+r.H-22, 7)
+				mono(screen, fmtNum(cost), 16, r.X+r.W-14, r.Y+r.H-14, cc, AlignR)
+				coreIcon(screen, r.X+r.W-26-monoW(fmtNum(cost), 16), r.Y+r.H-14, 7)
 			}
 		}
 	case 2:
