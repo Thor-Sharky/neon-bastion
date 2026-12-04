@@ -299,3 +299,49 @@ does.
   Thronefall knock exactly that.
 - A 90+ score ("masterpiece / genre-defining") needs human playtesting rounds and
   hand-made content, which iteration in this environment can't replace.
+
+---
+
+# Re-review: v3.5.0 ("Hardening & Arenas")
+
+- **Polish:** a chaos soak test across all tiers, a corrupt-save test and the v3.3.0
+  benchmark now back the stability claims with evidence. Polish rises from 7.5 to 8.
+  It stays capped there until the Windows build is run on real hardware.
+- **Presentation and content:** tier-coloured arenas add visual progression. It's a small
+  gain, scored within presentation's existing 8.5.
+
+| # | Category | Weight | Score | Points |
+|---|---|---|---|---|
+| 1 | Core loop and game feel | 20 | 9 | 18.0 |
+| 2 | Depth, choices and challenge | 15 | 8.5 | 12.8 |
+| 3 | Onboarding, readability, UI/UX | 12 | 8 | 9.6 |
+| 4 | Progression, pacing, reward cadence | 10 | 8 | 8.0 |
+| 5 | Polish, performance, stability | 10 | 8 | 8.0 |
+| 6 | Presentation | 10 | 8.5 | 8.5 |
+| 7 | Content, variety, replayability | 8 | 8.5 | 6.8 |
+| 8 | Originality and identity | 7 | 7.5 | 5.3 |
+| 9 | Respect for time | 5 | 8 | 4.0 |
+| 10 | Accessibility | 3 | 8.5 | 2.6 |
+| | **Total** | | | **84 / 100: "Great"** |
+
+## Score history
+
+| Version | Score | Headline change |
+|---|---|---|
+| v2.6.0 | 48 | Baseline: no decisions, identical waves |
+| v3.0.0 | 68 | Overclock drafts, Overdrive, loadouts, varied runs, goals |
+| v3.1.0 | 74 | Orbital Strike, new art, boss music, ending, remapping |
+| v3.2.0 | 78 | Supply caches, breakpoints, large text, balance pass |
+| v3.3.0 | 81 | Daily Ops, tooltips, menu music, colour-blind palette |
+| v3.4.0 | 83 | Tower Frames, the signature mechanic; DPS readout |
+| v3.5.0 | **84** | Soak/corruption tests, tier arenas |
+
+## What it would take to go higher
+The remaining points mostly need things an automated environment can't supply:
+- **Real playtesting.** Hours with a mouse on the Windows build, then tuning feel, difficulty
+  spikes and readability against what players actually do. This is the biggest remaining lever
+  for core loop, depth and polish.
+- **Hand-made content.** More arenas with their own layouts or hazards, more enemy art,
+  and a full original soundtrack instead of one recorded track plus two synthesized ones.
+  ElevenLabs is currently blocked by a payment issue on the account.
+- **Accessibility at the platform level.** Controller support and screen-reader-friendly menus.

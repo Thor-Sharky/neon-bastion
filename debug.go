@@ -82,12 +82,15 @@ func (g *Game) debugUpdate() {
 		g.w.ActivateOD()
 	case 150:
 		pendingShot = "game_od"
+	case 151:
+		g.w.tier = 4
 	case 152:
 		applyPalette(true)
 	case 154:
 		pendingShot = "game_cb"
 	case 156:
 		applyPalette(false)
+		g.w.tier = 0
 	case 160:
 		g.w.openDraft()
 		g.w.draft = []string{"f_frost", "salvo", "fortify"}

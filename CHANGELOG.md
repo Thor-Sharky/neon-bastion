@@ -1,5 +1,20 @@
 # Changelog
 
+## v3.5.0
+
+**Hardening & Arenas**
+
+### New
+- **Tier arenas**: each tier tints the arena floor and the reactive grid with its own colour,
+  so climbing tiers looks as different as it plays.
+
+### Stability
+- New **soak test**: chaotic random runs on all six tiers (random buys, strikes, Frames,
+  drafts, rerolls, caches, targeting modes) for 12 simulated minutes each. It checks for
+  crashes, NaN/Inf values, stuck drafts, runaway entity counts and save/load round trips.
+- New **corrupt save test**: junk or out-of-range save files always fall back safely instead
+  of crashing.
+
 ## v3.4.0
 
 **Tower Frames**: a signature mechanic built around the one-tower fantasy.

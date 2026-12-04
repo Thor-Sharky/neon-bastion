@@ -158,13 +158,22 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	if sprFloor != nil {
 		fo := &ebiten.DrawImageOptions{}
 		fo.GeoM.Translate(ArenaX+sx, ArenaY+sy)
-		fo.ColorScale.Scale(0.5, 0.5, 0.58, 1)
+		// each tier tints the arena floor toward its own colour
+		tc := tierDefs[w.tier].Col
+		k := float32(0.14)
+		if w.tier == 0 {
+			k = 0
+		}
+		fo.ColorScale.Scale(0.5*(1-k)+k*float32(tc.R)/255*0.9, 0.5*(1-k)+k*float32(tc.G)/255*0.9, 0.58*(1-k)+k*float32(tc.B)/255*0.9, 1)
 		screen.DrawImage(sprFloor, fo)
 	}
 
 	g.fx.Clear()
 	AA = false
 	gc := colAccent
+	if w.tier > 0 {
+		gc = lerpC(colAccent, tierDefs[w.tier].Col, 0.55)
+	}
 	if w.bossAlive() {
 		gc = lerpC(colAccent, colBad, 0.55+0.25*math.Sin(g.t*3))
 	}
