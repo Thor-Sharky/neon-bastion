@@ -77,6 +77,9 @@ const (
 	EGunner
 	ESwarm
 	EBoss
+	ESplitter
+	EBomber
+	EPhaser
 )
 
 type EnemyDef struct {
@@ -97,7 +100,38 @@ var enemyDefs = map[EnemyKind]EnemyDef{
 	EGunner: {"Gunner", 12, 3, 40, 5, 11, 5, color.RGBA{255, 200, 60, 255}},
 	ESwarm:  {"Mite", 3, 0.8, 70, 1, 6, 0, color.RGBA{255, 140, 60, 255}},
 	EBoss:   {"Overlord", 260, 10, 20, 150, 30, 8, color.RGBA{255, 50, 50, 255}},
+	// splits into mites when destroyed
+	ESplitter: {"Splitter", 26, 3, 38, 6, 14, 6, color.RGBA{255, 170, 70, 255}},
+	// fast, fragile, detonates against the hull for heavy damage
+	EBomber: {"Bomber", 9, 12, 92, 5, 10, 3, color.RGBA{255, 90, 50, 255}},
+	// blinks toward the tower every few seconds
+	EPhaser: {"Phaser", 16, 4, 34, 6, 11, 5, color.RGBA{200, 120, 255, 255}},
 }
+
+// Elite affixes
+const (
+	AffNone = iota
+	AffHaste
+	AffRegen
+	AffShield
+	AffSplit
+	NumAff
+)
+
+var affixNames = []string{"", "HASTED", "REGENERATING", "SHIELDED", "SPLITTING"}
+var affixCols = []color.RGBA{{}, {255, 230, 80, 255}, {90, 255, 140, 255}, {90, 180, 255, 255}, {255, 150, 60, 255}}
+
+// Boss archetypes rotate through boss waves in a per-run shuffled order.
+const (
+	BossOverlord = iota // summons mites
+	BossJuggernaut      // telegraphed charges
+	BossWarden          // periodic damage barrier
+	NumBoss
+)
+
+var bossNames = []string{"OVERLORD", "JUGGERNAUT", "WARDEN"}
+var bossCols = []color.RGBA{{255, 50, 50, 255}, {255, 150, 40, 255}, {90, 180, 255, 255}}
+var bossHint = []string{"SUMMONS SWARMS", "CHARGES THE HULL", "RAISES BARRIERS"}
 
 // ---------- Modules (permanent abilities) ----------
 
@@ -135,21 +169,26 @@ type WsDef struct {
 }
 
 var wsDefs = []WsDef{
-	{"w_dmg", "Core Damage", "+12% base damage (compounding)", 1, 1.28, 0},
-	{"w_hp", "Hull Mass", "+12% base health (compounding)", 1, 1.28, 0},
+	{"w_dmg", "Core Damage", "+12% base damage (compounds)", 1, 1.28, 0},
+	{"w_hp", "Hull Mass", "+12% base hull (compounds)", 1, 1.28, 0},
 	{"w_rate", "Servo Motors", "+4% base attack speed", 2, 1.32, 25},
-	{"w_regen", "Nanorepair", "+15% base regeneration (compounding)", 2, 1.3, 0},
+	{"w_regen", "Nanorepair", "+15% base regen (compounds)", 2, 1.3, 0},
 	{"w_cash", "Salvage Ops", "+10% cash from all sources", 2, 1.32, 0},
 	{"w_cores", "Core Refinery", "+10% cores earned", 4, 1.38, 0},
 	{"w_disc", "Supply Lines", "-2% in-run upgrade costs", 4, 1.42, 25},
 	{"w_start", "War Chest", "More starting cash", 2, 1.35, 30},
-	{"w_free", "Veteran Crew", "Start runs with +2 Damage/Health levels", 6, 1.45, 25},
+	{"w_free", "Veteran Crew", "+2 free Damage & Hull levels", 6, 1.45, 25},
 	{"w_crit", "Targeting AI", "+0.1 base crit factor", 3, 1.35, 30},
 	{"w_range", "Long Optics", "+5 base range", 3, 1.4, 20},
 	{"w_def", "Composite Plates", "+1% base armor", 4, 1.4, 20},
+	{"w_reroll", "Draft Uplink", "+1 Overclock reroll per run", 12, 2.4, 4},
+	{"w_luck", "Signal Booster", "Rare & epic Overclocks +8%", 8, 1.6, 10},
+	{"w_od", "Overdrive Coils", "+0.6s Overdrive, +8% charge", 5, 1.5, 15},
+	{"w_choice", "Wide Band", "Overclock drafts offer 4 cards", 120, 1, 1},
 	{"w_speed2", "Unlock 2x Speed", "Faster simulation", 3, 1, 1},
-	{"w_auto", "Unlock Auto-Buy", "Automatically buys upgrades", 30, 1, 1},
+	{"w_auto", "Unlock Auto-Buy", "Automatically buys upgrades", 25, 1, 1},
 	{"w_speed3", "Unlock 3x Speed", "Even faster", 20, 1, 1},
+	{"w_autodraft", "Auto-Draft", "Picks Overclocks after 6s", 60, 1, 1},
 	{"w_speed5", "Unlock 5x Speed", "Maximum overdrive", 80, 1, 1},
 }
 
@@ -157,16 +196,43 @@ type TierDef struct {
 	HPMul   float64
 	CoreMul float64
 	Col     color.RGBA
+	Rule    string // new rule this tier adds (rules stack)
 }
 
 var tierDefs = []TierDef{
-	{1, 1, color.RGBA{60, 180, 255, 255}},
-	{4, 2.5, color.RGBA{90, 255, 160, 255}},
-	{16, 6, color.RGBA{255, 210, 60, 255}},
-	{64, 15, color.RGBA{255, 140, 50, 255}},
-	{256, 40, color.RGBA{255, 70, 220, 255}},
-	{1024, 100, color.RGBA{255, 50, 60, 255}},
+	{1, 1, color.RGBA{60, 180, 255, 255}, "THE BASELINE"},
+	{4, 3, color.RGBA{90, 255, 160, 255}, "ELITES FROM WAVE 5"},
+	{14, 9, color.RGBA{255, 210, 60, 255}, "+15% ENEMY SPEED"},
+	{50, 28, color.RGBA{255, 140, 50, 255}, "+40% ENEMIES PER WAVE"},
+	{180, 90, color.RGBA{255, 70, 220, 255}, "BOSS EVERY 5 WAVES"},
+	{650, 300, color.RGBA{255, 50, 60, 255}, "DOUBLE ELITES, FASTER BOSSES"},
 }
+
+// Protocols are optional handicaps chosen before a run for extra cores.
+type ProtoDef struct {
+	Name  string
+	Desc  string
+	Bonus float64
+}
+
+var protoDefs = []ProtoDef{
+	{"HARDENED", "Enemy HP +60%", 0.35},
+	{"OVERCLOCKED", "Enemy speed +25%", 0.25},
+	{"ELITE SURGE", "Elites 3x as common", 0.30},
+	{"BRITTLE HULL", "Max hull -40%", 0.35},
+	{"AUSTERITY", "Cash income -30%", 0.30},
+	{"BLIND DRAFT", "2 cards per draft, no rerolls", 0.25},
+}
+
+const (
+	PrHP = iota
+	PrSpeed
+	PrElite
+	PrHull
+	PrCash
+	PrBlind
+	NumProto
+)
 
 const TierUnlockWave = 25
 
