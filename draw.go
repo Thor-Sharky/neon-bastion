@@ -67,6 +67,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		fillPoly(screen, []Vec{{x + 14, y + 9}, {x + 26, y + 25}, {x + 2, y + 25}}, alpha(colBad, a))
 		drawTextOutlined(screen, g.toastMsg, 15, true, x+w/2+10, y+17, alpha(colText, a), AlignC)
 	}
+	g.drawPadCursor(screen)
 	if g.meta.Set.Scan {
 		g.ovl.Draw(screen, g.t)
 	}
@@ -724,7 +725,7 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 		"COMMAND HUB: permanent upgrades, modules,\n" +
 		"tiers, protocols and milestones."
 	drawText(dst, left, 14, false, r.X+30, r.Y+76, colText, AlignL)
-	keys := [][2]string{{"1/2/3", "Switch tab / pick card"}, {"E", "Overdrive"}, {"S/CLICK", "Orbital strike"}, {"R", "Reroll a draft"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}}
+	keys := [][2]string{{"1/2/3", "Switch tab / pick card"}, {"E", "Overdrive"}, {"S/CLICK", "Orbital strike"}, {"R", "Reroll a draft"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}, {"PAD A/B", "Click / Overdrive"}, {"PAD X/Y", "Frame / Strike"}}
 	for i, k := range keys {
 		y := r.Y + 82 + float64(i)*30
 		kx := r.X + 500

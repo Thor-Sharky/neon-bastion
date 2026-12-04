@@ -62,6 +62,9 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
 Default keys (rebindable): `1/2/3` tabs or draft cards, `E` Overdrive, `S` or click for Orbital Strike, `C` cycle Frame, `R` reroll, `Q` buy amount, `T` targeting,
 `Space` pause, `F` speed, `Esc` menu, `F11` fullscreen.
 
+Controllers with a standard layout work too: the stick moves a cursor, and A/B/X/Y map to
+click, Overdrive, Frame and Strike.
+
 Progress autosaves to `%APPDATA%\NeonBastion\save2.json`.
 
 ## Design review

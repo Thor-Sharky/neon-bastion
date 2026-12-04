@@ -345,3 +345,15 @@ The remaining points mostly need things an automated environment can't supply:
   and a full original soundtrack instead of one recorded track plus two synthesized ones.
   ElevenLabs is currently blocked by a payment issue on the account.
 - **Accessibility at the platform level.** Controller support and screen-reader-friendly menus.
+
+---
+
+# Addendum: v3.6.0 (controller support)
+
+Controller support closes one of the three items listed under "what it would take to go higher".
+Accessibility rises from 8.5 to 9 (+0.15 points), so the total stays at **84 / 100**. It hasn't
+been tested on a physical controller in this environment.
+
+The remaining gap to 100 is the same as before: real human playtesting on Windows hardware,
+and hand-made content (arenas, art and a full soundtrack). Neither can be produced honestly
+by automated iteration here.

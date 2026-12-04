@@ -1,5 +1,24 @@
 # Changelog
 
+## v3.6.0
+
+**Controller Support**
+
+### New
+- **Gamepad support** for any controller with a standard layout (Xbox, PlayStation or similar):
+  - The left stick or d-pad drives a cursor that works on every screen. Hold RT for precision.
+  - **A** clicks.
+  - **B** fires Overdrive.
+  - **X** cycles tower Frames.
+  - **Y** fires the Orbital Strike at the cursor, or rerolls during a draft.
+  - **LB/RB** switch upgrade tabs.
+  - **Start** opens the menu.
+  - Moving the real mouse hands control straight back to it.
+- The How to Play screen lists the controller buttons.
+
+Note: the mapping uses Ebitengine's standard gamepad layout. It hasn't been tested on a
+physical controller yet.
+
 ## v3.5.0
 
 **Hardening & Arenas**

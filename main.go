@@ -79,7 +79,9 @@ type Game struct {
 	tipMsg    string
 	tipT      float64
 	lastWave  int
-	setPage   int    // 0 settings, 1 controls
+	setPage   int // 0 settings, 1 controls
+	pad       Pad
+	padMenu   bool
 	rebind    string // action waiting for a key
 	wasDraft  bool
 }
@@ -327,8 +329,14 @@ func (g *Game) Update() error {
 	g.click = inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
 	g.rclick = inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
 	g.down = ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft)
+	if g.updatePad() {
+		g.click = true
+	}
 	if !g.down {
 		g.drag = -1
+	}
+	if g.scene != SceneGame || g.ov != OvNone {
+		g.padMenu = false
 	}
 	g.debugUpdate()
 	if ebiten.IsWindowBeingClosed() {
@@ -457,7 +465,8 @@ func (g *Game) updateGame() {
 	}
 
 	// keys
-	if jp(ebiten.KeyEscape) {
+	if jp(ebiten.KeyEscape) || g.padMenu {
+		g.padMenu = false
 		g.ov = OvMenu
 		g.sfx(SfxClick)
 		return
