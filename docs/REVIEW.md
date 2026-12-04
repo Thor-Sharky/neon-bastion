@@ -182,3 +182,37 @@ This pass targeted the v3.0.0 "still holds it back" list:
 - In-run decisions between drafts are mostly "buy upgrades", with no events or risk-reward moments.
 - Only the boss track is new music, and the main loop never changes.
 - The .exe still hasn't been run on Windows hardware here.
+
+---
+
+# Re-review: v3.2.0 ("Caches, Breakpoints & Large Text")
+
+| v3.1.0 weakness | v3.2.0 answer |
+|---|---|
+| 8px text in the hub, no text-size option | **Large Text** setting with a taller, more legible face. Layouts measure with the same font, so alignment holds |
+| Between drafts, a run was mostly "buy upgrades" | **Supply caches** give a reason to watch and click the arena throughout a run, with honest random rewards and no dark patterns. **Breakpoints** turn buying into planning (push Damage to 50 for x1.25, or spread out?) |
+| Late runs crept upward forever | A soft cap after wave 60 keeps the bot's endgame plateau at waves 70–80 and 26–29 minutes |
+
+Balance-bot curve (it now plays like an attentive player): first run about wave 7–11; the ending (Tier 6, wave 50) around run 13; endgame runs of about 26–29 minutes.
+
+| # | Category | Weight | v3.1.0 | v3.2.0 | Points |
+|---|---|---|---|---|---|
+| 1 | Core loop and game feel | 20 | 8 | 8.5 | 17.0 |
+| 2 | Depth, choices and challenge | 15 | 7.5 | 8 | 12.0 |
+| 3 | Onboarding, readability, UI/UX | 12 | 7 | 7.5 | 9.0 |
+| 4 | Progression, pacing, reward cadence | 10 | 7.5 | 8 | 8.0 |
+| 5 | Polish, performance, stability | 10 | 7 | 7 | 7.0 |
+| 6 | Presentation | 10 | 8 | 8 | 8.0 |
+| 7 | Content, variety, replayability | 8 | 7.5 | 8 | 6.4 |
+| 8 | Originality and identity | 7 | 6 | 6.5 | 4.6 |
+| 9 | Respect for time | 5 | 8 | 8 | 4.0 |
+| 10 | Accessibility | 3 | 6 | 7.5 | 2.3 |
+| | **Total** | | **74** | | **78 / 100: "Good"** |
+
+**Still open:**
+- No colour-blind palette option. Affixes use pips and rings as well as colour, but the
+  damage-source bars rely on colour alone.
+- The main music loop never changes outside boss fights.
+- The 4-card Wide Band and Auto-Draft unlocks are late, so early drafts can feel samey
+  across runs.
+- Polish can't go higher until the .exe has been run on Windows hardware.

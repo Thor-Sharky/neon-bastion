@@ -178,6 +178,12 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 
 	g.drawLock(screen, w)
 	g.drawThreats(screen, w)
+	for _, c := range w.caches {
+		mono(screen, "SUPPLY CACHE", 8, c.Pos.X, c.Pos.Y-cacheR-14, cacheCol, AlignC)
+	}
+	if w.frenzyT > 0 {
+		mono(screen, fmt.Sprintf("FRENZY %.0fs", w.frenzyT), 16, ArenaW/2, ArenaY+112, alpha(colGold, 0.6+0.4*math.Sin(g.t*8)), AlignC)
+	}
 	for _, e := range w.enemies {
 		g.drawEnemyHP(screen, e)
 	}
@@ -236,6 +242,15 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	for _, e := range w.enemies {
 		g.drawEnemyFX(fx, e)
 		g.drawEnemySprite(g.spr, fx, e)
+	}
+	for _, c := range w.caches {
+		bob := math.Sin(g.t*4+c.Age) * 3
+		p := c.Pos.Add(Vec{0, bob})
+		glowDot(fx, p.X, p.Y, 40, cacheCol, 0.35)
+		strokePoly(fx, regPoly(p.X, p.Y, cacheR, g.t*1.5, 4), 2, cacheCol, true)
+		strokePoly(fx, regPoly(p.X, p.Y, cacheR+6+2*math.Sin(g.t*6), -g.t, 4), 1, alpha(cacheCol, 0.5), true)
+		fillPoly(g.spr, regPoly(p.X, p.Y, cacheR-6, g.t*1.5, 4), color.RGBA{40, 30, 8, 255})
+		drawSprite(g.spr, sprCoin, p.X, p.Y, 22, 0, plainCS(), ebiten.BlendSourceOver)
 	}
 	g.drawTowerEvolved(fx, w)
 	for _, p := range w.projs {
@@ -600,6 +615,10 @@ func (g *Game) drawPanel(screen *ebiten.Image) {
 		drawText(screen, d.Name, 15, true, r.X+14, r.Y+6, colText, AlignL)
 		mono(screen, "LV "+itoa(w.lv[u]), 10, r.X+14+textW(d.Name, 15, true)+10, r.Y+16, alpha(tcol[g.tab], 0.9), AlignL)
 		drawText(screen, upgDesc[u], 11, false, r.X+14, r.Y+28, colDim, AlignL)
+		if hasBreakpoints(u) {
+			nb := (w.lv[u]/breakEvery + 1) * breakEvery
+			mono(screen, fmt.Sprintf("x%.2g @ LV %d", breakFactor, nb), 8, r.X+268, r.Y+33, alpha(colGold, 0.85), AlignR)
+		}
 		cur := w.stat(u)
 		cost, cnt := w.BulkCost(u, g.buyN)
 		valS := fmtStat(u, cur)

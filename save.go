@@ -21,6 +21,7 @@ type Settings struct {
 	ShowFPS    bool
 	NoFlash    bool
 	Keys       map[string]int
+	LargeText  bool
 }
 
 func defaultSettings() Settings {
@@ -80,6 +81,7 @@ type Meta struct {
 	BestAny    int
 	PlayTime   float64
 	Won        bool
+	Caches     int
 }
 
 func newMeta() *Meta {

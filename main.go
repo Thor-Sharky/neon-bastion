@@ -93,6 +93,8 @@ const (
 	TipHub
 	TipStrike
 	TipStrikeReady
+	TipCache
+	TipCacheSeen
 )
 
 func (g *Game) tip(bit int, msg string) {
@@ -231,6 +233,7 @@ func (g *Game) toast(s string) { g.toastMsg, g.toastT = s, 2.2 }
 
 func (g *Game) applySettings(window bool) {
 	s := g.meta.Set
+	largeText = s.LargeText
 	g.snd.SetVolumes(s.Master, s.Music, s.Sfx)
 	ebiten.SetVsyncEnabled(s.VSync)
 	if window {
@@ -522,6 +525,8 @@ func (g *Game) gameTips() {
 	switch {
 	case g.meta.Runs == 0 && w.wave == 1:
 		g.tip(TipBuy, "Spend CASH on DAMAGE and HEALTH in the panel on the right")
+	case len(w.caches) > 0:
+		g.tip(TipCacheSeen, "SUPPLY CACHE spotted! Click it before it leaves the arena")
 	case w.wave >= 2 && w.StrikeReady():
 		g.tip(TipStrikeReady, "ORBITAL STRIKE ready: click anywhere in the arena to call it in")
 	case w.od >= 1:
@@ -716,6 +721,10 @@ func (g *Game) gameClick() {
 		return
 	}
 	if mx < ArenaW && my > ArenaY {
+		if w.CollectCache(Vec{mx, my}) >= 0 {
+			g.tip(TipCache, "Caches drop cash, rerolls, Overdrive, Frenzy or a free strike")
+			return
+		}
 		if !(mx < 330 && my < ArenaY+80) { // perk chip area
 			g.tryStrike()
 		}

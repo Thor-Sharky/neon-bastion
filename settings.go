@@ -35,12 +35,13 @@ var toggles = []toggleOpt{
 	{"Damage Numbers", func(s *Settings) *bool { return &s.DmgNums }},
 	{"Show FPS", func(s *Settings) *bool { return &s.ShowFPS }},
 	{"Reduce Flashing", func(s *Settings) *bool { return &s.NoFlash }},
+	{"Large Text", func(s *Settings) *bool { return &s.LargeText }},
 }
 
 func toggleR(i int) R {
 	col := i % 2
 	row := i / 2
-	return R{setX + 40 + float64(col)*370, setY + 346 + float64(row)*42, 350, 34}
+	return R{setX + 40 + float64(col)*370, setY + 344 + float64(row)*37, 350, 32}
 }
 func setCloseBtn() R { return R{setX + setW/2 - 110, setY + setH - 66, 220, 44} }
 

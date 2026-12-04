@@ -226,3 +226,27 @@ func TestStrike(t *testing.T) {
 		t.Fatalf("strike outside the arena accepted")
 	}
 }
+
+func TestCacheCollect(t *testing.T) {
+	w := testWorld()
+	w.caches = []*Cache{{Pos: Vec{200, 300}, Vel: Vec{10, 0}}}
+	if w.CollectCache(Vec{600, 600}) != -1 {
+		t.Fatalf("collected a cache far from the click")
+	}
+	if k := w.CollectCache(Vec{205, 300}); k < 0 || w.cacheGot != 1 {
+		t.Fatalf("cache not collected")
+	}
+	w.updateCaches()
+	if len(w.caches) != 0 {
+		t.Fatalf("collected cache still on the field")
+	}
+}
+
+func TestBreakpoints(t *testing.T) {
+	w := testWorld()
+	a := w.statAt(UDamage, 24)
+	b := w.statAt(UDamage, 25)
+	if b/a < breakFactor {
+		t.Fatalf("level 25 should jump by the breakpoint (x%.2f)", b/a)
+	}
+}

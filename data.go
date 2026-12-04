@@ -202,11 +202,11 @@ type TierDef struct {
 
 var tierDefs = []TierDef{
 	{1, 1, color.RGBA{60, 180, 255, 255}, "THE BASELINE"},
-	{6, 2.5, color.RGBA{90, 255, 160, 255}, "ELITES FROM WAVE 5"},
-	{40, 6, color.RGBA{255, 210, 60, 255}, "+15% ENEMY SPEED"},
-	{400, 15, color.RGBA{255, 140, 50, 255}, "+40% ENEMIES PER WAVE"},
-	{3000, 35, color.RGBA{255, 70, 220, 255}, "BOSS EVERY 5 WAVES"},
-	{24000, 80, color.RGBA{255, 50, 60, 255}, "DOUBLE ELITES, FASTER BOSSES"},
+	{7, 2, color.RGBA{90, 255, 160, 255}, "ELITES FROM WAVE 5"},
+	{50, 4, color.RGBA{255, 210, 60, 255}, "+15% ENEMY SPEED"},
+	{350, 8, color.RGBA{255, 140, 50, 255}, "+40% ENEMIES PER WAVE"},
+	{2500, 16, color.RGBA{255, 70, 220, 255}, "BOSS EVERY 5 WAVES"},
+	{18000, 32, color.RGBA{255, 50, 60, 255}, "DOUBLE ELITES, FASTER BOSSES"},
 }
 
 // Protocols are optional handicaps chosen before a run for extra cores.
@@ -250,7 +250,7 @@ func hpScale(w int) float64 {
 
 func dmgScale(w int) float64 {
 	n := float64(w - 1)
-	return (1 + 0.12*n) * math.Pow(1.05, n) * math.Pow(1.07, math.Max(0, n-11))
+	return (1 + 0.12*n) * math.Pow(1.05, n) * math.Pow(1.07, math.Max(0, n-11)) * math.Pow(1.06, math.Max(0, n-59))
 }
 
 func cashScale(w int) float64 {

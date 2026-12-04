@@ -1,5 +1,32 @@
 # Changelog
 
+## v3.2.0
+
+**Caches, Breakpoints & Large Text**
+
+### New
+- **Supply caches**: from wave 3, a cache sometimes drifts across the arena. Your tower
+  ignores it, so click it before it escapes. Each cache gives one reward:
+  - a cash windfall
+  - +1 reroll
+  - +50% Overdrive
+  - Frenzy (+50% damage for 15s)
+  - an instant Orbital Strike recharge
+
+  A new milestone, *Scavenger*, is earned for collecting 25 caches.
+- **Breakpoints**: every 25 levels of Damage, Health and Regeneration multiply that stat
+  by 1.25. The upgrade row shows the next breakpoint, so pushing a stat to its next
+  breakpoint is a real plan rather than always buying the cheapest upgrade.
+- **Large Text** setting: swaps the smallest pixel labels for a taller, more legible font.
+
+### Balance
+- Tier curve smoothed (enemy HP x7 per tier, cores x2 per tier).
+- A strong soft cap after wave 60 keeps endgame runs at about 25–30 minutes instead of
+  stretching on forever.
+- The balance bot now plays like a person: it collects about 70% of caches, aims Orbital
+  Strikes at packs, and only moves up a tier once it reaches wave 30 on the current one.
+  It reaches the ending at around run 13.
+
 ## v3.1.0
 
 **Strike, Sound & Sprites**: the second pass from the v3.0.0 re-review.

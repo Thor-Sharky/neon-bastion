@@ -25,6 +25,9 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
   fire rate, damage and piercing bolts.
 - **Orbital Strike** (click in the arena, or `S`): an aimed blast on a cooldown that stuns
   what it hits.
+- **Supply caches** drift across the arena. Click one before it escapes for cash, a reroll,
+  Overdrive, Frenzy or a free strike.
+- **Breakpoints**: every 25 levels of Damage, Health and Regeneration multiply that stat by 1.25.
 - **Every run is different**:
   - waves are randomized each run, with themed waves (swarm, rush, armored, elite, phase)
   - nine enemy types, including Splitters, Bombers and Phasers
@@ -42,14 +45,14 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
     and pays more Cores.
   - **Protocols**: optional handicaps (tougher enemies, a brittle hull, blind drafts, and more)
     for up to +180% Cores.
-  - **Records**: 25 milestones with Core rewards, and a codex of every Overclock you've found.
+  - **Records**: 26 milestones with Core rewards, and a codex of every Overclock you've found.
 - **An ending** waits on Tier 6. After it, the waves keep coming.
 - The **run report** shows damage by source, the Overclocks you took, what destroyed you,
   and a tip for next time.
 - **Settings**:
   - master, music and effects volume
   - resolution (720p to 1440p), fullscreen (F11) and VSync
-  - glow, scanlines, screen shake, damage numbers, reduce flashing and an FPS counter
+  - glow, scanlines, screen shake, damage numbers, reduce flashing, large text and an FPS counter
   - **controls**: rebind every action
 
 Default keys (rebindable): `1/2/3` tabs or draft cards, `E` Overdrive, `S` or click for Orbital Strike, `R` reroll, `Q` buy amount, `T` targeting,

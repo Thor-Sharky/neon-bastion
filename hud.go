@@ -21,7 +21,13 @@ func init() {
 	}
 }
 
+// largeText swaps the smallest pixel labels for a taller, more legible face.
+var largeText bool
+
 func monoFace(size float64) *text.GoTextFace {
+	if largeText && silkSize(size) == 8 {
+		return cachedFace(srcPixBold, 13)
+	}
 	return cachedFace(srcSilk, silkSize(size))
 }
 

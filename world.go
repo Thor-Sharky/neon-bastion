@@ -271,6 +271,10 @@ type World struct {
 	strikeLeft int // remaining impacts (Cluster Strike)
 	strikes    int
 
+	caches   []*Cache
+	cacheGot int
+	frenzyT  float64
+
 	focusTgt    *Enemy
 	focusN      int
 	shotN       int
@@ -415,7 +419,7 @@ func (w *World) statAt(u Upg, l float64) float64 {
 	m := w.meta
 	switch u {
 	case UDamage:
-		return 3 * growth(l) * m.DmgMul() * (1 + 0.25*w.perkF("heavy")) * (1 + 0.5*w.perkF("glass"))
+		return breakMul(l) * 3 * growth(l) * m.DmgMul() * (1 + 0.25*w.perkF("heavy")) * (1 + 0.5*w.perkF("glass"))
 	case URate:
 		return (1 + 0.05*l) * (1 + 0.04*float64(m.W("w_rate"))) * (1 + 0.15*w.perkF("rapid")) / (1 + 0.08*w.perkF("heavy"))
 	case UCritC:
@@ -429,13 +433,13 @@ func (w *World) statAt(u Upg, l float64) float64 {
 	case UBounce:
 		return 0.02 * l
 	case UHealth:
-		v := 100 * growth(l) * m.HPMul() * (1 + 0.25*w.perkF("fortify")) * math.Pow(0.7, w.perkF("glass"))
+		v := breakMul(l) * 100 * growth(l) * m.HPMul() * (1 + 0.25*w.perkF("fortify")) * math.Pow(0.7, w.perkF("glass"))
 		if w.proto(PrHull) {
 			v *= 0.6
 		}
 		return v
 	case URegen:
-		return 1.0 * growth(l) * m.RegenMul() * (1 + 0.6*w.perkF("nanoforge"))
+		return breakMul(l) * 1.0 * growth(l) * m.RegenMul() * (1 + 0.6*w.perkF("nanoforge"))
 	case UDefense:
 		return math.Min(0.7, 0.008*l+0.01*float64(m.W("w_def")))
 	case UThorns:
@@ -465,6 +469,15 @@ func (w *World) cashProto() float64 {
 	return 1
 }
 
+// Breakpoints: every 25 levels of Damage, Health and Regeneration multiply the stat by breakFactor.
+const breakEvery = 25
+
+func breakMul(l float64) float64 { return math.Pow(breakFactor, math.Floor(l/breakEvery)) }
+
+const breakFactor = 1.25
+
+func hasBreakpoints(u Upg) bool { return u == UDamage || u == UHealth || u == URegen }
+
 func (w *World) stat(u Upg) float64 { return w.statAt(u, w.L(u)) }
 
 func (w *World) maxHP() float64 { return w.stat(UHealth) }
@@ -475,6 +488,9 @@ func (w *World) dmg() float64 {
 	d := w.stat(UDamage)
 	if w.odT > 0 {
 		d *= 1.25
+	}
+	if w.frenzyT > 0 {
+		d *= 1.5
 	}
 	return d
 }
@@ -780,6 +796,9 @@ func (w *World) spawnAt(k EnemyKind, p Vec) *Enemy {
 	if w.wave > 12 {
 		hp *= math.Pow(1.08, float64(w.wave-12))
 	}
+	if w.wave > 60 {
+		hp *= math.Pow(1.10, float64(w.wave-60)) // soft cap keeps late runs from dragging
+	}
 	if w.proto(PrHP) {
 		hp *= 1.6
 	}
@@ -870,6 +889,7 @@ func (w *World) Step() {
 	}
 
 	w.updateStrike()
+	w.updateCaches()
 	w.updateEnemies()
 	w.updateTower()
 	w.updateModules()

@@ -66,6 +66,7 @@ func (g *Game) debugUpdate() {
 		g.w.spawnAt(ESplitter, TowerPos.Add(Vec{280, 150}))
 		g.w.spawnAt(EBomber, TowerPos.Add(Vec{300, -60}))
 		g.w.spawnAt(EPhaser, TowerPos.Add(Vec{-320, 160}))
+		g.w.caches = []*Cache{{Pos: TowerPos.Add(Vec{-250, 60}), Vel: Vec{20, 5}}}
 	case 130:
 		pendingShot = "game"
 	case 140:
@@ -138,7 +139,13 @@ func (g *Game) debugUpdate() {
 		g.hubTab = 3
 	case 266:
 		pendingShot = "hub_rec"
+	case 267:
+		largeText = true
+		g.hubTab = 1
+	case 268:
+		pendingShot = "hub_large"
 	case 269:
+		largeText = false
 		g.ov = OvHelp
 		g.scene = SceneGame
 		g.startRun(false)

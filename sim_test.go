@@ -18,6 +18,11 @@ func runBot(m *Meta) (int, float64, *World) {
 			w.autoPick()
 		}
 		w.ActivateOD()
+		for _, c := range w.caches {
+			if c.Age > 1.5 && c.Age <= 1.5+dt && w.rng.Float64() < 0.7 {
+				w.CollectCache(c.Pos)
+			}
+		}
 		if w.StrikeReady() && len(w.enemies) > 3 {
 			best, bn := w.enemies[0], 0
 			for _, e := range w.enemies {
@@ -50,12 +55,18 @@ func TestBalance(t *testing.T) {
 		ms := checkMilestones(m, w)
 		fmt.Printf("run %2d: T%d wave %3d  %4.1f min  cores +%-6v miles %d  perks %d\n", run, m.Tier+1, wave, w.time/60, cores, len(ms), len(w.perkLog))
 		_ = t
-		// climb tiers: play the highest unlocked tier
-		for i := len(tierDefs) - 1; i >= 0; i-- {
-			if m.TierUnlocked(i) {
-				m.Tier = i
-				break
+		if os.Getenv("NB_SRC") != "" {
+			for k := 0; k < NumSrc; k++ {
+				if w.dmgBy[k] > w.dmgDealt*0.03 {
+					fmt.Printf("      %-16s %3.0f%%\n", srcNames[k], 100*w.dmgBy[k]/w.dmgDealt)
+				}
 			}
+			fmt.Printf("      lv=%v ws_dmg=%d ws_hp=%d mods=%v\n", w.lv, m.W("w_dmg"), m.W("w_hp"), m.Mods)
+		}
+		// climb tiers: play the highest unlocked tier
+		// move up a tier once the current one is comfortable (wave 30+)
+		if m.Tier+1 < len(tierDefs) && m.TierUnlocked(m.Tier+1) && m.Best[m.Tier] >= 30 {
+			m.Tier++
 		}
 		for {
 			type opt struct {
