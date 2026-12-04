@@ -23,6 +23,8 @@ type Sound struct {
 	gap     [NumSfx]time.Duration
 	music   *audio.Player
 	boss    *audio.Player
+	menu    *audio.Player
+	menuMix float64
 	bossMix float64 // 0 = main track, 1 = boss track
 	bossOn  bool
 	sfxOn   bool
@@ -160,6 +162,11 @@ func NewSound(sfxOn, musicOn bool) *Sound {
 			p.Play()
 		}
 	}
+	mm := toPCM(makeMusic())
+	if mp, err := s.ctx.NewPlayer(audio.NewInfiniteLoop(bytes.NewReader(mm), int64(len(mm)))); err == nil {
+		s.menu = mp
+		mp.SetVolume(0)
+	}
 	bm := toPCM(makeBossMusic())
 	if bp, err := s.ctx.NewPlayer(audio.NewInfiniteLoop(bytes.NewReader(bm), int64(len(bm)))); err == nil {
 		s.boss = bp
@@ -168,30 +175,34 @@ func NewSound(sfxOn, musicOn bool) *Sound {
 	return s
 }
 
-// SetBoss crossfades toward the boss track while a boss is on the field.
-// Call once per frame.
-func (s *Sound) SetBoss(on bool) {
-	if s.boss == nil || s.music == nil {
+// UpdateMusic crossfades between the menu, battle and boss tracks. Call once per frame.
+func (s *Sound) UpdateMusic(menu, boss bool) {
+	if s.music == nil {
 		return
 	}
-	target := 0.0
-	if on {
-		target = 1
+	step := func(v *float64, on bool, up, down float64) {
+		if on {
+			*v = math.Min(1, *v+up)
+		} else {
+			*v = math.Max(0, *v-down)
+		}
 	}
-	if s.bossMix < target {
-		s.bossMix = math.Min(target, s.bossMix+1.0/90)
-	} else if s.bossMix > target {
-		s.bossMix = math.Max(target, s.bossMix-1.0/150)
+	step(&s.menuMix, menu && s.menu != nil, 1.0/90, 1.0/60)
+	step(&s.bossMix, boss && !menu && s.boss != nil, 1.0/90, 1.0/150)
+	set := func(p *audio.Player, vol float64) {
+		if p == nil {
+			return
+		}
+		if vol > 0.0005 && !p.IsPlaying() {
+			p.Play()
+		} else if vol <= 0.0005 && p.IsPlaying() {
+			p.Pause()
+		}
+		p.SetVolume(vol)
 	}
-	if s.bossMix > 0 && !s.boss.IsPlaying() && s.musVol > 0.001 {
-		s.boss.Rewind()
-		s.boss.Play()
-	}
-	if s.bossMix == 0 && s.boss.IsPlaying() {
-		s.boss.Pause()
-	}
-	s.boss.SetVolume(0.5 * s.musVol * s.bossMix)
-	s.music.SetVolume(0.45 * s.musVol * (1 - 0.85*s.bossMix))
+	set(s.music, 0.45*s.musVol*(1-s.menuMix)*(1-0.85*s.bossMix))
+	set(s.menu, 0.4*s.musVol*s.menuMix)
+	set(s.boss, 0.5*s.musVol*s.bossMix*(1-s.menuMix))
 }
 
 // makeBossMusic synthesizes a driving 140 BPM boss loop (E minor).
@@ -382,12 +393,7 @@ func (s *Sound) SetVolumes(master, music, sfx float64) {
 	if s.music == nil {
 		return
 	}
-	s.music.SetVolume(0.45 * s.musVol)
-	if s.musVol > 0.001 && !s.music.IsPlaying() {
-		s.music.Play()
-	} else if s.musVol <= 0.001 && s.music.IsPlaying() {
-		s.music.Pause()
-	}
+	s.UpdateMusic(s.menuMix > 0.5, s.bossMix > 0.5)
 }
 
 // Recorded sound effects (generated with ElevenLabs) are embedded in the binary.

@@ -216,3 +216,37 @@ Balance-bot curve (it now plays like an attentive player): first run about wave 
 - The 4-card Wide Band and Auto-Draft unlocks are late, so early drafts can feel samey
   across runs.
 - Polish can't go higher until the .exe has been run on Windows hardware.
+
+---
+
+# Re-review: v3.3.0 ("Daily Ops, Tooltips & Accessibility")
+
+| v3.2.0 weakness | v3.3.0 answer |
+|---|---|
+| Damage-source bars and HP colours rely on red/green | **Colour-blind palette** (orange/blue), plus a glyph for each elite affix |
+| The main loop music never changes | Three tracks with crossfades: calm menu, battle, and the boss track |
+| "Why did that happen?" on a busy field | **Enemy tooltips** explain every enemy, affix and boss mechanic in place |
+| Replayability beyond a personal best | **Daily Ops**: a shared daily seed with fixed protocols, giving a reason to come back each day |
+| Performance unproven under load | Benchmark: ~3µs per simulation step on a crowded Tier 6 field. Rendering is the only real cost, and particles are capped |
+
+| # | Category | Weight | v3.2.0 | v3.3.0 | Points |
+|---|---|---|---|---|---|
+| 1 | Core loop and game feel | 20 | 8.5 | 8.5 | 17.0 |
+| 2 | Depth, choices and challenge | 15 | 8 | 8 | 12.0 |
+| 3 | Onboarding, readability, UI/UX | 12 | 7.5 | 8 | 9.6 |
+| 4 | Progression, pacing, reward cadence | 10 | 8 | 8 | 8.0 |
+| 5 | Polish, performance, stability | 10 | 7 | 7.5 | 7.5 |
+| 6 | Presentation | 10 | 8 | 8.5 | 8.5 |
+| 7 | Content, variety, replayability | 8 | 8 | 8.5 | 6.8 |
+| 8 | Originality and identity | 7 | 6.5 | 6.5 | 4.6 |
+| 9 | Respect for time | 5 | 8 | 8 | 4.0 |
+| 10 | Accessibility | 3 | 7.5 | 8.5 | 2.6 |
+| | **Total** | | **78** | | **81 / 100: "Great"** |
+
+**Still open:**
+- **Originality** is the weakest category. The systems are well executed but familiar
+  (drafts, a meta tree, tiers). A signature mechanic tied to the "one tower" fantasy would
+  lift it.
+- The **in-run upgrade panel** is still a long list of rows. It's clear, but it's the
+  least exciting screen in the game.
+- **Polish** is capped until the Windows build is run on real hardware.

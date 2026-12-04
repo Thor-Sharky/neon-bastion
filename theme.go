@@ -20,3 +20,15 @@ var (
 	holoFill  = color.RGBA{10, 15, 34, 235}
 	holoFill2 = color.RGBA{16, 24, 52, 245}
 )
+
+// applyPalette swaps the red/green signal colours for an orange/blue pair that stays
+// distinguishable with the common forms of colour blindness.
+func applyPalette(cb bool) {
+	if cb {
+		colGood = color.RGBA{80, 175, 255, 255}
+		colBad = color.RGBA{255, 140, 30, 255}
+	} else {
+		colGood = color.RGBA{90, 255, 160, 255}
+		colBad = color.RGBA{255, 80, 100, 255}
+	}
+}

@@ -38,6 +38,16 @@ func (g *Game) updateHub() {
 	if !g.click {
 		return
 	}
+	if dailyBtn().In(g.mx, g.my) {
+		if m := g.meta; m.Run != nil {
+			g.toast("Finish your current run first")
+			g.sfx(SfxError)
+			return
+		}
+		g.labGain = 0
+		g.startDaily()
+		return
+	}
 	if hubSetBtn().In(g.mx, g.my) {
 		g.settings = true
 		g.sfx(SfxClick)

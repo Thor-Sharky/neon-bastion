@@ -250,3 +250,36 @@ func TestBreakpoints(t *testing.T) {
 		t.Fatalf("level 25 should jump by the breakpoint (x%.2f)", b/a)
 	}
 }
+
+func TestMenuMusicNotSilent(t *testing.T) {
+	m := makeMusic()
+	e := 0.0
+	for _, v := range m {
+		e += v * v
+	}
+	if len(m) < sampleRate*10 || e/float64(len(m)) < 0.0005 {
+		t.Fatalf("menu music empty or silent (len %d, rms %.5f)", len(m), e/float64(len(m)))
+	}
+}
+
+func TestDailyIsDeterministic(t *testing.T) {
+	m := newMeta()
+	a := NewDailyWorld(m, "2026-12-04", func(Sfx) {})
+	b := NewDailyWorld(m, "2026-12-04", func(Sfx) {})
+	c := NewDailyWorld(m, "2026-12-05", func(Sfx) {})
+	if a.seed != b.seed || a.prot != b.prot {
+		t.Fatalf("same day produced different dailies")
+	}
+	if a.seed == c.seed {
+		t.Fatalf("different days share a seed")
+	}
+	n := 0
+	for _, on := range a.prot {
+		if on {
+			n++
+		}
+	}
+	if n != 2 {
+		t.Fatalf("daily should have 2 protocols, has %d", n)
+	}
+}

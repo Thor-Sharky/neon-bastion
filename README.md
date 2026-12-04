@@ -45,14 +45,16 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
     and pays more Cores.
   - **Protocols**: optional handicaps (tougher enemies, a brittle hull, blind drafts, and more)
     for up to +180% Cores.
+  - **Daily Ops**: a fixed seed and two protocols per day, +50% cores, best wave tracked.
   - **Records**: 26 milestones with Core rewards, and a codex of every Overclock you've found.
 - **An ending** waits on Tier 6. After it, the waves keep coming.
+- Hover any enemy for a tooltip explaining it.
 - The **run report** shows damage by source, the Overclocks you took, what destroyed you,
   and a tip for next time.
 - **Settings**:
   - master, music and effects volume
   - resolution (720p to 1440p), fullscreen (F11) and VSync
-  - glow, scanlines, screen shake, damage numbers, reduce flashing, large text and an FPS counter
+  - glow, scanlines, screen shake, damage numbers, reduce flashing, large text, colour-blind palette and an FPS counter
   - **controls**: rebind every action
 
 Default keys (rebindable): `1/2/3` tabs or draft cards, `E` Overdrive, `S` or click for Orbital Strike, `R` reroll, `Q` buy amount, `T` targeting,

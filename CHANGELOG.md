@@ -1,5 +1,27 @@
 # Changelog
 
+## v3.3.0
+
+**Daily Ops, Tooltips & Accessibility**
+
+### New
+- **Daily Ops**: every day has one fixed seed and two fixed protocols, so everyone gets
+  the same waves and the same draft luck. It plays one tier below your best, pays +50% cores,
+  and records your best wave for the day. Start it from the Command Hub.
+- **Enemy tooltips**: hover any enemy to see its name, what it does, its elite affix and
+  its remaining hull.
+- **Menu music**: the title and hub now have their own calmer track. Menu, battle and boss
+  music crossfade smoothly.
+- **Colour-blind palette** setting: swaps the red/green signals for orange/blue.
+- Elite affixes now have their own glyph (`>>` `+` `[]` `x2`), so they don't rely on colour.
+
+### Fixed
+- The breakpoint label showed "x1.2" instead of "x1.25".
+
+### Tech
+- Added a late-game benchmark: a full Tier 6 field (300 enemies, every module, piercing
+  and chaining Overclocks) simulates in about 3µs per step, leaving huge headroom at 5x speed.
+
 ## v3.2.0
 
 **Caches, Breakpoints & Large Text**

@@ -5,6 +5,7 @@ import (
 	"log"
 	"math"
 	"math/rand"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -234,6 +235,7 @@ func (g *Game) toast(s string) { g.toastMsg, g.toastT = s, 2.2 }
 func (g *Game) applySettings(window bool) {
 	s := g.meta.Set
 	largeText = s.LargeText
+	applyPalette(s.CBPalette)
 	g.snd.SetVolumes(s.Master, s.Music, s.Sfx)
 	ebiten.SetVsyncEnabled(s.VSync)
 	if window {
@@ -274,8 +276,24 @@ func (g *Game) startRun(resume bool) {
 	g.sfx(SfxWave)
 }
 
+func (g *Game) startDaily() {
+	key := dailyKey(time.Now())
+	g.startRun(false)
+	g.w = NewDailyWorld(g.meta, key, g.sfx)
+	g.meta.Run = g.w.ToSave()
+	g.cashShown = g.w.cash
+	g.lastWave = g.w.wave
+	g.meta.Save()
+}
+
 func (g *Game) finishRun() {
 	w := g.w
+	if w.daily != "" {
+		if g.meta.DailyBest == nil {
+			g.meta.DailyBest = map[string]int{}
+		}
+		g.meta.DailyBest[w.daily] = max(g.meta.DailyBest[w.daily], w.wave)
+	}
 	c := w.PendingCores()
 	g.awarded = c
 	g.meta.Cores += c
@@ -302,6 +320,9 @@ func (g *Game) Update() error {
 	g.t += 1.0 / 60
 	x, y := ebiten.CursorPosition()
 	g.mx, g.my = float64(x), float64(y)
+	if dbgMouse.X >= 0 {
+		g.mx, g.my = dbgMouse.X, dbgMouse.Y
+	}
 	g.click = inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
 	g.rclick = inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
 	g.down = ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft)
@@ -332,12 +353,12 @@ func (g *Game) Update() error {
 		}
 		return nil
 	}
+	inMenu := g.scene != SceneGame
+	g.snd.UpdateMusic(inMenu, !inMenu && g.w != nil && g.w.bossAlive() && !g.w.over)
 	switch g.scene {
 	case SceneTitle:
-		g.snd.SetBoss(false)
 		return g.updateTitle()
 	case SceneHub:
-		g.snd.SetBoss(false)
 		g.updateHub()
 	case SceneGame:
 		g.updateGame()
@@ -497,7 +518,6 @@ func (g *Game) updateGame() {
 	}
 	g.consumeEvents()
 	g.updateVisuals()
-	g.snd.SetBoss(w.bossAlive() && !w.over)
 	if !g.meta.Won && w.tier == len(tierDefs)-1 && w.wave >= VictoryWave && !w.over {
 		g.meta.Won = true
 		g.ov = OvVictory

@@ -283,6 +283,7 @@ type World struct {
 
 	seed      int64
 	bossOrder []int
+	daily     string // date key when this is a Daily Ops run
 
 	time       float64
 	kills      int
@@ -309,13 +310,22 @@ type World struct {
 }
 
 func NewWorld(m *Meta, tier int, sfx func(Sfx)) *World {
-	seed := rand.Int63()
+	return newWorldSeeded(m, tier, rand.Int63(), m.Proto, "", sfx)
+}
+
+// NewDailyWorld starts today's Daily Ops run.
+func NewDailyWorld(m *Meta, key string, sfx func(Sfx)) *World {
+	return newWorldSeeded(m, dailyTier(m), dailySeed(key), dailyProtocols(key), key, sfx)
+}
+
+func newWorldSeeded(m *Meta, tier int, seed int64, prot [NumProto]bool, daily string, sfx func(Sfx)) *World {
 	w := &World{meta: m, tier: tier, sfx: sfx, rng: rand.New(rand.NewSource(seed)), modCD: map[string]float64{}, perks: map[string]int{}, seed: seed}
 	w.equip = map[string]bool{}
 	for _, id := range m.Equipped() {
 		w.equip[id] = true
 	}
-	w.prot = m.Proto
+	w.prot = prot
+	w.daily = daily
 	w.bossOrder = shuffledBosses(rand.New(rand.NewSource(seed ^ 0x5bd1e995)))
 	free := 2 * m.W("w_free")
 	w.lv[UDamage] = free
@@ -358,6 +368,7 @@ func LoadWorld(m *Meta, rs *RunSave, sfx func(Sfx)) *World {
 		w.prot = rs.Proto
 	}
 	w.od, w.time, w.bossKills = rs.OD, rs.Time, rs.BossKills
+	w.daily = rs.Daily
 	for i := 0; i < len(rs.DmgBy) && i < NumSrc; i++ {
 		w.dmgBy[i] = rs.DmgBy[i]
 		w.dmgDealt += rs.DmgBy[i]
@@ -376,7 +387,7 @@ func LoadWorld(m *Meta, rs *RunSave, sfx func(Sfx)) *World {
 
 func (w *World) ToSave() *RunSave {
 	rs := &RunSave{Tier: w.tier, Wave: w.wave, Cash: w.cash, Kills: w.kills, Cores: w.runCores,
-		Seed: w.seed, Rerolls: w.rerolls, Proto: w.prot, OD: w.od, Time: w.time, BossKills: w.bossKills}
+		Seed: w.seed, Rerolls: w.rerolls, Daily: w.daily, Proto: w.prot, OD: w.od, Time: w.time, BossKills: w.bossKills}
 	rs.Levels = append([]int(nil), w.lv[:]...)
 	rs.Perks = map[string]int{}
 	for k, v := range w.perks {
@@ -1896,5 +1907,9 @@ func (w *World) updateFX() {
 func (w *World) PendingCores() float64 {
 	wv := float64(w.wave - 1)
 	base := math.Floor(0.8 * math.Pow(math.Max(0, wv), 1.35))
-	return math.Floor((base*tierDefs[w.tier].CoreMul + w.runCores) * w.stat(UCoreBonus) * w.meta.CoreMul() * (1 + w.protoBonus()))
+	bonus := 1 + w.protoBonus()
+	if w.daily != "" {
+		bonus += dailyBonus
+	}
+	return math.Floor((base*tierDefs[w.tier].CoreMul + w.runCores) * w.stat(UCoreBonus) * w.meta.CoreMul() * bonus)
 }

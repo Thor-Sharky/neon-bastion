@@ -250,9 +250,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			f := e.Shield / e.MaxShield
 			arc(dst, e.Pos.X, e.Pos.Y, r+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 3, affixCols[AffShield])
 		}
-		if e.Affix == AffRegen && math.Mod(g.t+e.Spin, 1) < 0.5 {
-			mono(dst, "+", 8, e.Pos.X+r, e.Pos.Y-r, ac, AlignC)
-		}
+		mono(dst, affixGlyph[e.Affix], 8, e.Pos.X+r+2, e.Pos.Y-r, ac, AlignC)
 	}
 	if e.Kind == EPhaser && e.Phase < 0.6 && !e.Boss {
 		ringC(dst, e.Pos.X, e.Pos.Y, e.Size*(1.5+e.Phase*2), 1.5, alpha(def.Col, 0.8))

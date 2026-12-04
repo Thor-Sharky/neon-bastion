@@ -297,6 +297,9 @@ func (g *Game) drawResults(dst *ebiten.Image) {
 	r := g.modal(dst, 1000, 560, colBad, "RUN REPORT")
 	glitchText(dst, "SIGNAL LOST", 32, r.X+250, r.Y+48, g.t, colText)
 	sub := fmt.Sprintf("TIER %d  //  WAVE %d  //  %s", w.tier+1, w.wave, fmtTime(w.time))
+	if w.daily != "" {
+		sub = "DAILY OPS " + w.daily + "  //  WAVE " + itoa(w.wave)
+	}
 	mono(dst, sub, 11, r.X+250, r.Y+80, colDim, AlignC)
 	if w.killedBy != "" {
 		mono(dst, "DESTROYED BY: "+strings.ToUpper(w.killedBy), 8, r.X+250, r.Y+98, alpha(colBad, 0.9), AlignC)
@@ -443,4 +446,73 @@ func (g *Game) drawVictory(dst *ebiten.Image) {
 		mono(dst, c, 8, ScreenW/2, r.Y+322+float64(i)*24, map[bool]color.RGBA{true: colGold, false: colDim}[i == len(credits)-1], AlignC)
 	}
 	mono(dst, "[ CLICK TO KEEP FIGHTING ]", 16, ScreenW/2, r.Y+r.H-40, alpha(colGood, 0.6+0.4*math.Sin(g.t*4)), AlignC)
+}
+
+var enemyHint = map[EnemyKind]string{
+	EGrunt:    "Walks in and rams the hull",
+	ERunner:   "Fast and fragile",
+	ETank:     "Slow and heavily armored",
+	EGunner:   "Shoots at the hull from range",
+	ESwarm:    "Weak, but comes in swarms",
+	ESplitter: "Bursts into 3 mites when destroyed",
+	EBomber:   "Explodes on contact - kill it early",
+	EPhaser:   "Blinks toward the tower every few seconds",
+}
+
+var affixHint = []string{"", "+50% movement speed", "Repairs 4% of its hull per second", "Shield absorbs damage first", "Splits in two when destroyed"}
+
+// drawEnemyTip explains whatever enemy is under the cursor.
+func (g *Game) drawEnemyTip(dst *ebiten.Image) {
+	w := g.w
+	if g.mx > ArenaW || g.my < ArenaY || g.ov != OvNone || w.drafting {
+		return
+	}
+	var e *Enemy
+	for _, o := range w.enemies {
+		if !o.Dead && o.Pos.Dist(Vec{g.mx, g.my}) < o.Size+8 {
+			e = o
+			break
+		}
+	}
+	if e == nil {
+		return
+	}
+	title := strings.ToUpper(enemyName(e))
+	lines := []string{}
+	if e.Boss {
+		lines = append(lines, bossTip[e.BossType])
+	} else {
+		lines = append(lines, enemyHint[e.Kind])
+	}
+	if e.Elite {
+		lines = append(lines, "ELITE: "+affixHint[e.Affix]+" - pays 4x cash")
+	}
+	lines = append(lines, fmt.Sprintf("Hull %s / %s", fmtNum(math.Max(0, e.HP)), fmtNum(e.MaxHP)))
+	tw := monoW(title, 16)
+	for _, l := range lines {
+		tw = math.Max(tw, textW(l, 14, false))
+	}
+	x, y := g.mx+16, g.my+12
+	if x+tw+28 > ArenaW {
+		x = g.mx - tw - 44
+	}
+	h := 34 + float64(len(lines))*18
+	if y+h > ScreenH {
+		y = g.my - h - 8
+	}
+	c := enemyDefs[e.Kind].Col
+	if e.Boss {
+		c = bossCols[e.BossType]
+	}
+	holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 245}, c)
+	mono(dst, title, 16, x+14, y+14, colText, AlignL)
+	for k, l := range lines {
+		drawTextOutlined(dst, l, 14, false, x+14, y+34+float64(k)*18, colDim, AlignL)
+	}
+}
+
+var bossTip = []string{
+	"Summons mites every few seconds",
+	"Stops, flashes a lane, then charges the hull",
+	"Raises a barrier that cuts damage by 80%",
 }

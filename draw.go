@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"math"
 	"strings"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -205,6 +206,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.drawBanners(screen)
 	g.drawPerkChips(screen)
 	g.drawTip(screen)
+	g.drawEnemyTip(screen)
 	g.drawTopBar(screen)
 	g.drawPanel(screen)
 	if w.drafting && !w.over {
@@ -617,7 +619,7 @@ func (g *Game) drawPanel(screen *ebiten.Image) {
 		drawText(screen, upgDesc[u], 11, false, r.X+14, r.Y+28, colDim, AlignL)
 		if hasBreakpoints(u) {
 			nb := (w.lv[u]/breakEvery + 1) * breakEvery
-			mono(screen, fmt.Sprintf("x%.2g @ LV %d", breakFactor, nb), 8, r.X+268, r.Y+33, alpha(colGold, 0.85), AlignR)
+			mono(screen, fmt.Sprintf("x%.3g @ LV %d", breakFactor, nb), 8, r.X+268, r.Y+33, alpha(colGold, 0.85), AlignR)
 		}
 		cur := w.stat(u)
 		cost, cnt := w.BulkCost(u, g.buyN)
@@ -1092,6 +1094,24 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 		label = fmt.Sprintf("RESUME  //  WAVE %d", m.Run.Wave)
 	}
 	g.hbtn(screen, battleBtn(), label, 16, colGood, true, false)
+	// daily ops
+	db := dailyBtn()
+	key := dailyKey(time.Now())
+	g.hbtn(screen, db, "", 16, colMag, m.Run == nil, false)
+	mono(screen, "DAILY OPS", 16, db.X+db.W/2, db.Y+18, colText, AlignC)
+	var pn []string
+	for i, on := range dailyProtocols(key) {
+		if on {
+			pn = append(pn, protoDefs[i].Name)
+		}
+	}
+	mono(screen, key+"  //  TIER "+itoa(dailyTier(m)+1), 8, db.X+db.W/2, db.Y+40, colDim, AlignC)
+	mono(screen, strings.Join(pn, " + "), 8, db.X+db.W/2, db.Y+56, alpha(colGold, 0.9), AlignC)
+	best := "NOT ATTEMPTED  //  +50% CORES"
+	if b, ok := m.DailyBest[key]; ok {
+		best = fmt.Sprintf("TODAY'S BEST: WAVE %d", b)
+	}
+	mono(screen, best, 8, db.X+db.W/2, db.Y+72, colCore, AlignC)
 
 	screen.DrawImage(g.fx, nil)
 	g.glow(g.fx, screen, 1.0)

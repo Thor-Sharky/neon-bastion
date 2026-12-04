@@ -36,6 +36,7 @@ var toggles = []toggleOpt{
 	{"Show FPS", func(s *Settings) *bool { return &s.ShowFPS }},
 	{"Reduce Flashing", func(s *Settings) *bool { return &s.NoFlash }},
 	{"Large Text", func(s *Settings) *bool { return &s.LargeText }},
+	{"Colour-blind Palette", func(s *Settings) *bool { return &s.CBPalette }},
 }
 
 func toggleR(i int) R {

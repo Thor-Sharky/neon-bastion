@@ -13,6 +13,7 @@ import (
 var shotDir = os.Getenv("NB_SHOTS")
 var debugFrame int
 var pendingShot string
+var dbgMouse = Vec{-1, -1} // cursor override for autopilot screenshots
 
 func (g *Game) debugUpdate() {
 	if shotDir == "" {
@@ -67,12 +68,25 @@ func (g *Game) debugUpdate() {
 		g.w.spawnAt(EBomber, TowerPos.Add(Vec{300, -60}))
 		g.w.spawnAt(EPhaser, TowerPos.Add(Vec{-320, 160}))
 		g.w.caches = []*Cache{{Pos: TowerPos.Add(Vec{-250, 60}), Vel: Vec{20, 5}}}
+	case 128:
+		e := g.w.spawnAt(ETank, TowerPos.Add(Vec{-300, 210}))
+		g.w.makeElite(e, AffShield)
+		e.Speed, e.HP, e.MaxHP = 0, 1e9, 1e9
+		dbgMouse = e.Pos
 	case 130:
 		pendingShot = "game"
+	case 132:
+		dbgMouse = Vec{-1, -1}
 	case 140:
 		g.w.ActivateOD()
 	case 150:
 		pendingShot = "game_od"
+	case 152:
+		applyPalette(true)
+	case 154:
+		pendingShot = "game_cb"
+	case 156:
+		applyPalette(false)
 	case 160:
 		g.w.openDraft()
 		g.w.draft = []string{"f_frost", "salvo", "fortify"}

@@ -22,6 +22,7 @@ type Settings struct {
 	NoFlash    bool
 	Keys       map[string]int
 	LargeText  bool
+	CBPalette  bool
 }
 
 func defaultSettings() Settings {
@@ -47,6 +48,7 @@ type RunSave struct {
 	Time      float64
 	BossKills int
 	DmgBy     []float64
+	Daily     string
 }
 
 type Meta struct {
@@ -82,6 +84,7 @@ type Meta struct {
 	PlayTime   float64
 	Won        bool
 	Caches     int
+	DailyBest  map[string]int
 }
 
 func newMeta() *Meta {
