@@ -271,6 +271,14 @@ type World struct {
 	strikeLeft int // remaining impacts (Cluster Strike)
 	strikes    int
 
+	frameID    int
+	frameT     float64
+	frameSwaps int
+	adaptT     float64
+	dpsHist    [180]float64 // damage dealt per step, ring buffer (3 s)
+	dpsIdx     int
+	dpsLast    float64
+
 	caches   []*Cache
 	cacheGot int
 	frenzyT  float64
@@ -368,6 +376,7 @@ func LoadWorld(m *Meta, rs *RunSave, sfx func(Sfx)) *World {
 		w.prot = rs.Proto
 	}
 	w.od, w.time, w.bossKills = rs.OD, rs.Time, rs.BossKills
+	defer func() { w.dpsLast = w.dmgDealt }()
 	w.daily = rs.Daily
 	for i := 0; i < len(rs.DmgBy) && i < NumSrc; i++ {
 		w.dmgBy[i] = rs.DmgBy[i]
@@ -492,7 +501,7 @@ func hasBreakpoints(u Upg) bool { return u == UDamage || u == UHealth || u == UR
 func (w *World) stat(u Upg) float64 { return w.statAt(u, w.L(u)) }
 
 func (w *World) maxHP() float64 { return w.stat(UHealth) }
-func (w *World) rng_() float64  { return w.stat(URange) }
+func (w *World) rng_() float64  { return w.stat(URange) * w.frame().Range }
 
 // dmg is the tower's live damage per bolt (includes Overdrive).
 func (w *World) dmg() float64 {
@@ -503,11 +512,15 @@ func (w *World) dmg() float64 {
 	if w.frenzyT > 0 {
 		d *= 1.5
 	}
+	d *= w.frame().Dmg
+	if w.adaptT > 0 {
+		d *= 1.3
+	}
 	return d
 }
 
 func (w *World) fireRate() float64 {
-	r := w.stat(URate)
+	r := w.stat(URate) * w.frameRate()
 	if w.odT > 0 {
 		r *= 1.6
 	}
@@ -890,7 +903,7 @@ func (w *World) Step() {
 
 	// regen + shield
 	mh := w.maxHP()
-	w.hp = math.Min(mh, w.hp+w.stat(URegen)*dt)
+	w.hp = math.Min(mh, w.hp+w.stat(URegen)*w.frame().Regen*dt)
 	if ms := w.maxShield(); ms > 0 {
 		if w.shieldT > 0 {
 			w.shieldT -= dt
@@ -900,6 +913,7 @@ func (w *World) Step() {
 	}
 
 	w.updateStrike()
+	w.updateFrame()
 	w.updateCaches()
 	w.updateEnemies()
 	w.updateTower()
@@ -917,6 +931,10 @@ func (w *World) Step() {
 		w.enemies[i] = nil
 	}
 	w.enemies = w.enemies[:n]
+
+	w.dpsHist[w.dpsIdx] = w.dmgDealt - w.dpsLast
+	w.dpsLast = w.dmgDealt
+	w.dpsIdx = (w.dpsIdx + 1) % len(w.dpsHist)
 
 	if w.meta.AutoBuy && w.meta.Has("w_auto") {
 		w.autoT += dt
@@ -942,6 +960,15 @@ func (w *World) autoBuy() {
 	if best >= 0 && w.cash >= bc {
 		w.Buy(best, 1)
 	}
+}
+
+// DPS is the damage dealt per second over the last three seconds.
+func (w *World) DPS() float64 {
+	t := 0.0
+	for _, v := range w.dpsHist {
+		t += v
+	}
+	return t / (float64(len(w.dpsHist)) * dt)
 }
 
 // ---------- Orbital Strike ----------
@@ -1193,7 +1220,7 @@ func (w *World) updateEnemies() {
 		e.AtkCD = 1
 		w.killedBy = enemyName(e)
 		w.hurt(e.Dmg)
-		ref := w.stat(UThorns) + 2*w.perkF("spikes")
+		ref := w.stat(UThorns) + 2*w.perkF("spikes") + w.frame().Thorn
 		if ref > 0 {
 			w.damage(e, w.dmg()*ref, false, true, SrcThorns)
 		}
@@ -1243,7 +1270,7 @@ func enemyName(e *Enemy) string {
 }
 
 func (w *World) hurt(d float64) {
-	d *= 1 - w.stat(UDefense)
+	d *= 1 - math.Min(0.85, w.stat(UDefense)+w.frame().Armor)
 	if w.barrier > 0 {
 		a := math.Min(w.barrier, d)
 		w.barrier -= a

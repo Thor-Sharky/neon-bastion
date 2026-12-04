@@ -96,6 +96,7 @@ const (
 	TipStrikeReady
 	TipCache
 	TipCacheSeen
+	TipFrame
 )
 
 func (g *Game) tip(bit int, msg string) {
@@ -506,6 +507,11 @@ func (g *Game) updateGame() {
 	if g.pressed("strike") {
 		g.tryStrike()
 	}
+	if g.pressed("frame") {
+		if !w.SetFrame((w.frameID + 1) % NumFrame) {
+			g.sfx(SfxError)
+		}
+	}
 
 	if !g.paused {
 		if g.hitstop > 0 {
@@ -545,6 +551,8 @@ func (g *Game) gameTips() {
 	switch {
 	case g.meta.Runs == 0 && w.wave == 1:
 		g.tip(TipBuy, "Spend CASH on DAMAGE and HEALTH in the panel on the right")
+	case w.wave >= 4 && w.frameSwaps == 0 && g.meta.Runs < 3:
+		g.tip(TipFrame, "TOWER FRAMES: press [C] or click SGE / RPD / BLW to change stance")
 	case len(w.caches) > 0:
 		g.tip(TipCacheSeen, "SUPPLY CACHE spotted! Click it before it leaves the arena")
 	case w.wave >= 2 && w.StrikeReady():
@@ -575,7 +583,8 @@ func (g *Game) tryStrike() {
 	}
 }
 
-func strikeBtn() R { return R{ArenaW/2 + 6, ScreenH - 50, 160, 40} }
+func strikeBtn() R     { return R{ArenaW/2 + 6, ScreenH - 50, 160, 40} }
+func frameBtn(i int) R { return R{12 + float64(i)*50, ScreenH - 78, 46, 24} }
 
 func draftCard(i, n int) R {
 	cw := math.Min(236, (ArenaW-80)/float64(n)-14)
@@ -730,6 +739,15 @@ func (g *Game) gameClick() {
 		g.ov = OvConfirmEnd
 		g.sfx(SfxClick)
 		return
+	}
+	for i := 0; i < NumFrame; i++ {
+		if frameBtn(i).In(mx, my) {
+			if !w.SetFrame(i) && i != w.frameID {
+				g.toast("Frame is reconfiguring")
+				g.sfx(SfxError)
+			}
+			return
+		}
 	}
 	if strikeBtn().In(mx, my) {
 		if !w.StrikeReady() {

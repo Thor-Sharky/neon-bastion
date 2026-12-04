@@ -70,6 +70,7 @@ var perkDefs = []PerkDef{
 	{"p_cluster", "Cluster Strike", "Orbital Strike hits\n+2 more times", RarRare, TagOff, 2, nil},
 	{"p_strikecd", "Rapid Uplink", "Orbital Strike\ncooldown -2s", RarCommon, TagOff, 3, nil},
 	{"p_strikeod", "Feedback Loop", "Each Strike impact\ncharges Overdrive 15%", RarRare, TagOff, 2, nil},
+	{"p_adapt", "Adaptive Frame", "Switching Frame gives\n+30% damage for 4s", RarRare, TagOff, 1, nil},
 	// module boosts
 	{"m_orbit", "Blade Storm", "Orbital Blades: +2\nblades, +50% damage", RarRare, TagMod, 2, []string{"orbit"}},
 	{"m_chain", "Overcharge", "Arc Discharge: +15%\nchance, +2 jumps", RarRare, TagMod, 2, []string{"chain"}},

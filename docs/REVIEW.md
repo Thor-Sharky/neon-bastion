@@ -250,3 +250,52 @@ Balance-bot curve (it now plays like an attentive player): first run about wave 
 - The **in-run upgrade panel** is still a long list of rows. It's clear, but it's the
   least exciting screen in the game.
 - **Polish** is capped until the Windows build is run on real hardware.
+
+---
+
+# Re-review: v3.4.0 ("Tower Frames")
+
+**The originality gap.** v3.3.0's weakest category was originality: its systems were familiar.
+Tower Frames fix that. In single-tower incrementals the tower is normally a fixed stat block,
+and the player only ever makes it bigger. Here the tower reshapes itself for the threat on the
+field, and the 1.5-second reconfigure makes every switch a commitment.
+
+**How Frames work with other systems:**
+- **Juggernaut charges:** go Bulwark for the impact, then Siege for the burst.
+- **Bomber rush waves:** go Bulwark.
+- **Swarm waves:** go Rapid.
+- **Adaptive Frame:** this Overclock rewards switching often.
+
+Taken together, the game now has its own one-sentence hook: *a shape-shifting tower, drafted
+Overclocks with fusion paths, and two aimed or timed abilities*. No genre peer I researched
+has that combination.
+
+The live DPS readout answers the research finding that players need to see what each upgrade
+does.
+
+| # | Category | Weight | v3.3.0 | v3.4.0 | Points |
+|---|---|---|---|---|---|
+| 1 | Core loop and game feel | 20 | 8.5 | 9 | 18.0 |
+| 2 | Depth, choices and challenge | 15 | 8 | 8.5 | 12.8 |
+| 3 | Onboarding, readability, UI/UX | 12 | 8 | 8 | 9.6 |
+| 4 | Progression, pacing, reward cadence | 10 | 8 | 8 | 8.0 |
+| 5 | Polish, performance, stability | 10 | 7.5 | 7.5 | 7.5 |
+| 6 | Presentation | 10 | 8.5 | 8.5 | 8.5 |
+| 7 | Content, variety, replayability | 8 | 8.5 | 8.5 | 6.8 |
+| 8 | Originality and identity | 7 | 6.5 | 7.5 | 5.3 |
+| 9 | Respect for time | 5 | 8 | 8 | 4.0 |
+| 10 | Accessibility | 3 | 8.5 | 8.5 | 2.6 |
+| | **Total** | | **81** | | **83 / 100: "Great"** |
+
+**Why it isn't higher (and what the ceiling is in this environment):**
+- **Polish (7.5):** I couldn't run the Windows build on real hardware or play it with a
+  mouse for hours, and a reviewer would. A real playtest would surface feel issues no bot or
+  screenshot can.
+- **Presentation (8.5):** the core art is the owner's. The new sprites are procedural
+  stand-ins in a matching style. One music track is an ElevenLabs recording; the other two
+  are synthesized. With ElevenLabs blocked by a payment issue, better generated audio and art
+  aren't available right now.
+- **Content (8.5):** one arena and nine enemy types. Reviewers of Bounty of One and
+  Thronefall knock exactly that.
+- A 90+ score ("masterpiece / genre-defining") needs human playtesting rounds and
+  hand-made content, which iteration in this environment can't replace.

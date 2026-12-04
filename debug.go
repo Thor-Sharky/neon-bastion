@@ -58,6 +58,7 @@ func (g *Game) debugUpdate() {
 		g.w.wave = 18
 		g.w.nextWaveQuiet()
 		g.w.od = 1
+		g.w.frameID = FrSiege
 		g.meta.Speed = 3
 	case 100:
 		for i := 0; i < 4; i++ {

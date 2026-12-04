@@ -19,6 +19,7 @@ type ActionDef struct {
 var actionDefs = []ActionDef{
 	{"od", "OVERDRIVE", ebiten.KeyE},
 	{"strike", "ORBITAL STRIKE (AT CURSOR)", ebiten.KeyS},
+	{"frame", "CYCLE TOWER FRAME", ebiten.KeyC},
 	{"reroll", "REROLL DRAFT", ebiten.KeyR},
 	{"pause", "PAUSE", ebiten.KeySpace},
 	{"speed", "GAME SPEED", ebiten.KeyF},
@@ -111,7 +112,7 @@ func (g *Game) updateControls() {
 
 func (g *Game) drawControls(dst *ebiten.Image) {
 	mono(dst, "CONTROLS", 28, setX+setW/2, setY+48, colText, AlignC)
-	sectionHeader(dst, "CLICK AN ACTION, THEN PRESS A KEY", setX+40, setY+76, setW-80, colAccent)
+	sectionHeader(dst, "CLICK AN ACTION, THEN PRESS A KEY  //  ESC AND F11 ARE FIXED", setX+40, setY+76, setW-80, colAccent)
 	for i, a := range actionDefs {
 		r := ctrlRow(i)
 		hover := r.In(g.mx, g.my)
@@ -131,7 +132,6 @@ func (g *Game) drawControls(dst *ebiten.Image) {
 		}
 		mono(dst, kn, 16, r.X+r.W-16, r.Y+r.H/2, kc, AlignR)
 	}
-	mono(dst, "ESC MENU AND F11 FULLSCREEN ARE FIXED. LEFT-CLICK IN THE ARENA ALSO FIRES THE STRIKE.", 8, setX+setW/2, setY+setH-84, colDim, AlignC)
 	g.hbtn(dst, ctrlBtn(), "< BACK", 16, colAccent, true, false)
 	g.hbtn(dst, setCloseBtn(), "SAVE & CLOSE", 16, colGood, true, false)
 	g.hbtn(dst, ctrlResetBtn(), "RESET KEYS", 16, colBad, true, false)

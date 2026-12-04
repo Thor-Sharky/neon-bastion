@@ -149,7 +149,16 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	dir := Vec{math.Cos(w.angle), math.Sin(w.angle)}
 	tp := TowerPos.Sub(dir.Mul(rec))
 	drawShadow(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle-math.Pi/2)
-	drawSprite(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle-math.Pi/2, plainCS(), ebiten.BlendSourceOver)
+	tcs := plainCS()
+	if w.frameID != FrBalanced {
+		fc := w.frame().Col
+		tcs.Scale(0.75+0.35*float32(fc.R)/255, 0.75+0.35*float32(fc.G)/255, 0.75+0.35*float32(fc.B)/255, 1)
+		for k := 0; k < 4; k++ {
+			a := t*0.8 + float64(k)*math.Pi/2
+			arc(dst, x, y, R+6, a, a+0.9, 2.5, alpha(fc, 0.7))
+		}
+	}
+	drawSprite(g.spr, sprTurret, tp.X, tp.Y, ts, w.angle-math.Pi/2, tcs, ebiten.BlendSourceOver)
 	if w.recoil > 0.04 {
 		for _, side := range []float64{-1, 1} {
 			perp := Vec{-dir.Y, dir.X}.Mul(side * ts * 0.13)

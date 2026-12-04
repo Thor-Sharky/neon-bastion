@@ -85,6 +85,7 @@ type Meta struct {
 	Won        bool
 	Caches     int
 	DailyBest  map[string]int
+	FrameSwaps int
 }
 
 func newMeta() *Meta {

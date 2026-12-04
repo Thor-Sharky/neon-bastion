@@ -46,6 +46,7 @@ var mileDefs = []MileDef{
 	{"perks25", "Tinkerer", "Draft 25 Overclocks", 25, "", func(m *Meta, w *World) bool { return m.PerksTaken >= 25 }},
 	{"fusion1", "Synergist", "Discover a fusion", 50, "", func(m *Meta, w *World) bool { return len(m.Fusions) >= 1 }},
 	{"cache25", "Scavenger", "Collect 25 supply caches", 40, "", func(m *Meta, w *World) bool { return m.Caches >= 25 }},
+	{"frames50", "Shapeshifter", "Switch tower Frames 50 times", 40, "", func(m *Meta, w *World) bool { return m.FrameSwaps >= 50 }},
 	{"od25", "Redline", "Use Overdrive 25 times", 30, "", func(m *Meta, w *World) bool { return m.ODUses >= 25 }},
 	{"flawless", "Untouchable", "Clear a boss wave with no hull damage", 40, "", func(m *Meta, w *World) bool { return w != nil && w.flawless > 0 }},
 	{"m_t2", "New Frontier", "Reach wave 10 on Tier 2", 40, "+1 MODULE SLOT", waveOn(1, 10)},

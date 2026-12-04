@@ -256,7 +256,7 @@ func (g *Game) drawTip(dst *ebiten.Image) {
 	a := math.Min(1, g.tipT*2) * math.Min(1, (7-g.tipT)*4)
 	tw := textW(g.tipMsg, 15, false) + 60
 	x := (ArenaW - tw) / 2
-	y := ScreenH - 104.0
+	y := ScreenH - 132.0
 	holoPanel(dst, x, y, tw, 38, 8, alpha(color.RGBA{10, 20, 40, 255}, 0.92*a), alpha(colGold, a))
 	mono(dst, "TIP", 8, x+18, y+19, alpha(colGold, a), AlignL)
 	drawTextOutlined(dst, g.tipMsg, 15, false, x+44, y+19, alpha(colText, a), AlignL)
@@ -515,4 +515,48 @@ var bossTip = []string{
 	"Summons mites every few seconds",
 	"Stops, flashes a lane, then charges the hull",
 	"Raises a barrier that cuts damage by 80%",
+}
+
+func (g *Game) drawFrames(dst *ebiten.Image) {
+	w := g.w
+	hov := -1
+	for i := 0; i < NumFrame; i++ {
+		b := frameBtn(i)
+		fd := frameDefs[i]
+		act := w.frameID == i
+		fill := color.RGBA{10, 14, 30, 230}
+		if act {
+			fill = scaleC(fd.Col, 0.35)
+		} else if b.In(g.mx, g.my) {
+			fill = lerpC(fill, fd.Col, 0.2)
+		}
+		pts := chamferPts(b.X, b.Y, b.W, b.H, 5)
+		fillPoly(dst, pts, fill)
+		ec := alpha(fd.Col, 0.45)
+		if act {
+			ec = fd.Col
+		}
+		strokePoly(dst, pts, 1.5, ec, true)
+		mono(dst, fd.Short, 8, b.X+b.W/2, b.Y+b.H/2, map[bool]color.RGBA{true: colText, false: colDim}[act], AlignC)
+		if b.In(g.mx, g.my) {
+			hov = i
+		}
+	}
+	if w.frameT > 0 {
+		b := frameBtn(0)
+		f := 1 - w.frameT/frameSwapTime
+		rect(dst, b.X, b.Y-6, (frameBtn(NumFrame-1).X+46-b.X)*f, 3, w.frame().Col)
+		mono(dst, "RECONFIGURING", 8, b.X, b.Y-14, alpha(w.frame().Col, 0.9), AlignL)
+	} else {
+		mono(dst, "FRAME ["+keyName(g.key("frame"))+"]", 8, frameBtn(0).X, frameBtn(0).Y-10, alpha(colDim, 0.8), AlignL)
+	}
+	mono(dst, "DPS "+fmtNum(w.DPS()), 8, frameBtn(NumFrame-1).X+46, frameBtn(0).Y-10, alpha(colAccent, 0.9), AlignR)
+	if hov >= 0 {
+		fd := frameDefs[hov]
+		tw := math.Max(monoW(fd.Name+" FRAME", 16), textW(fd.Desc, 14, false)) + 28
+		x, y := frameBtn(0).X, frameBtn(0).Y-78
+		holoPanel(dst, x, y, tw, 52, 8, color.RGBA{8, 12, 30, 245}, fd.Col)
+		mono(dst, fd.Name+" FRAME", 16, x+14, y+15, colText, AlignL)
+		drawTextOutlined(dst, fd.Desc, 14, false, x+14, y+36, colDim, AlignL)
+	}
 }

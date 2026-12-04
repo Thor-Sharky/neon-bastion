@@ -201,6 +201,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.drawScreenFX(screen)
 	g.drawModuleHUD(screen)
 	g.drawODButton(screen)
+	g.drawFrames(screen)
 	g.drawStrike(screen)
 	g.drawGoal(screen)
 	g.drawBanners(screen)
@@ -1122,22 +1123,22 @@ func (g *Game) drawRecords(screen *ebiten.Image) {
 	m := g.meta
 	sectionHeader(screen, fmt.Sprintf("MILESTONES  %d/%d", milesDone(m), len(mileDefs)), 24, 132, 760, colGood)
 	for i, d := range mileDefs {
-		col := i / 13
-		row := i % 13
+		col := i / 14
+		row := i % 14
 		x := 24 + float64(col)*384
-		y := 156 + float64(row)*33
+		y := 156 + float64(row)*31
 		done := m.Ach[d.ID]
 		fill := holoFill
 		if done {
 			fill = color.RGBA{10, 30, 24, 240}
 		}
-		holoPanel(screen, x, y, 376, 30, 6, fill, alpha(map[bool]color.RGBA{true: colGood, false: colDim}[done], 0.5))
+		holoPanel(screen, x, y, 376, 29, 6, fill, alpha(map[bool]color.RGBA{true: colGood, false: colDim}[done], 0.5))
 		nc := colDim
 		if done {
 			nc = colText
 		}
-		mono(screen, strings.ToUpper(d.Name), 8, x+10, y+10, nc, AlignL)
-		mono(screen, strings.ToUpper(d.Desc), 8, x+10, y+23, alpha(colDim, 0.8), AlignL)
+		mono(screen, strings.ToUpper(d.Name), 8, x+10, y+9, nc, AlignL)
+		mono(screen, strings.ToUpper(d.Desc), 8, x+10, y+21, alpha(colDim, 0.8), AlignL)
 		rs := "+" + fmtNum(d.Cores)
 		if done {
 			rs = "DONE"

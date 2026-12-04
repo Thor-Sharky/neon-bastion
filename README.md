@@ -25,6 +25,8 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
   fire rate, damage and piercing bolts.
 - **Orbital Strike** (click in the arena, or `S`): an aimed blast on a cooldown that stuns
   what it hits.
+- **Tower Frames** (`C`): switch between Siege, Rapid, Bulwark and Balanced mid-run.
+  Each one trades a strength for a weakness, and switching takes a short reconfigure.
 - **Supply caches** drift across the arena. Click one before it escapes for cash, a reroll,
   Overdrive, Frenzy or a free strike.
 - **Breakpoints**: every 25 levels of Damage, Health and Regeneration multiply that stat by 1.25.
@@ -46,7 +48,7 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
   - **Protocols**: optional handicaps (tougher enemies, a brittle hull, blind drafts, and more)
     for up to +180% Cores.
   - **Daily Ops**: a fixed seed and two protocols per day, +50% cores, best wave tracked.
-  - **Records**: 26 milestones with Core rewards, and a codex of every Overclock you've found.
+  - **Records**: 27 milestones with Core rewards, and a codex of every Overclock you've found.
 - **An ending** waits on Tier 6. After it, the waves keep coming.
 - Hover any enemy for a tooltip explaining it.
 - The **run report** shows damage by source, the Overclocks you took, what destroyed you,
@@ -57,7 +59,7 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
   - glow, scanlines, screen shake, damage numbers, reduce flashing, large text, colour-blind palette and an FPS counter
   - **controls**: rebind every action
 
-Default keys (rebindable): `1/2/3` tabs or draft cards, `E` Overdrive, `S` or click for Orbital Strike, `R` reroll, `Q` buy amount, `T` targeting,
+Default keys (rebindable): `1/2/3` tabs or draft cards, `E` Overdrive, `S` or click for Orbital Strike, `C` cycle Frame, `R` reroll, `Q` buy amount, `T` targeting,
 `Space` pause, `F` speed, `Esc` menu, `F11` fullscreen.
 
 Progress autosaves to `%APPDATA%\NeonBastion\save2.json`.

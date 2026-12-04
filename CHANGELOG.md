@@ -1,5 +1,25 @@
 # Changelog
 
+## v3.4.0
+
+**Tower Frames**: a signature mechanic built around the one-tower fantasy.
+
+### New
+- **Tower Frames**: reconfigure your tower mid-run (press `C` to cycle, or click a Frame
+  button at the bottom-left).
+  - **Siege**: x1.7 damage, x0.6 fire rate, +25% range. For bosses and gunners.
+  - **Rapid**: x0.55 damage, x1.8 fire rate, -15% range. For swarms.
+  - **Bulwark**: +25% armor, x2 regen, +3x thorns, slower fire, shorter range.
+    For when bombers and rushes reach the hull.
+  - **Balanced**: no modifiers.
+  - Switching takes a 1.5s reconfigure, with fire rate halved during it, so timing a
+    switch is a skill.
+  - The turret tint and an orbiting ring show the active Frame. Hover a button for details.
+- New Overclock: **Adaptive Frame** (each switch gives +30% damage for 4s).
+- New milestone: **Shapeshifter** (switch Frames 50 times).
+- **Live DPS readout** above the Frame buttons, so every upgrade's effect is visible.
+- Frame cycling is rebindable in Settings > Controls.
+
 ## v3.3.0
 
 **Daily Ops, Tooltips & Accessibility**

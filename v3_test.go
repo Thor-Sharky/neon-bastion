@@ -283,3 +283,34 @@ func TestDailyIsDeterministic(t *testing.T) {
 		t.Fatalf("daily should have 2 protocols, has %d", n)
 	}
 }
+
+func TestFrames(t *testing.T) {
+	w := testWorld()
+	d0, r0, g0 := w.dmg(), w.fireRate(), w.rng_()
+	if !w.SetFrame(FrSiege) {
+		t.Fatalf("could not switch to Siege")
+	}
+	if w.SetFrame(FrRapid) {
+		t.Fatalf("switched again while reconfiguring")
+	}
+	for i := 0; i < 120; i++ {
+		w.updateFrame()
+	}
+	if w.dmg() <= d0 || w.fireRate() >= r0 || w.rng_() <= g0 {
+		t.Fatalf("Siege should trade fire rate for damage and range")
+	}
+	w.SetFrame(FrBulwark)
+	for i := 0; i < 120; i++ {
+		w.updateFrame()
+	}
+	w.hp = w.maxHP()
+	before := w.hp
+	w.hurt(100)
+	taken := before - w.hp
+	w.frameID = FrBalanced
+	w.hp = w.maxHP()
+	w.hurt(100)
+	if taken >= before-w.hp {
+		t.Fatalf("Bulwark should reduce damage taken")
+	}
+}

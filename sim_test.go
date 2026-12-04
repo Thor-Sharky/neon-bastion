@@ -18,6 +18,18 @@ func runBot(m *Meta) (int, float64, *World) {
 			w.autoPick()
 		}
 		w.ActivateOD()
+		if steps%30 == 0 {
+			want := FrBalanced
+			switch {
+			case w.hp < w.maxHP()*0.4:
+				want = FrBulwark
+			case w.bossAlive():
+				want = FrSiege
+			case len(w.enemies) > 25:
+				want = FrRapid
+			}
+			w.SetFrame(want)
+		}
 		for _, c := range w.caches {
 			if c.Age > 1.5 && c.Age <= 1.5+dt && w.rng.Float64() < 0.7 {
 				w.CollectCache(c.Pos)
