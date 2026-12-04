@@ -18,6 +18,21 @@ func runBot(m *Meta) (int, float64, *World) {
 			w.autoPick()
 		}
 		w.ActivateOD()
+		if w.StrikeReady() && len(w.enemies) > 3 {
+			best, bn := w.enemies[0], 0
+			for _, e := range w.enemies {
+				c := 0
+				for _, o := range w.enemies {
+					if o.Pos.Dist(e.Pos) < strikeR {
+						c++
+					}
+				}
+				if c > bn {
+					best, bn = e, c
+				}
+			}
+			w.CallStrike(best.Pos)
+		}
 		if steps%30 == 0 {
 			botBuy(w)
 		}

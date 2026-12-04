@@ -45,7 +45,16 @@ func toggleR(i int) R {
 func setCloseBtn() R { return R{setX + setW/2 - 110, setY + setH - 66, 220, 44} }
 
 func (g *Game) updateSettings() {
+	if g.setPage == 1 {
+		g.updateControls()
+		return
+	}
 	s := &g.meta.Set
+	if g.click && ctrlBtn().In(g.mx, g.my) {
+		g.setPage = 1
+		g.sfx(SfxClick)
+		return
+	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) || g.click && setCloseBtn().In(g.mx, g.my) {
 		g.settings = false
 		g.meta.Save()
@@ -102,6 +111,10 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 	tw := monoW("SYSTEM CONFIG", 11)
 	fillPoly(dst, []Vec{{setX + 30, setY}, {setX + 50 + tw, setY}, {setX + 42 + tw, setY + 18}, {setX + 22, setY + 18}}, colAccent)
 	mono(dst, "SYSTEM CONFIG", 11, setX+36, setY+9, color.RGBA{6, 8, 20, 255}, AlignL)
+	if g.setPage == 1 {
+		g.drawControls(dst)
+		return
+	}
 	mono(dst, "SETTINGS", 28, setX+setW/2, setY+48, colText, AlignC)
 
 	sectionHeader(dst, "AUDIO", setX+40, setY+86, setW-80, colAccent)
@@ -154,4 +167,5 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 		}
 	}
 	g.hbtn(dst, setCloseBtn(), "SAVE & CLOSE", 16, colGood, true, false)
+	g.hbtn(dst, ctrlBtn(), "CONTROLS", 16, colAccent, true, false)
 }

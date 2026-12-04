@@ -97,7 +97,7 @@ func (g *Game) drawPerkCard(dst *ebiten.Image, r R, id string, idx int) {
 	if d.Tag == TagFusion {
 		mono(dst, "FUSION DISCOVERED", 8, cx, r.Y+218, rarCols[RarEpic], AlignC)
 	} else if len(d.Req) > 0 {
-		mono(dst, "BOOSTS AN EQUIPPED MODULE", 8, cx, r.Y+218, alpha(pc, 0.9), AlignC)
+		mono(dst, "BOOSTS A MODULE + OPENS FUSIONS", 8, cx, r.Y+218, alpha(pc, 0.9), AlignC)
 	}
 	own := w.perk(id)
 	if d.Max > 1 {
@@ -142,6 +142,50 @@ func (g *Game) drawODButton(dst *ebiten.Image) {
 		lbl = fmt.Sprintf("OVERDRIVE %.1fs", w.odT)
 	}
 	mono(dst, lbl, 12, b.X+b.W/2, b.Y+b.H/2, map[bool]color.RGBA{true: colText, false: colDim}[ready || active], AlignC)
+}
+
+func (g *Game) drawStrike(dst *ebiten.Image) {
+	w := g.w
+	b := strikeBtn()
+	ready := w.StrikeReady()
+	c := colCore
+	pts := chamferPts(b.X, b.Y, b.W, b.H, 8)
+	fillPoly(dst, pts, color.RGBA{14, 12, 24, 235})
+	f := 1.0
+	if !ready {
+		f = 1 - w.strikeCD/w.strikeMaxCD()
+	}
+	fillPoly(dst, chamferPts(b.X+3, b.Y+3, math.Max(10, (b.W-6)*f), b.H-6, 6), alpha(c, 0.25+0.2*boolF(ready)*math.Abs(math.Sin(g.t*4))))
+	ec := alpha(c, 0.5)
+	if ready {
+		ec = c
+	}
+	strokePoly(dst, pts, 2, ec, true)
+	lbl := fmt.Sprintf("STRIKE %.0fs", math.Ceil(w.strikeCD))
+	if ready {
+		lbl = "STRIKE [" + keyName(g.key("strike")) + "]"
+	}
+	ls := 12.0
+	if monoW(lbl, 12) > b.W-12 {
+		ls = 8
+	}
+	mono(dst, lbl, ls, b.X+b.W/2, b.Y+b.H/2, map[bool]color.RGBA{true: colText, false: colDim}[ready], AlignC)
+	// telegraph of an incoming strike
+	if w.strikeT > 0 {
+		p := w.strikePos
+		k := w.strikeT / 0.6
+		ringC(dst, p.X, p.Y, strikeR*(0.4+0.6*k), 2, alpha(colWhite, 0.9))
+		ringC(dst, p.X, p.Y, strikeR, 1, alpha(colCore, 0.6))
+		line(dst, Vec{p.X, ArenaY}, p, 2+6*(1-k), alpha(colCore, 0.35+0.4*(1-k)))
+	}
+	// aiming reticle at the cursor
+	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused {
+		x, y := snap(g.mx), snap(g.my)
+		ringC(dst, x, y, strikeR, 1, alpha(colCore, 0.35))
+		for _, s := range [][2]float64{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+			rect(dst, x+s[0]*(strikeR-8)-1-math.Abs(s[1])*0, y+s[1]*(strikeR-8)-1, 3+math.Abs(s[0])*8, 3+math.Abs(s[1])*8, alpha(colCore, 0.7))
+		}
+	}
 }
 
 func boolF(b bool) float64 {
@@ -199,7 +243,7 @@ func (g *Game) drawGoal(dst *ebiten.Image) {
 	s := "NEXT GOAL: " + strings.ToUpper(nm.Desc)
 	r := fmt.Sprintf("+%s", fmtNum(nm.Cores))
 	x := ArenaW - 12.0
-	y := ScreenH - 14.0
+	y := ArenaY + 14.0
 	coreIcon(dst, x-monoW(r, 8)-8, y, 5)
 	mono(dst, r, 8, x, y, colCore, AlignR)
 	mono(dst, s, 8, x-monoW(r, 8)-20, y, alpha(colDim, 0.9), AlignR)
@@ -368,4 +412,35 @@ func deathAdvice(w *World) string {
 		return "YOUR HULL FELL BEHIND YOUR DAMAGE - DEFENSE UPGRADES KEEP RUNS GOING"
 	}
 	return "SPEND CORES IN THE COMMAND HUB - EVERY RUN MAKES THE NEXT ONE STRONGER"
+}
+
+const VictoryWave = 50
+
+func (g *Game) drawVictory(dst *ebiten.Image) {
+	g.dim(dst)
+	r := g.modal(dst, 820, 560, colGold, "TRANSMISSION")
+	glitchText(dst, "THE BASTION ENDURES", 32, ScreenW/2, r.Y+70, g.t, color.RGBA{255, 235, 170, 255})
+	lines := []string{
+		"Fifty waves on the Apex tier. The swarm has nothing left to throw.",
+		"One tower held the line - and every run before this one built it.",
+		"",
+		fmt.Sprintf("Runs: %d   Enemies destroyed: %s   Overclocks drafted: %d", g.meta.Runs+1, fmtNum(float64(g.meta.Kills)), g.meta.PerksTaken),
+		"",
+		"The waves continue for as long as you want to keep fighting.",
+	}
+	for i, l := range lines {
+		drawTextOutlined(dst, l, 15, false, ScreenW/2, r.Y+126+float64(i)*24, colText, AlignC)
+	}
+	sectionHeader(dst, "CREDITS", r.X+60, r.Y+290, r.W-120, colGold)
+	credits := []string{
+		"DESIGN & CODE  //  Neon Bastion team, built with Go + Ebitengine",
+		"PIXEL ART  //  sprites and arena floor by the project owner",
+		"AUDIO  //  music and effects generated with ElevenLabs, boss track synthesized",
+		"FONTS  //  Silkscreen and Pixelify Sans (SIL Open Font License)",
+		"THANK YOU FOR PLAYING",
+	}
+	for i, c := range credits {
+		mono(dst, c, 8, ScreenW/2, r.Y+322+float64(i)*24, map[bool]color.RGBA{true: colGold, false: colDim}[i == len(credits)-1], AlignC)
+	}
+	mono(dst, "[ CLICK TO KEEP FIGHTING ]", 16, ScreenW/2, r.Y+r.H-40, alpha(colGood, 0.6+0.4*math.Sin(g.t*4)), AlignC)
 }

@@ -22,6 +22,9 @@ type Sound struct {
 	last    [NumSfx]time.Time
 	gap     [NumSfx]time.Duration
 	music   *audio.Player
+	boss    *audio.Player
+	bossMix float64 // 0 = main track, 1 = boss track
+	bossOn  bool
 	sfxOn   bool
 	musicOn bool
 	sfxVol  float64
@@ -157,7 +160,98 @@ func NewSound(sfxOn, musicOn bool) *Sound {
 			p.Play()
 		}
 	}
+	bm := toPCM(makeBossMusic())
+	if bp, err := s.ctx.NewPlayer(audio.NewInfiniteLoop(bytes.NewReader(bm), int64(len(bm)))); err == nil {
+		s.boss = bp
+		bp.SetVolume(0)
+	}
 	return s
+}
+
+// SetBoss crossfades toward the boss track while a boss is on the field.
+// Call once per frame.
+func (s *Sound) SetBoss(on bool) {
+	if s.boss == nil || s.music == nil {
+		return
+	}
+	target := 0.0
+	if on {
+		target = 1
+	}
+	if s.bossMix < target {
+		s.bossMix = math.Min(target, s.bossMix+1.0/90)
+	} else if s.bossMix > target {
+		s.bossMix = math.Max(target, s.bossMix-1.0/150)
+	}
+	if s.bossMix > 0 && !s.boss.IsPlaying() && s.musVol > 0.001 {
+		s.boss.Rewind()
+		s.boss.Play()
+	}
+	if s.bossMix == 0 && s.boss.IsPlaying() {
+		s.boss.Pause()
+	}
+	s.boss.SetVolume(0.5 * s.musVol * s.bossMix)
+	s.music.SetVolume(0.45 * s.musVol * (1 - 0.85*s.bossMix))
+}
+
+// makeBossMusic synthesizes a driving 140 BPM boss loop (E minor).
+func makeBossMusic() []float64 {
+	bpm := 140.0
+	beat := 60 / bpm
+	bars := 8
+	n := int(beat * 4 * float64(bars) * sampleRate)
+	out := make([]float64, n)
+	add := func(start float64, dur float64, f func(t float64) float64) {
+		i0 := int(start * sampleRate)
+		for i := 0; i < int(dur*sampleRate) && i0+i < n; i++ {
+			out[i0+i] += f(float64(i) / sampleRate)
+		}
+	}
+	saw := func(ph float64) float64 { return 2*(ph-math.Floor(ph)) - 1 }
+	roots := []float64{41.2, 41.2, 32.7, 36.71} // E1 E1 C1 D1
+	for bar := 0; bar < bars; bar++ {
+		r := roots[bar%4]
+		for b := 0; b < 4; b++ {
+			t0 := (float64(bar*4 + b)) * beat
+			// kick
+			add(t0, 0.22, func(t float64) float64 {
+				f := 50 + 90*math.Exp(-t*30)
+				return 0.9 * math.Sin(2*math.Pi*f*t) * math.Exp(-t*14)
+			})
+			// snare on 2 and 4
+			if b%2 == 1 {
+				add(t0, 0.18, func(t float64) float64 {
+					return (rand.Float64()*2 - 1) * 0.35 * math.Exp(-t*22)
+				})
+			}
+			// off-beat hats
+			add(t0+beat/2, 0.04, func(t float64) float64 {
+				return (rand.Float64()*2 - 1) * 0.12 * math.Exp(-t*90)
+			})
+			// 16th-note bass arpeggio
+			pattern := []float64{0, 12, 7, 12}
+			for k := 0; k < 4; k++ {
+				f := r * 2 * math.Pow(2, pattern[k]/12)
+				add(t0+float64(k)*beat/4, beat/4, func(t float64) float64 {
+					env := math.Exp(-t * 9)
+					return 0.22 * env * (0.6*saw(f*t) + 0.4*sq(f*t*0.5))
+				})
+			}
+		}
+		// alarm lead stab at the start of every other bar
+		if bar%2 == 0 {
+			f := r * 16
+			add(float64(bar*4)*beat, beat*1.5, func(t float64) float64 {
+				vib := 1 + 0.01*math.Sin(2*math.Pi*6*t)
+				return 0.07 * math.Exp(-t*1.5) * (sq(f*vib*t) + 0.5*sq(f*1.5*vib*t))
+			})
+		}
+	}
+	// soft clip
+	for i, v := range out {
+		out[i] = math.Tanh(v * 1.1)
+	}
+	return out
 }
 
 func (s *Sound) Play(id Sfx) {

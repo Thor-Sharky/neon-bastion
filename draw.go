@@ -194,6 +194,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.drawScreenFX(screen)
 	g.drawModuleHUD(screen)
 	g.drawODButton(screen)
+	g.drawStrike(screen)
 	g.drawGoal(screen)
 	g.drawBanners(screen)
 	g.drawPerkChips(screen)
@@ -216,6 +217,8 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 		g.drawHelp(screen)
 	case OvConfirmEnd:
 		g.drawConfirm(screen)
+	case OvVictory:
+		g.drawVictory(screen)
 	}
 }
 
@@ -684,14 +687,15 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 		"wave, pick 1 of 3 cards. They stack, and some\n" +
 		"combine with your modules into FUSIONS.\n\n" +
 		"OVERDRIVE charges as you destroy enemies.\n" +
-		"Press E to unleash it at the right moment.\n\n" +
+		"Press E to unleash it. ORBITAL STRIKE: click\n" +
+		"in the arena to call down an aimed blast.\n\n" +
 		"When the tower falls you keep CORES for the\n" +
 		"COMMAND HUB: permanent upgrades, modules,\n" +
 		"tiers, protocols and milestones."
 	drawText(dst, left, 14, false, r.X+30, r.Y+76, colText, AlignL)
-	keys := [][2]string{{"1/2/3", "Switch tab / pick card"}, {"E", "Overdrive"}, {"R", "Reroll a draft"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}}
+	keys := [][2]string{{"1/2/3", "Switch tab / pick card"}, {"E", "Overdrive"}, {"S/CLICK", "Orbital strike"}, {"R", "Reroll a draft"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}}
 	for i, k := range keys {
-		y := r.Y + 90 + float64(i)*32
+		y := r.Y + 82 + float64(i)*30
 		kx := r.X + 500
 		fillPoly(dst, chamferPts(kx, y-11, 64, 23, 5), holoFill2)
 		strokePoly(dst, chamferPts(kx, y-11, 64, 23, 5), 1, alpha(colAccent, 0.6), true)
@@ -1079,16 +1083,16 @@ func (g *Game) drawRecords(screen *ebiten.Image) {
 	m := g.meta
 	sectionHeader(screen, fmt.Sprintf("MILESTONES  %d/%d", milesDone(m), len(mileDefs)), 24, 132, 760, colGood)
 	for i, d := range mileDefs {
-		col := i / 12
-		row := i % 12
+		col := i / 13
+		row := i % 13
 		x := 24 + float64(col)*384
-		y := 156 + float64(row)*36
+		y := 156 + float64(row)*33
 		done := m.Ach[d.ID]
 		fill := holoFill
 		if done {
 			fill = color.RGBA{10, 30, 24, 240}
 		}
-		holoPanel(screen, x, y, 376, 32, 6, fill, alpha(map[bool]color.RGBA{true: colGood, false: colDim}[done], 0.5))
+		holoPanel(screen, x, y, 376, 30, 6, fill, alpha(map[bool]color.RGBA{true: colGood, false: colDim}[done], 0.5))
 		nc := colDim
 		if done {
 			nc = colText
@@ -1109,7 +1113,7 @@ func (g *Game) drawRecords(screen *ebiten.Image) {
 	sectionHeader(screen, fmt.Sprintf("OVERCLOCK CODEX  %d/%d", len(m.Seen), len(perkDefs)), cx, 132, 448, colMag)
 	for i, d := range perkDefs {
 		x := cx + float64(i%3)*150
-		y := 158 + float64(i/3)*32
+		y := 158 + float64(i/3)*30
 		seen := m.Seen[d.ID]
 		c := alpha(colDim, 0.4)
 		name := "?????"
@@ -1117,8 +1121,8 @@ func (g *Game) drawRecords(screen *ebiten.Image) {
 			c = perkCol(d.ID)
 			name = strings.ToUpper(d.Name)
 		}
-		fillPoly(screen, chamferPts(x, y, 144, 28, 5), holoFill)
-		strokePoly(screen, chamferPts(x, y, 144, 28, 5), 1, alpha(c, 0.6), true)
+		fillPoly(screen, chamferPts(x, y, 144, 27, 5), holoFill)
+		strokePoly(screen, chamferPts(x, y, 144, 27, 5), 1, alpha(c, 0.6), true)
 		if monoW(name, 8) > 130 {
 			name = name[:15]
 		}

@@ -66,6 +66,10 @@ var perkDefs = []PerkDef{
 	{"market", "Black Market", "Upgrades cost\n12% less", RarCommon, TagEco, 3, nil},
 	{"harvest", "Core Harvest", "+25% cores\nfrom this run", RarRare, TagEco, 4, nil},
 	{"jackpot", "Jackpot", "4% of kills pay\n10x cash", RarRare, TagEco, 2, nil},
+	// orbital strike
+	{"p_cluster", "Cluster Strike", "Orbital Strike hits\n+2 more times", RarRare, TagOff, 2, nil},
+	{"p_strikecd", "Rapid Uplink", "Orbital Strike\ncooldown -2s", RarCommon, TagOff, 3, nil},
+	{"p_strikeod", "Feedback Loop", "Each Strike impact\ncharges Overdrive 15%", RarRare, TagOff, 2, nil},
 	// module boosts
 	{"m_orbit", "Blade Storm", "Orbital Blades: +2\nblades, +50% damage", RarRare, TagMod, 2, []string{"orbit"}},
 	{"m_chain", "Overcharge", "Arc Discharge: +15%\nchance, +2 jumps", RarRare, TagMod, 2, []string{"chain"}},
@@ -85,6 +89,16 @@ var perkDefs = []PerkDef{
 }
 
 var perkIndex = map[string]int{}
+
+// fusion paths: a fusion appears only after drafting a boost for one of its modules
+var fusionPaths = map[string][]string{
+	"f_tesla":   {"m_orbit", "m_chain"},
+	"f_frost":   {"m_orbit", "m_nova"},
+	"f_cryo":    {"m_missile", "m_nova"},
+	"f_prism":   {"m_ray", "m_chain"},
+	"f_gravity": {"m_shock", "m_hole"},
+	"f_aegis":   {"m_shield", "m_shock"},
+}
 
 func init() {
 	for i, p := range perkDefs {
@@ -167,6 +181,14 @@ func (w *World) perkEligible(d PerkDef) bool {
 		if w.modLv(r) == 0 {
 			return false
 		}
+	}
+	if path := fusionPaths[d.ID]; len(path) > 0 {
+		for _, p := range path {
+			if w.perks[p] > 0 {
+				return true
+			}
+		}
+		return false
 	}
 	return true
 }

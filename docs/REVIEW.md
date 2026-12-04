@@ -147,3 +147,38 @@ The revamp in v3.0.0 addresses each of these. See `CHANGELOG.md`, and see the re
 - **Late endgame:** on Tier 6, runs slowly lengthen past 25 minutes. A soft cap or an "Apex" scoring mode would help.
 - **One verb:** Overdrive is a good start. A second, different active ability would deepen the moment-to-moment play.
 - **Not verified on Windows hardware here:** the build cross-compiles and the Linux build was exercised, but the .exe itself couldn't be run in this environment.
+
+---
+
+# Re-review: v3.1.0 ("Strike, Sound & Sprites")
+
+This pass targeted the v3.0.0 "still holds it back" list:
+
+| v3.0.0 weakness | v3.1.0 answer |
+|---|---|
+| New enemies and bosses were recoloured sprites | Dedicated pixel art for Splitter, Bomber, Phaser, Juggernaut and Warden, in the house style |
+| One music track, no boss variation | A synthesized boss track crossfades in during boss fights |
+| No key remapping (−3 penalty) | Full remapping in Settings > Controls, with conflict swapping and reset |
+| Only one verb (Overdrive) | **Orbital Strike**: an aimed, mouse-driven blast with a stun. It adds positional skill to a genre that's usually hands-off, and comes with three Overclocks and a workshop line |
+| Fusions were "always pick" lucky draws | Fusions are now a **build path**: draft a module boost to open them |
+| No ending | Wave 50 on Tier 6 ends with "The Bastion Endures" and credits, then endless play |
+
+| # | Category | Weight | v3.0.0 | v3.1.0 | Points |
+|---|---|---|---|---|---|
+| 1 | Core loop and game feel | 20 | 7.5 | 8 | 16.0 |
+| 2 | Depth, choices and challenge | 15 | 7 | 7.5 | 11.3 |
+| 3 | Onboarding, readability, UI/UX | 12 | 7 | 7 | 8.4 |
+| 4 | Progression, pacing, reward cadence | 10 | 7 | 7.5 | 7.5 |
+| 5 | Polish, performance, stability | 10 | 7 | 7 | 7.0 |
+| 6 | Presentation | 10 | 7 | 8 | 8.0 |
+| 7 | Content, variety, replayability | 8 | 7 | 7.5 | 6.0 |
+| 8 | Originality and identity | 7 | 5.5 | 6 | 4.2 |
+| 9 | Respect for time | 5 | 7.5 | 8 | 4.0 |
+| 10 | Accessibility (penalty removed) | 3 | 4 | 6 | 1.8 |
+| | **Total** | | **68** | | **74 / 100: "Good"** |
+
+**Still open:**
+- Much of the hub uses 8px text, and there's no text-size option.
+- In-run decisions between drafts are mostly "buy upgrades", with no events or risk-reward moments.
+- Only the boss track is new music, and the main loop never changes.
+- The .exe still hasn't been run on Windows hardware here.

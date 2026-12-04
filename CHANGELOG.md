@@ -1,5 +1,34 @@
 # Changelog
 
+## v3.1.0
+
+**Strike, Sound & Sprites**: the second pass from the v3.0.0 re-review.
+
+### New
+- **Orbital Strike**, an aimed active ability. Click anywhere in the arena (or press `S`
+  at the cursor) to call down a blast that stuns regular enemies. It has a warning circle,
+  a beam and an aiming reticle.
+  - New workshop item: **Strike Uplink** (shorter cooldown, more damage).
+  - Three new Overclocks:
+    - **Cluster Strike**: extra impacts
+    - **Rapid Uplink**: shorter cooldown
+    - **Feedback Loop**: strikes charge Overdrive
+- **Dedicated pixel art** for the Splitter, Bomber and Phaser, and for the Juggernaut and
+  Warden bosses. They no longer reuse recoloured sprites. The Juggernaut turns its ram
+  toward the hull when it charges.
+- **Boss music**: a synthesized 140 BPM track crossfades in while a boss is on the field,
+  then fades back out.
+- **An ending**: reach wave 50 on Tier 6 for "The Bastion Endures", with credits.
+  Endless play continues afterwards, and a new milestone pays 20,000 cores.
+- **Key remapping**: Settings > Controls lets you rebind every action (Esc and F11 stay fixed).
+
+### Changed
+- **Fusions are now a build path.** A fusion is offered only after you draft a boost for
+  one of its two modules, so working toward one is a real choice instead of a lucky draw.
+- The next-goal line moved to the top-right of the arena. The Overdrive and Strike gauges
+  share the bottom edge.
+- The Records grid fits 25 milestones and 40 Overclocks.
+
 ## v3.0.0
 
 **The Overclock Update** (rework)

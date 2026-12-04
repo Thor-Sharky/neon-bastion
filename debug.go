@@ -96,6 +96,10 @@ func (g *Game) debugUpdate() {
 				e.Phase = 9
 			}
 		}
+	case 208:
+		g.w.strikeCD = 0
+		g.w.CallStrike(TowerPos.Add(Vec{150, 170}))
+		g.mx, g.my = 640, 600
 	case 215:
 		pendingShot = "boss"
 	case 220:
@@ -142,6 +146,20 @@ func (g *Game) debugUpdate() {
 	case 273:
 		pendingShot = "help"
 	case 276:
+		g.ov = OvNone
+		g.settings = true
+		g.setPage = 1
+		g.rebind = "strike"
+	case 279:
+		pendingShot = "controls"
+	case 282:
+		g.settings = false
+		g.setPage = 0
+		g.rebind = ""
+		g.ov = OvVictory
+	case 286:
+		pendingShot = "victory"
+	case 289:
 		os.Exit(0)
 	}
 }

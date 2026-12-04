@@ -20,6 +20,7 @@ type Settings struct {
 	Scan       bool
 	ShowFPS    bool
 	NoFlash    bool
+	Keys       map[string]int
 }
 
 func defaultSettings() Settings {
@@ -78,6 +79,7 @@ type Meta struct {
 	Tips       int             // onboarding tips already shown (bitmask)
 	BestAny    int
 	PlayTime   float64
+	Won        bool
 }
 
 func newMeta() *Meta {

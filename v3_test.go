@@ -18,6 +18,14 @@ func TestDraftRespectsModuleRequirements(t *testing.T) {
 	m.Mods["orbit"], m.Mods["chain"] = 1, 1
 	m.Equip = []string{"orbit", "chain"}
 	w = NewWorld(m, 0, func(Sfx) {})
+	for i := 0; i < 300; i++ {
+		for _, id := range w.rollDraft() {
+			if id == "f_tesla" {
+				t.Fatalf("fusion offered before any module boost was drafted")
+			}
+		}
+	}
+	w.perks["m_chain"] = 1
 	seen := false
 	for i := 0; i < 400 && !seen; i++ {
 		for _, id := range w.rollDraft() {
@@ -176,5 +184,45 @@ func TestV2SaveMigrationEquipsModules(t *testing.T) {
 	}
 	if len(m2.Equipped()) != 2 {
 		t.Fatalf("migration should equip owned modules, got %v", m2.Equipped())
+	}
+}
+
+func TestBossMusic(t *testing.T) {
+	m := makeBossMusic()
+	if len(m) < sampleRate*10 {
+		t.Fatalf("boss loop too short: %d samples", len(m))
+	}
+	peak, energy := 0.0, 0.0
+	for _, v := range m {
+		if v > peak {
+			peak = v
+		}
+		if -v > peak {
+			peak = -v
+		}
+		energy += v * v
+	}
+	if peak > 1 || peak < 0.3 || energy/float64(len(m)) < 0.001 {
+		t.Fatalf("boss loop level wrong: peak %.2f rms %.4f", peak, energy/float64(len(m)))
+	}
+}
+
+func TestStrike(t *testing.T) {
+	w := testWorld()
+	e := addEnemy(w, TowerPos.Add(Vec{150, 0}), 1e9)
+	if !w.CallStrike(e.Pos) {
+		t.Fatalf("strike should be ready at run start")
+	}
+	if w.CallStrike(e.Pos) {
+		t.Fatalf("strike fired twice without cooldown")
+	}
+	for i := 0; i < 60; i++ {
+		w.updateStrike()
+	}
+	if e.HP >= 1e9 || w.dmgBy[SrcStrike] <= 0 {
+		t.Fatalf("strike did no damage")
+	}
+	if w.CallStrike(Vec{ArenaW + 50, 300}) {
+		t.Fatalf("strike outside the arena accepted")
 	}
 }

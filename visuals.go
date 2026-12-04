@@ -299,18 +299,12 @@ func (g *Game) drawScreenFX(dst *ebiten.Image) {
 	}
 }
 
-// sprite stand-ins and tints for enemy kinds without their own art
-var spriteAlias = map[EnemyKind]EnemyKind{ESplitter: EGrunt, EBomber: ERunner, EPhaser: EGunner}
-var spriteTint = map[EnemyKind][3]float32{ESplitter: {1.25, 0.85, 0.45}, EBomber: {1.4, 0.55, 0.35}, EPhaser: {0.95, 0.6, 1.4}}
-var bossTint = [][3]float32{{1, 1, 1}, {1.3, 0.85, 0.5}, {0.6, 0.9, 1.4}}
-
 // sprite-based enemy rendering with shadow, hit flash and slow tint
 func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
-	k := e.Kind
-	if a, ok := spriteAlias[k]; ok {
-		k = a
+	img := sprEnemy[e.Kind]
+	if e.Boss && sprBoss[e.BossType] != nil {
+		img = sprBoss[e.BossType]
 	}
-	img := sprEnemy[k]
 	if img == nil {
 		g.drawEnemy(glow, e)
 		return
@@ -320,18 +314,16 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		size = e.Size * 3.4 * enemyScale(e)
 	}
 	rot := math.Atan2(TowerPos.Y-e.Pos.Y, TowerPos.X-e.Pos.X) + math.Pi/2
-	if e.Boss || e.Kind == ETank || e.Kind == ESplitter {
+	switch {
+	case e.Boss && e.BossType == BossJuggernaut:
+		if e.Dash > 0 {
+			rot = math.Atan2(e.DashDir.Y, e.DashDir.X) + math.Pi/2
+		}
+	case e.Boss || e.Kind == ETank || e.Kind == ESplitter:
 		rot = e.Spin * 0.25
 	}
 	drawShadow(dst, img, e.Pos.X, e.Pos.Y, size, rot)
 	cs := plainCS()
-	if t, ok := spriteTint[e.Kind]; ok {
-		cs.Scale(t[0], t[1], t[2], 1)
-	}
-	if e.Boss {
-		t := bossTint[e.BossType]
-		cs.Scale(t[0], t[1], t[2], 1)
-	}
 	if e.Kind == EBomber {
 		f := float32(1 + 0.5*math.Abs(math.Sin(g.t*10+e.Spin)))
 		cs.Scale(f, f, f, 1)

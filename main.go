@@ -26,6 +26,7 @@ const (
 	OvMenu
 	OvHelp
 	OvConfirmEnd
+	OvVictory
 )
 
 type R struct{ X, Y, W, H float64 }
@@ -77,6 +78,8 @@ type Game struct {
 	tipMsg    string
 	tipT      float64
 	lastWave  int
+	setPage   int    // 0 settings, 1 controls
+	rebind    string // action waiting for a key
 	wasDraft  bool
 }
 
@@ -88,6 +91,8 @@ const (
 	TipElite
 	TipBoss
 	TipHub
+	TipStrike
+	TipStrikeReady
 )
 
 func (g *Game) tip(bit int, msg string) {
@@ -326,8 +331,10 @@ func (g *Game) Update() error {
 	}
 	switch g.scene {
 	case SceneTitle:
+		g.snd.SetBoss(false)
 		return g.updateTitle()
 	case SceneHub:
+		g.snd.SetBoss(false)
 		g.updateHub()
 	case SceneGame:
 		g.updateGame()
@@ -377,6 +384,12 @@ func (g *Game) updateGame() {
 			g.w = nil
 			g.scene = SceneHub
 			g.ov = OvNone
+		}
+		return
+	case OvVictory:
+		if g.click || jp(ebiten.KeyEnter) || jp(ebiten.KeyEscape) {
+			g.ov = OvNone
+			g.sfx(SfxClick)
 		}
 		return
 	case OvHelp:
@@ -430,7 +443,7 @@ func (g *Game) updateGame() {
 		g.updateVisuals()
 		return
 	}
-	if jp(ebiten.KeyE) {
+	if g.pressed("od") {
 		if w.ActivateOD() {
 			g.flash = 0.25
 			g.hitstop = 3
@@ -438,22 +451,22 @@ func (g *Game) updateGame() {
 			g.sfx(SfxError)
 		}
 	}
-	if jp(ebiten.KeyP) || jp(ebiten.KeySpace) {
+	if jp(ebiten.KeyP) || g.pressed("pause") {
 		g.paused = !g.paused
 	}
-	if jp(ebiten.KeyF) {
+	if g.pressed("speed") {
 		g.cycleSpeed()
 	}
-	if jp(ebiten.KeyT) {
+	if g.pressed("target") {
 		g.cycleTarget()
 	}
-	for i, k := range []ebiten.Key{ebiten.Key1, ebiten.Key2, ebiten.Key3} {
-		if jp(k) {
+	for i, k := range []string{"tab1", "tab2", "tab3"} {
+		if g.pressed(k) {
 			g.tab = i
 			g.sfx(SfxClick)
 		}
 	}
-	if jp(ebiten.KeyQ) {
+	if g.pressed("buy") {
 		ns := []int{1, 10, 100, -1}
 		for i, n := range ns {
 			if n == g.buyN {
@@ -465,6 +478,9 @@ func (g *Game) updateGame() {
 	}
 	if g.click {
 		g.gameClick()
+	}
+	if g.pressed("strike") {
+		g.tryStrike()
 	}
 
 	if !g.paused {
@@ -478,6 +494,14 @@ func (g *Game) updateGame() {
 	}
 	g.consumeEvents()
 	g.updateVisuals()
+	g.snd.SetBoss(w.bossAlive() && !w.over)
+	if !g.meta.Won && w.tier == len(tierDefs)-1 && w.wave >= VictoryWave && !w.over {
+		g.meta.Won = true
+		g.ov = OvVictory
+		g.awardMilestones()
+		g.meta.Save()
+		g.sfx(SfxBossDie)
+	}
 	if w.over && g.awarded < 0 {
 		g.finishRun()
 		g.sfx(SfxBossDie)
@@ -498,6 +522,8 @@ func (g *Game) gameTips() {
 	switch {
 	case g.meta.Runs == 0 && w.wave == 1:
 		g.tip(TipBuy, "Spend CASH on DAMAGE and HEALTH in the panel on the right")
+	case w.wave >= 2 && w.StrikeReady():
+		g.tip(TipStrikeReady, "ORBITAL STRIKE ready: click anywhere in the arena to call it in")
 	case w.od >= 1:
 		g.tip(TipOD, "OVERDRIVE charged! Press [E] or click the gauge to unleash it")
 	case w.isBossWave(w.wave) && w.bossAlive():
@@ -514,6 +540,18 @@ func (g *Game) gameTips() {
 	}
 }
 
+func (g *Game) tryStrike() {
+	w := g.w
+	p := Vec{g.mx, g.my}
+	if w.CallStrike(p) {
+		g.tip(TipStrike, "Strikes stun regular enemies for a moment - aim at packs and elites")
+	} else if g.mx < ArenaW && g.my > ArenaY && !w.StrikeReady() && w.strikeT <= 0 {
+		g.sfx(SfxError)
+	}
+}
+
+func strikeBtn() R { return R{ArenaW/2 + 6, ScreenH - 50, 160, 40} }
+
 func draftCard(i, n int) R {
 	cw := math.Min(236, (ArenaW-80)/float64(n)-14)
 	total := float64(n)*cw + float64(n-1)*16
@@ -523,14 +561,13 @@ func draftCard(i, n int) R {
 
 func draftRerollBtn() R { return R{ArenaW/2 - 210, ArenaY + 476, 200, 40} }
 func draftAutoBtn() R   { return R{ArenaW/2 + 10, ArenaY + 476, 200, 40} }
-func odBtn() R          { return R{ArenaW/2 - 80, ScreenH - 50, 160, 40} }
+func odBtn() R          { return R{ArenaW/2 - 166, ScreenH - 50, 160, 40} }
 
 func (g *Game) updateDraft() {
 	w := g.w
-	jp := inpututil.IsKeyJustPressed
 	n := len(w.draft)
-	for i, k := range []ebiten.Key{ebiten.Key1, ebiten.Key2, ebiten.Key3, ebiten.Key4} {
-		if i < n && (jp(k) || g.click && draftCard(i, n).In(g.mx, g.my)) {
+	for i, k := range []string{"tab1", "tab2", "tab3", "card4"} {
+		if i < n && (g.pressed(k) || g.click && draftCard(i, n).In(g.mx, g.my)) {
 			w.pick(i)
 			g.flash = 0.2
 			g.saveAll()
@@ -538,7 +575,7 @@ func (g *Game) updateDraft() {
 			return
 		}
 	}
-	if jp(ebiten.KeyR) || g.click && draftRerollBtn().In(g.mx, g.my) {
+	if g.pressed("reroll") || g.click && draftRerollBtn().In(g.mx, g.my) {
 		if w.reroll() {
 			g.sfx(SfxClick)
 		} else {
@@ -667,6 +704,21 @@ func (g *Game) gameClick() {
 	if b.In(mx, my) {
 		g.ov = OvConfirmEnd
 		g.sfx(SfxClick)
+		return
+	}
+	if strikeBtn().In(mx, my) {
+		if !w.StrikeReady() {
+			g.toast("Orbital Strike is recharging")
+			g.sfx(SfxError)
+		} else {
+			g.toast("Click in the arena to aim the strike")
+		}
+		return
+	}
+	if mx < ArenaW && my > ArenaY {
+		if !(mx < 330 && my < ArenaY+80) { // perk chip area
+			g.tryStrike()
+		}
 		return
 	}
 	for i, u := range tabUpgs(g.tab) {

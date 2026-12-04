@@ -17,6 +17,7 @@ import (
 var spriteFS embed.FS
 
 var (
+	sprBoss                                                           = map[int]*ebiten.Image{}
 	sprEnemy                                                          = map[EnemyKind]*ebiten.Image{}
 	sprBase, sprTurret, sprCore, sprCoin, sprPlate, sprFloor, sprBolt *ebiten.Image
 	glowTex                                                           *ebiten.Image
@@ -35,11 +36,13 @@ func loadSprite(name string) *ebiten.Image {
 }
 
 func init() {
-	for k, n := range map[EnemyKind]string{EGrunt: "grunt", ERunner: "runner", ETank: "tank", EGunner: "gunner", ESwarm: "mite", EBoss: "boss"} {
+	for k, n := range map[EnemyKind]string{EGrunt: "grunt", ERunner: "runner", ETank: "tank", EGunner: "gunner", ESwarm: "mite", EBoss: "boss", ESplitter: "splitter", EBomber: "bomber", EPhaser: "phaser"} {
 		if s := loadSprite(n); s != nil {
 			sprEnemy[k] = s
 		}
 	}
+	sprBoss[BossJuggernaut] = loadSprite("juggernaut")
+	sprBoss[BossWarden] = loadSprite("warden")
 	sprBase = loadSprite("base")
 	sprTurret = loadSprite("turret")
 	sprCore = loadSprite("core")

@@ -10,17 +10,21 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
 | ![Draft](build/screenshot-draft.png) | ![Report](build/screenshot-results.png) |
 | **Tiers and Protocols** | **Records** |
 | ![Tiers](build/screenshot-tiers.png) | ![Records](build/screenshot-records.png) |
+| **Workshop** | **Key remapping** |
+| ![Workshop](build/screenshot-workshop.png) | ![Controls](build/screenshot-controls.png) |
 
 ## How it plays
 - **One tower** sits in the middle of the arena and fires automatically.
 - **Cash** from kills buys in-run upgrades across three tabs (Attack, Defense, Utility).
   Buy x1, x10, x100 or MAX at a time.
 - **Overclocks**: after waves 3 and 6, then every 5th wave, draft 1 of 3 cards. There are
-  37 cards across common, rare and epic rarities. They stack, change how the tower behaves,
-  boost equipped modules, and combine two modules into one of six **fusions**.
+  40 cards across common, rare and epic rarities. They stack, change how the tower behaves,
+  boost equipped modules, and open paths to six two-module **fusions**.
   You can reroll a draft.
 - **Overdrive** (`E`): destroying enemies charges a gauge. Unleash it for a burst of
   fire rate, damage and piercing bolts.
+- **Orbital Strike** (click in the arena, or `S`): an aimed blast on a cooldown that stuns
+  what it hits.
 - **Every run is different**:
   - waves are randomized each run, with themed waves (swarm, rush, armored, elite, phase)
   - nine enemy types, including Splitters, Bombers and Phasers
@@ -38,15 +42,17 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
     and pays more Cores.
   - **Protocols**: optional handicaps (tougher enemies, a brittle hull, blind drafts, and more)
     for up to +180% Cores.
-  - **Records**: 24 milestones with Core rewards, and a codex of every Overclock you've found.
+  - **Records**: 25 milestones with Core rewards, and a codex of every Overclock you've found.
+- **An ending** waits on Tier 6. After it, the waves keep coming.
 - The **run report** shows damage by source, the Overclocks you took, what destroyed you,
   and a tip for next time.
 - **Settings**:
   - master, music and effects volume
   - resolution (720p to 1440p), fullscreen (F11) and VSync
   - glow, scanlines, screen shake, damage numbers, reduce flashing and an FPS counter
+  - **controls**: rebind every action
 
-Keys: `1/2/3` tabs or draft cards, `E` Overdrive, `R` reroll, `Q` buy amount, `T` targeting,
+Default keys (rebindable): `1/2/3` tabs or draft cards, `E` Overdrive, `S` or click for Orbital Strike, `R` reroll, `Q` buy amount, `T` targeting,
 `Space` pause, `F` speed, `Esc` menu, `F11` fullscreen.
 
 Progress autosaves to `%APPDATA%\NeonBastion\save2.json`.
@@ -58,6 +64,8 @@ motivated the v3 revamp, and a re-review of v3.0.0.
 
 ## Art and audio
 Pixel-art sprites and the arena floor in `assets/sprites/` were supplied by the project owner.
+The Splitter, Bomber, Phaser, Juggernaut and Warden sprites are drawn procedurally in the same
+style by `tools/gen_sprites.py`. The boss music is synthesized in `audio.go`.
 Fonts in `assets/fonts/` are Silkscreen and Pixelify Sans under the SIL Open Font License.
 The music and sound effects in `assets/audio/` were generated with ElevenLabs and are embedded
 in the executable. Any missing file falls back to built-in synthesized sounds.

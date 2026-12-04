@@ -73,6 +73,7 @@ var mileDefs = []MileDef{
 	{"fusion6", "Grand Unified", "Discover all 6 fusions", 600, "", func(m *Meta, w *World) bool { return len(m.Fusions) >= 6 }},
 	{"t5", "Supernova", "Reach wave 10 on Tier 5", 1500, "", waveOn(4, 10)},
 	{"t6", "Apex Predator", "Reach wave 10 on Tier 6", 5000, "", waveOn(5, 10)},
+	{"victory", "The Bastion Endures", "Reach wave 50 on Tier 6", 20000, "THE ENDING", func(m *Meta, w *World) bool { return m.Won }},
 }
 
 // checkMilestones awards any newly reached milestones and returns them.

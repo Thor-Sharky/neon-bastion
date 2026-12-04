@@ -184,6 +184,7 @@ var wsDefs = []WsDef{
 	{"w_reroll", "Draft Uplink", "+1 Overclock reroll per run", 12, 2.4, 4},
 	{"w_luck", "Signal Booster", "Rare & epic Overclocks +8%", 8, 1.6, 10},
 	{"w_od", "Overdrive Coils", "+0.6s Overdrive, +8% charge", 5, 1.5, 15},
+	{"w_strike", "Strike Uplink", "Strike -1s cooldown, +20% dmg", 6, 1.55, 10},
 	{"w_choice", "Wide Band", "Overclock drafts offer 4 cards", 120, 1, 1},
 	{"w_speed2", "Unlock 2x Speed", "Faster simulation", 3, 1, 1},
 	{"w_auto", "Unlock Auto-Buy", "Automatically buys upgrades", 25, 1, 1},

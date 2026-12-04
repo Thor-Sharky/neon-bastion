@@ -177,10 +177,11 @@ const (
 	SrcPerk
 	SrcThorns
 	SrcOD
+	SrcStrike
 	NumSrc
 )
 
-var srcNames = []string{"TOWER BOLTS", "ORBITAL BLADES", "ARC DISCHARGE", "CRYO NOVA", "SWARM MISSILES", "SHOCKWAVE", "AEGIS", "DEATH RAY", "SINGULARITY", "OVERCLOCKS", "THORNS & ARMOR", "OVERDRIVE"}
+var srcNames = []string{"TOWER BOLTS", "ORBITAL BLADES", "ARC DISCHARGE", "CRYO NOVA", "SWARM MISSILES", "SHOCKWAVE", "AEGIS", "DEATH RAY", "SINGULARITY", "OVERCLOCKS", "THORNS & ARMOR", "OVERDRIVE", "ORBITAL STRIKE"}
 
 func srcCol(s int) color.RGBA {
 	switch {
@@ -192,6 +193,8 @@ func srcCol(s int) color.RGBA {
 		return colMag
 	case s == SrcThorns:
 		return colGood
+	case s == SrcStrike:
+		return colWhite
 	}
 	return colOrange
 }
@@ -260,6 +263,13 @@ type World struct {
 	od    float64
 	odT   float64
 	odMax float64
+
+	// orbital strike (aimed active ability)
+	strikeCD   float64
+	strikeT    float64 // telegraph countdown
+	strikePos  Vec
+	strikeLeft int // remaining impacts (Cluster Strike)
+	strikes    int
 
 	focusTgt    *Enemy
 	focusN      int
@@ -859,6 +869,7 @@ func (w *World) Step() {
 		}
 	}
 
+	w.updateStrike()
 	w.updateEnemies()
 	w.updateTower()
 	w.updateModules()
@@ -899,6 +910,76 @@ func (w *World) autoBuy() {
 	}
 	if best >= 0 && w.cash >= bc {
 		w.Buy(best, 1)
+	}
+}
+
+// ---------- Orbital Strike ----------
+
+func (w *World) strikeMaxCD() float64 {
+	return math.Max(8, 20-float64(w.meta.W("w_strike"))-2*w.perkF("p_strikecd"))
+}
+
+func (w *World) strikeDmg() float64 {
+	return w.dmg() * 5 * (1 + 0.2*float64(w.meta.W("w_strike")))
+}
+
+const strikeR = 70.0
+
+func (w *World) StrikeReady() bool {
+	return w.strikeCD <= 0 && w.strikeT <= 0 && !w.over && !w.drafting
+}
+
+// CallStrike aims the orbital strike at p (arena coordinates).
+func (w *World) CallStrike(p Vec) bool {
+	if !w.StrikeReady() || p.X < ArenaX || p.X > ArenaX+ArenaW || p.Y < ArenaY || p.Y > ArenaY+ArenaH {
+		return false
+	}
+	w.strikePos = p
+	w.strikeT = 0.6
+	w.strikeLeft = 1 + 2*w.perk("p_cluster")
+	w.strikeCD = w.strikeMaxCD()
+	w.strikes++
+	w.sfx(SfxLaser)
+	return true
+}
+
+func (w *World) updateStrike() {
+	if w.strikeCD > 0 && w.strikeT <= 0 {
+		w.strikeCD -= dt
+	}
+	if w.strikeT <= 0 {
+		return
+	}
+	w.strikeT -= dt
+	if w.strikeT > 0 {
+		return
+	}
+	c := w.strikePos
+	for _, e := range w.enemies {
+		if e.Dead || e.Pos.Dist(c) > strikeR+e.Size {
+			continue
+		}
+		w.damage(e, w.strikeDmg(), true, false, SrcStrike)
+		if !e.Dead && !e.Boss {
+			e.SlowF = math.Min(e.SlowF, 0.05)
+			e.SlowT = math.Max(e.SlowT, 1.2)
+		}
+	}
+	if w.perk("p_strikeod") > 0 {
+		w.chargeOD(0.15 * w.perkF("p_strikeod"))
+	}
+	w.parts = append(w.parts, Particle{Pos: c, Life: 0.45, Max: 0.45, Size: strikeR * 1.3, Col: colWhite, Ring: true})
+	w.parts = append(w.parts, Particle{Pos: c, Life: 0.6, Max: 0.6, Size: strikeR * 0.9, Col: colCore, Ring: true})
+	w.burst(c, colCore, 40, 300, 3)
+	w.burst(c, colWhite, 20, 200, 2)
+	w.emit(EvBlast, c, 2.5)
+	w.shake = math.Max(w.shake, 9)
+	w.sfx(SfxBoom)
+	w.strikeLeft--
+	if w.strikeLeft > 0 {
+		a := w.rng.Float64() * 2 * math.Pi
+		w.strikePos = c.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(40))
+		w.strikeT = 0.25
 	}
 }
 
