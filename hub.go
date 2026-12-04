@@ -5,13 +5,15 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
-func hubBackBtn() R    { return R{24, 18, 100, 36} }
+func hubBackBtn() R     { return R{24, 18, 100, 36} }
 func hubTabBtn(i int) R { return R{24 + float64(i)*176, 72, 170, 40} }
-func wsCard(i int) R   { return R{24 + float64(i%4)*310, 128 + float64(i/4)*104, 300, 96} }
-func modCard(i int) R  { return R{24 + float64(i%4)*310, 128 + float64(i/4)*212, 300, 202} }
-func tierCard(i int) R { return R{24 + float64(i)*206, 140, 196, 280} }
-func battleBtn() R     { return R{ScreenW - 324, 600, 300, 90} }
-func hubSetBtn() R     { return R{ScreenW - 324 - 58, 600, 50, 90} }
+func wsCard(i int) R    { return R{24 + float64(i%5)*248, 126 + float64(i/5)*93, 240, 86} }
+func modCard(i int) R   { return R{24 + float64(i%4)*310, 152 + float64(i/4)*218, 300, 210} }
+func equipBtn(i int) R  { r := modCard(i); return R{r.X + 12, r.Y + r.H - 30, 92, 22} }
+func tierCard(i int) R  { return R{24 + float64(i)*206, 136, 196, 232} }
+func protoBtn(i int) R  { return R{24 + float64(i%3)*412, 412 + float64(i/3)*82, 404, 74} }
+func battleBtn() R      { return R{ScreenW - 324, 600, 300, 90} }
+func hubSetBtn() R      { return R{ScreenW - 324 - 58, 600, 50, 90} }
 
 func modCost(d ModDef, lvl int) float64 {
 	if lvl == 0 {
@@ -41,7 +43,7 @@ func (g *Game) updateHub() {
 		g.sfx(SfxClick)
 		return
 	}
-	for i := 0; i < 3; i++ {
+	for i := 0; i < 4; i++ {
 		if hubTabBtn(i).In(g.mx, g.my) {
 			g.hubTab = i
 			g.sfx(SfxClick)
@@ -72,6 +74,7 @@ func (g *Game) updateHub() {
 			m.Save()
 			g.sfx(SfxUpgrade)
 			g.celebrate(Vec{g.mx, g.my}, colCore)
+			g.awardMilestones()
 			return
 		}
 	case 1:
@@ -81,6 +84,19 @@ func (g *Game) updateHub() {
 				continue
 			}
 			l := m.Mod(d.ID)
+			if l > 0 && equipBtn(i).In(g.mx, g.my) {
+				if m.Run != nil {
+					g.toast("Loadout is locked during a run")
+					g.sfx(SfxError)
+				} else if m.ToggleEquip(d.ID) {
+					m.Save()
+					g.sfx(SfxClick)
+				} else {
+					g.toast("All module slots are full - unequip one first")
+					g.sfx(SfxError)
+				}
+				return
+			}
 			if l >= d.Max {
 				g.sfx(SfxError)
 				return
@@ -93,9 +109,13 @@ func (g *Game) updateHub() {
 			}
 			m.Cores -= c
 			m.Mods[d.ID]++
+			if l == 0 && m.Run == nil && len(m.Equipped()) < m.ModSlots() {
+				m.ToggleEquip(d.ID)
+			}
 			m.Save()
 			g.sfx(SfxUpgrade)
 			g.celebrate(Vec{g.mx, g.my}, d.Col)
+			g.awardMilestones()
 			return
 		}
 	case 2:
@@ -114,5 +134,28 @@ func (g *Game) updateHub() {
 				return
 			}
 		}
+		for i := range protoDefs {
+			if protoBtn(i).In(g.mx, g.my) {
+				if m.Run != nil {
+					g.toast("Finish your current run first")
+					g.sfx(SfxError)
+					return
+				}
+				m.Proto[i] = !m.Proto[i]
+				m.Save()
+				g.sfx(SfxClick)
+				return
+			}
+		}
 	}
+}
+
+func (m *Meta) protoBonus() float64 {
+	b := 0.0
+	for i, on := range m.Proto {
+		if on {
+			b += protoDefs[i].Bonus
+		}
+	}
+	return b
 }

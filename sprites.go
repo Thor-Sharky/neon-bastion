@@ -17,9 +17,9 @@ import (
 var spriteFS embed.FS
 
 var (
-	sprEnemy = map[EnemyKind]*ebiten.Image{}
+	sprEnemy                                                          = map[EnemyKind]*ebiten.Image{}
 	sprBase, sprTurret, sprCore, sprCoin, sprPlate, sprFloor, sprBolt *ebiten.Image
-	glowTex                                                  *ebiten.Image
+	glowTex                                                           *ebiten.Image
 )
 
 func loadSprite(name string) *ebiten.Image {

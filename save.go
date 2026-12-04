@@ -19,6 +19,7 @@ type Settings struct {
 	Glow       bool
 	Scan       bool
 	ShowFPS    bool
+	NoFlash    bool
 }
 
 func defaultSettings() Settings {
@@ -28,12 +29,22 @@ func defaultSettings() Settings {
 var resolutions = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}}
 
 type RunSave struct {
-	Tier   int
-	Wave   int
-	Cash   float64
-	Kills  int
-	Cores  float64
-	Levels []int
+	Tier      int
+	Wave      int
+	Cash      float64
+	Kills     int
+	Cores     float64
+	Levels    []int
+	Seed      int64
+	Perks     map[string]int
+	PerkLog   []string
+	Draft     []string
+	Rerolls   int
+	Proto     [NumProto]bool
+	OD        float64
+	Time      float64
+	BossKills int
+	DmgBy     []float64
 }
 
 type Meta struct {
@@ -53,10 +64,77 @@ type Meta struct {
 	TargetMode int
 	Set        Settings
 	Run        *RunSave
+
+	// v3
+	Equip      []string        // equipped modules (limited slots)
+	Ach        map[string]bool // milestones earned
+	Proto      [NumProto]bool  // protocols selected for the next run
+	AutoDraft  bool
+	BossKills  int
+	PerksTaken int
+	ODUses     int
+	Fusions    map[string]bool
+	Seen       map[string]bool // overclocks discovered
+	Tips       int             // onboarding tips already shown (bitmask)
+	BestAny    int
+	PlayTime   float64
 }
 
 func newMeta() *Meta {
-	return &Meta{Version: 2, Ws: map[string]int{}, Mods: map[string]int{}, Best: make([]int, len(tierDefs)), Set: defaultSettings(), Speed: 1, AutoTab: [3]bool{true, true, false}}
+	return &Meta{Version: 3, Ach: map[string]bool{}, Fusions: map[string]bool{}, Seen: map[string]bool{}, AutoDraft: true, Ws: map[string]int{}, Mods: map[string]int{}, Best: make([]int, len(tierDefs)), Set: defaultSettings(), Speed: 1, AutoTab: [3]bool{true, true, false}}
+}
+
+// ModSlots is how many modules can be equipped at once.
+func (m *Meta) ModSlots() int {
+	n := 2
+	for _, id := range []string{"m_mods3", "m_t2", "m_mods8"} {
+		if m.Ach[id] {
+			n++
+		}
+	}
+	return n
+}
+
+func (m *Meta) RerollBonus() int {
+	if m.Ach["m_perks100"] {
+		return 1
+	}
+	return 0
+}
+
+func (m *Meta) IsEquipped(id string) bool {
+	for _, e := range m.Equip {
+		if e == id {
+			return true
+		}
+	}
+	return false
+}
+
+// Equipped returns the equipped, unlocked modules (trimmed to the slot count).
+func (m *Meta) Equipped() []string {
+	var out []string
+	for _, id := range m.Equip {
+		if m.Mod(id) > 0 && len(out) < m.ModSlots() {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// ToggleEquip equips or unequips a module; returns false if no slot is free.
+func (m *Meta) ToggleEquip(id string) bool {
+	for i, e := range m.Equip {
+		if e == id {
+			m.Equip = append(m.Equip[:i], m.Equip[i+1:]...)
+			return true
+		}
+	}
+	if len(m.Equipped()) >= m.ModSlots() {
+		return false
+	}
+	m.Equip = append(m.Equipped(), id)
+	return true
 }
 
 func (m *Meta) W(id string) int    { return m.Ws[id] }
@@ -71,7 +149,7 @@ func (m *Meta) CoreMul() float64  { return 1 + 0.1*float64(m.W("w_cores")) }
 func (m *Meta) CostMul() float64  { return 1 - 0.02*float64(m.W("w_disc")) }
 func (m *Meta) StartCash() float64 {
 	l := float64(m.W("w_start"))
-	return math.Floor(30*math.Pow(1.4, l) + 15*l)
+	return math.Floor(45*math.Pow(1.4, l) + 15*l)
 }
 
 func (m *Meta) MaxSpeed() int {
@@ -127,6 +205,29 @@ func loadMeta() *Meta {
 	}
 	if m.Run != nil && len(m.Run.Levels) != int(NumUpg) {
 		m.Run = nil
+	}
+	if m.Ach == nil {
+		m.Ach = map[string]bool{}
+	}
+	if m.Fusions == nil {
+		m.Fusions = map[string]bool{}
+	}
+	if m.Seen == nil {
+		m.Seen = map[string]bool{}
+	}
+	if m.Version < 3 {
+		// v2 -> v3: every module used to be always on. Equip the strongest ones.
+		m.Version = 3
+		m.AutoDraft = true
+		m.Run = nil
+		for _, d := range modDefs {
+			if m.Mod(d.ID) > 0 && len(m.Equip) < m.ModSlots() {
+				m.Equip = append(m.Equip, d.ID)
+			}
+		}
+	}
+	for _, b := range m.Best {
+		m.BestAny = max(m.BestAny, b)
 	}
 	return m
 }

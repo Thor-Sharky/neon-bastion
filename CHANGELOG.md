@@ -1,5 +1,68 @@
 # Changelog
 
+## v3.0.0
+
+**The Overclock Update** (rework)
+
+A full design revamp, driven by a critical review of v2.6.0 (see `docs/REVIEW.md`).
+The review found almost no decisions in a run, identical waves every run, a wall-then-cliff
+difficulty curve and hour-long late runs. This update targets each of those.
+
+### Decisions in every run
+- **Overclock drafts**: after waves 3 and 6, then every 5th wave, pick 1 of 3 cards.
+  - 37 Overclocks: offense, defense, economy, module boosts and **6 fusions**.
+  - Fusions combine two equipped modules, e.g. Tesla Blades, Cryo Warheads, Prism Lance.
+  - Cards come in common, rare and epic rarities and stack.
+  - Rerolls are available. The first draft always offers an offensive card.
+- **Overdrive** (`E` or the gauge): destroying enemies charges an active ability.
+  It boosts fire rate and damage and makes bolts pierce.
+- **Module loadout**: equip 2 to 5 modules instead of always running all of them.
+  Extra slots are earned through milestones.
+
+### Every run is different
+- Waves are randomized per run, and themed waves appear: swarm, rush, armored, elite and phase storm.
+- **New enemies**:
+  - **Splitter** breaks into mites.
+  - **Bomber** detonates on contact.
+  - **Phaser** blinks forward.
+- **Elites** with affixes: hasted, regenerating, shielded or splitting. They pay 4x cash.
+- **Three bosses with telegraphed mechanics**:
+  - **Overlord** summons swarms.
+  - **Juggernaut** charges after a flashing warning lane.
+  - **Warden** raises a damage barrier.
+  - Each run shuffles the boss order.
+
+### Goals and progression
+- **Tiers add rules**: elites from wave 5, faster enemies, bigger waves, a boss every 5 waves,
+  double elites. Tier multipliers and core payouts were rebalanced.
+- **Protocols**: six optional handicaps for up to +180% cores.
+- **24 milestones** with core rewards, module slots and a bonus reroll.
+  A next-goal line on the HUD always shows what to aim for.
+- **Records tab** with milestones and an Overclock codex.
+- **Run report**: damage by source, Overclocks taken, what destroyed you, cash, a new-record
+  marker and a concrete tip.
+- New workshop items: Draft Uplink (rerolls), Signal Booster (rarity), Overdrive Coils,
+  Wide Band (4-card drafts), Auto-Draft.
+
+### Pacing and balance
+- A wave ends early once the field is clear, so there is no more dead air.
+- The difficulty curve was rebuilt so runs last about 3 to 25 minutes, without the old
+  wall followed by a cliff (balance bot: first run about wave 7-11, then a new tier every 3-6 runs).
+- Late-wave enemy damage now scales, so an over-built tower can no longer become immortal.
+- Higher starting cash and a softer first wave.
+
+### Feel, readability and accessibility
+- Enemy shots now draw above the tower's own effects.
+- Boss names appear over their health bars.
+- New "Reduce Flashing" setting.
+- Contextual tips on the first run replace the wall of text.
+- The How to Play screen was rewritten.
+- The boss wave no longer opens with the boss death sound.
+
+### Saves
+- v2 saves carry over: workshop and module levels are kept, and your owned modules are
+  equipped automatically. An unfinished v2 run is discarded.
+
 Every update is published as its own GitHub Release with a downloadable `NeonBastion.exe`:
 https://github.com/Thor-Sharky/neon-bastion/releases
 

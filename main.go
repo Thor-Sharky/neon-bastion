@@ -70,6 +70,65 @@ type Game struct {
 	cashShown float64
 	cashPulse float64
 	rowFlash  [8]float64
+
+	mileQueue []MileDef // milestone banners waiting to show
+	mileT     float64
+	runMiles  []MileDef // milestones earned during the current run
+	tipMsg    string
+	tipT      float64
+	lastWave  int
+	wasDraft  bool
+}
+
+// onboarding tips (bitmask in Meta.Tips)
+const (
+	TipBuy = 1 << iota
+	TipDraft
+	TipOD
+	TipElite
+	TipBoss
+	TipHub
+)
+
+func (g *Game) tip(bit int, msg string) {
+	if g.meta.Tips&bit != 0 {
+		return
+	}
+	g.meta.Tips |= bit
+	g.tipMsg, g.tipT = msg, 7
+}
+
+func (g *Game) awardMilestones() {
+	var w *World
+	if g.scene == SceneGame {
+		w = g.w
+	}
+	got := checkMilestones(g.meta, w)
+	if len(got) == 0 {
+		return
+	}
+	g.mileQueue = append(g.mileQueue, got...)
+	if g.scene == SceneGame {
+		g.runMiles = append(g.runMiles, got...)
+	}
+	g.meta.Save()
+}
+
+func (g *Game) updateMilestoneBanner() {
+	if g.scene == SceneGame && g.w != nil && g.w.drafting {
+		return
+	}
+	if g.mileT > 0 {
+		g.mileT -= 1.0 / 60
+		if g.mileT <= 0 && len(g.mileQueue) > 0 {
+			g.mileQueue = g.mileQueue[1:]
+		}
+		return
+	}
+	if len(g.mileQueue) > 0 {
+		g.mileT = 3.2
+		g.sfx(SfxUpgrade)
+	}
 }
 
 // Orb is a purely visual cash pickup that flies from a kill into the cash counter.
@@ -162,7 +221,7 @@ func NewGame() *Game {
 	return g
 }
 
-func (g *Game) sfx(s Sfx)       { g.snd.Play(s) }
+func (g *Game) sfx(s Sfx)      { g.snd.Play(s) }
 func (g *Game) toast(s string) { g.toastMsg, g.toastT = s, 2.2 }
 
 func (g *Game) applySettings(window bool) {
@@ -198,6 +257,8 @@ func (g *Game) startRun(resume bool) {
 	if g.meta.Speed > g.meta.MaxSpeed() {
 		g.meta.Speed = 1
 	}
+	g.runMiles = nil
+	g.lastWave = g.w.wave
 	if !g.meta.SeenHelp {
 		g.ov = OvHelp
 	}
@@ -214,6 +275,8 @@ func (g *Game) finishRun() {
 	g.meta.Runs++
 	g.meta.Run = nil
 	g.labGain = c
+	g.meta.PlayTime += w.time
+	g.awardMilestones()
 	g.meta.Save()
 	g.ov = OvResults
 }
@@ -249,6 +312,10 @@ func (g *Game) Update() error {
 	if g.toastT > 0 {
 		g.toastT -= 1.0 / 60
 	}
+	if g.tipT > 0 {
+		g.tipT -= 1.0 / 60
+	}
+	g.updateMilestoneBanner()
 	g.updateParts()
 	if g.settings {
 		g.updateSettings()
@@ -357,6 +424,20 @@ func (g *Game) updateGame() {
 		g.sfx(SfxClick)
 		return
 	}
+	if w.drafting {
+		g.updateDraft()
+		g.consumeEvents()
+		g.updateVisuals()
+		return
+	}
+	if jp(ebiten.KeyE) {
+		if w.ActivateOD() {
+			g.flash = 0.25
+			g.hitstop = 3
+		} else {
+			g.sfx(SfxError)
+		}
+	}
 	if jp(ebiten.KeyP) || jp(ebiten.KeySpace) {
 		g.paused = !g.paused
 	}
@@ -404,6 +485,80 @@ func (g *Game) updateGame() {
 	if !w.over && w.wave != g.lastSaveW {
 		g.lastSaveW = w.wave
 		g.saveAll()
+		g.awardMilestones()
+	}
+	g.gameTips()
+}
+
+func (g *Game) gameTips() {
+	w := g.w
+	if w.over {
+		return
+	}
+	switch {
+	case g.meta.Runs == 0 && w.wave == 1:
+		g.tip(TipBuy, "Spend CASH on DAMAGE and HEALTH in the panel on the right")
+	case w.od >= 1:
+		g.tip(TipOD, "OVERDRIVE charged! Press [E] or click the gauge to unleash it")
+	case w.isBossWave(w.wave) && w.bossAlive():
+		g.tip(TipBoss, "Each boss type has a mechanic - watch for its warning signs")
+	}
+	if w.drafting {
+		g.tip(TipDraft, "OVERCLOCK: pick one card. Cards stack and combine with modules")
+	}
+	for _, e := range w.enemies {
+		if e.Elite {
+			g.tip(TipElite, "ELITES are tougher and carry an affix - but pay 4x cash")
+			break
+		}
+	}
+}
+
+func draftCard(i, n int) R {
+	cw := math.Min(236, (ArenaW-80)/float64(n)-14)
+	total := float64(n)*cw + float64(n-1)*16
+	x := ArenaX + (ArenaW-total)/2 + float64(i)*(cw+16)
+	return R{x, ArenaY + 150, cw, 300}
+}
+
+func draftRerollBtn() R { return R{ArenaW/2 - 210, ArenaY + 476, 200, 40} }
+func draftAutoBtn() R   { return R{ArenaW/2 + 10, ArenaY + 476, 200, 40} }
+func odBtn() R          { return R{ArenaW/2 - 80, ScreenH - 50, 160, 40} }
+
+func (g *Game) updateDraft() {
+	w := g.w
+	jp := inpututil.IsKeyJustPressed
+	n := len(w.draft)
+	for i, k := range []ebiten.Key{ebiten.Key1, ebiten.Key2, ebiten.Key3, ebiten.Key4} {
+		if i < n && (jp(k) || g.click && draftCard(i, n).In(g.mx, g.my)) {
+			w.pick(i)
+			g.flash = 0.2
+			g.saveAll()
+			g.awardMilestones()
+			return
+		}
+	}
+	if jp(ebiten.KeyR) || g.click && draftRerollBtn().In(g.mx, g.my) {
+		if w.reroll() {
+			g.sfx(SfxClick)
+		} else {
+			g.sfx(SfxError)
+		}
+	}
+	if g.click && draftAutoBtn().In(g.mx, g.my) {
+		if !g.meta.Has("w_autodraft") {
+			g.toast("Unlock Auto-Draft in the Workshop")
+			g.sfx(SfxError)
+		} else {
+			g.meta.AutoDraft = !g.meta.AutoDraft
+			g.sfx(SfxClick)
+		}
+	}
+	w.draftT += 1.0 / 60
+	if g.meta.Has("w_autodraft") && g.meta.AutoDraft && w.draftT > 6 {
+		w.autoPick()
+		g.saveAll()
+		g.awardMilestones()
 	}
 }
 
@@ -448,6 +603,16 @@ func (g *Game) gameClick() {
 			g.sfx(SfxClick)
 			return
 		}
+	}
+	if odBtn().In(mx, my) {
+		if w.ActivateOD() {
+			g.flash = 0.25
+			g.hitstop = 3
+		} else {
+			g.toast("Overdrive charges as you destroy enemies")
+			g.sfx(SfxError)
+		}
+		return
 	}
 	setB, menuB := topIcons()
 	if setB.In(mx, my) {
@@ -541,18 +706,18 @@ func speedBtns() []R {
 	}
 	return out
 }
-func topIcons() (R, R)  { return R{ScreenW - 96, 8, 42, 32}, R{ScreenW - 50, 8, 42, 32} }
-func tabBtn(i int) R    { return R{PX + 10 + float64(i)*143, 58, 138, 38} }
-func buyBtn(i int) R    { return R{PX + 10 + float64(i)*62, 104, 58, 28} }
-func autoTabBtn() R     { return R{PX + 266, 104, 164, 28} }
-func upgRow(i int) R    { return R{PX + 10, 142 + float64(i)*70, 420, 64} }
-func upgBtn(i int) R    { r := upgRow(i); return R{r.X + r.W - 140, r.Y + 8, 132, r.H - 16} }
-func targetBtn() R { return R{PX + 10, 634, 420, 32} }
+func topIcons() (R, R) { return R{ScreenW - 96, 8, 42, 32}, R{ScreenW - 50, 8, 42, 32} }
+func tabBtn(i int) R   { return R{PX + 10 + float64(i)*143, 58, 138, 38} }
+func buyBtn(i int) R   { return R{PX + 10 + float64(i)*62, 104, 58, 28} }
+func autoTabBtn() R    { return R{PX + 266, 104, 164, 28} }
+func upgRow(i int) R   { return R{PX + 10, 142 + float64(i)*70, 420, 64} }
+func upgBtn(i int) R   { r := upgRow(i); return R{r.X + r.W - 140, r.Y + 8, 132, r.H - 16} }
+func targetBtn() R     { return R{PX + 10, 634, 420, 32} }
 
 func panelBottomBtns() (R, R) {
 	return R{PX + 10, 672, 206, 40}, R{PX + 224, 672, 206, 40}
 }
-func resultsBtns() (R, R) { return R{ScreenW/2 - 250, 500, 240, 54}, R{ScreenW/2 + 10, 500, 240, 54} }
+func resultsBtns() (R, R) { return R{ScreenW/2 - 250, 572, 240, 50}, R{ScreenW/2 + 10, 572, 240, 50} }
 func confirmBtns() (R, R) { return R{ScreenW/2 - 210, 420, 200, 50}, R{ScreenW/2 + 10, 420, 200, 50} }
 func menuBtns() []R {
 	var out []R

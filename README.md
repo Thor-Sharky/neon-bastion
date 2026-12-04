@@ -5,25 +5,56 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
 
 ![Game](build/screenshot-game.png)
 
+| Overclock draft | Run report |
+|---|---|
+| ![Draft](build/screenshot-draft.png) | ![Report](build/screenshot-results.png) |
+| **Tiers and Protocols** | **Records** |
+| ![Tiers](build/screenshot-tiers.png) | ![Records](build/screenshot-records.png) |
+
 ## How it plays
 - **One tower** sits in the middle of the arena and fires automatically.
-- **Cash** from kills buys in-run upgrades across three tabs:
-  - **Attack**: damage, attack speed, crit chance and factor, range, multishot, ricochet
-  - **Defense**: health, regeneration, armor, thorns, lifesteal, knockback
-  - **Utility**: cash bonus, wave income, interest, core yield, free upgrades
-  - Buy x1, x10, x100 or MAX at a time.
-- **Waves never stop**, and every 10th wave an **Overlord** boss drops Cores.
+- **Cash** from kills buys in-run upgrades across three tabs (Attack, Defense, Utility).
+  Buy x1, x10, x100 or MAX at a time.
+- **Overclocks**: after waves 3 and 6, then every 5th wave, draft 1 of 3 cards. There are
+  37 cards across common, rare and epic rarities. They stack, change how the tower behaves,
+  boost equipped modules, and combine two modules into one of six **fusions**.
+  You can reroll a draft.
+- **Overdrive** (`E`): destroying enemies charges a gauge. Unleash it for a burst of
+  fire rate, damage and piercing bolts.
+- **Every run is different**:
+  - waves are randomized each run, with themed waves (swarm, rush, armored, elite, phase)
+  - nine enemy types, including Splitters, Bombers and Phasers
+  - elites with affixes (hasted, regenerating, shielded, splitting)
+  - three bosses with telegraphed mechanics:
+    - **Overlord** summons swarms
+    - **Juggernaut** charges the hull
+    - **Warden** raises a damage barrier
 - When the tower falls (or you end the run) you earn **Cores** for the **Command Hub**:
-  - **Workshop**: permanent stat boosts, cheaper upgrades, starting cash, Auto-Buy, 2x/3x/5x speed
-  - **Modules**: unlockable abilities that upgrade to MK 20. Orbital Blades, Arc Discharge,
-    Cryo Nova, Swarm Missiles, Shockwave, Aegis Shield, Death Ray, Singularity.
-  - **Tiers**: six difficulty tiers (reach wave 25 to unlock the next) with up to x100 Core rewards.
-- **Settings**: master/music/effects volume, resolution (720p to 1440p), fullscreen (F11), VSync,
-  glow, scanlines, screen shake, damage numbers, FPS counter.
+  - **Workshop**: permanent boosts, draft rerolls, rarity luck, Overdrive coils, Auto-Buy,
+    Auto-Draft, and 2x/3x/5x speed.
+  - **Modules**: eight abilities that upgrade to MK 20. Equip a **loadout** of 2 to 5,
+    with extra slots earned through milestones.
+  - **Tiers**: six tiers. Reach wave 25 to unlock the next. Each tier adds a rule
+    and pays more Cores.
+  - **Protocols**: optional handicaps (tougher enemies, a brittle hull, blind drafts, and more)
+    for up to +180% Cores.
+  - **Records**: 24 milestones with Core rewards, and a codex of every Overclock you've found.
+- The **run report** shows damage by source, the Overclocks you took, what destroyed you,
+  and a tip for next time.
+- **Settings**:
+  - master, music and effects volume
+  - resolution (720p to 1440p), fullscreen (F11) and VSync
+  - glow, scanlines, screen shake, damage numbers, reduce flashing and an FPS counter
 
-Keys: `1/2/3` tabs, `Q` buy amount, `Space` pause, `F` speed, `Esc` menu, `F11` fullscreen.
+Keys: `1/2/3` tabs or draft cards, `E` Overdrive, `R` reroll, `Q` buy amount, `T` targeting,
+`Space` pause, `F` speed, `Esc` menu, `F11` fullscreen.
 
 Progress autosaves to `%APPDATA%\NeonBastion\save2.json`.
+
+## Design review
+`docs/REVIEW.md` holds a critical review of the game, scored against a rubric built from
+professional review methodology and genre research. It covers the v2.6.0 baseline that
+motivated the v3 revamp, and a re-review of v3.0.0.
 
 ## Art and audio
 Pixel-art sprites and the arena floor in `assets/sprites/` were supplied by the project owner.
@@ -37,4 +68,5 @@ Requires Go 1.22+. From any OS:
     GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -s -w" -o build/NeonBastion.exe .
 
 `rsrc_windows_amd64.syso` embeds the icon and version info (made with go-winres).
-`go test -run TestBalance -v .` runs a bot through 15 prestige runs to check the progression curve.
+`go test -run TestBalance -v .` runs a bot through repeated prestige runs (drafting, Overdrive, tiers,
+milestones) to check the progression curve. Set `NB_RUNS` to change how many runs it plays.

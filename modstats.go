@@ -10,24 +10,24 @@ import (
 
 func lvf(lv int) float64 { return float64(lv - 1) }
 
-func orbitBlades(lv int) int       { return 2 + (lv-1)/4 }
-func orbitDmg(lv int) float64      { return 0.6 * (1 + 0.15*lvf(lv)) }
-func chainChance(lv int) float64   { return 0.1 + 0.02*lvf(lv) }
-func chainJumps(lv int) int        { return 2 + lv/4 }
-func chainDmg(lv int) float64      { return 0.6 * (1 + 0.1*lvf(lv)) }
-func novaCD(lv int) float64        { return math.Max(5, 12-0.35*lvf(lv)) }
-func novaSlow(lv int) float64      { return math.Min(0.8, 0.4+0.02*lvf(lv)) }
-func novaDmg(lv int) float64       { return 1 + 0.2*lvf(lv) }
-func missileCD(lv int) float64     { return math.Max(2.5, 7-0.22*lvf(lv)) }
-func missileCount(lv int) int      { return 2 + (lv-1)/3 }
-func missileDmg(lv int) float64    { return 1.6 * (1 + 0.2*lvf(lv)) }
-func shockCD(lv int) float64       { return math.Max(7, 16-0.45*lvf(lv)) }
-func shockDmg(lv int) float64      { return 3 * (1 + 0.25*lvf(lv)) }
-func shieldFrac(lv int) float64    { return 0.2 + 0.03*lvf(lv) }
-func rayCD(lv int) float64         { return math.Max(10, 22-0.6*lvf(lv)) }
-func rayDPS(lv int) float64        { return 6 * (1 + 0.25*lvf(lv)) }
-func holeCD(lv int) float64        { return math.Max(12, 26-0.7*lvf(lv)) }
-func holeDPS(lv int) float64       { return 2.5 * (1 + 0.25*lvf(lv)) }
+func orbitBlades(lv int) int     { return 2 + (lv-1)/4 }
+func orbitDmg(lv int) float64    { return 0.6 * (1 + 0.15*lvf(lv)) }
+func chainChance(lv int) float64 { return 0.1 + 0.02*lvf(lv) }
+func chainJumps(lv int) int      { return 2 + lv/4 }
+func chainDmg(lv int) float64    { return 0.6 * (1 + 0.1*lvf(lv)) }
+func novaCD(lv int) float64      { return math.Max(5, 12-0.35*lvf(lv)) }
+func novaSlow(lv int) float64    { return math.Min(0.8, 0.4+0.02*lvf(lv)) }
+func novaDmg(lv int) float64     { return 1 + 0.2*lvf(lv) }
+func missileCD(lv int) float64   { return math.Max(2.5, 7-0.22*lvf(lv)) }
+func missileCount(lv int) int    { return 2 + (lv-1)/3 }
+func missileDmg(lv int) float64  { return 1.6 * (1 + 0.2*lvf(lv)) }
+func shockCD(lv int) float64     { return math.Max(7, 16-0.45*lvf(lv)) }
+func shockDmg(lv int) float64    { return 3 * (1 + 0.25*lvf(lv)) }
+func shieldFrac(lv int) float64  { return 0.2 + 0.03*lvf(lv) }
+func rayCD(lv int) float64       { return math.Max(10, 22-0.6*lvf(lv)) }
+func rayDPS(lv int) float64      { return 6 * (1 + 0.25*lvf(lv)) }
+func holeCD(lv int) float64      { return math.Max(12, 26-0.7*lvf(lv)) }
+func holeDPS(lv int) float64     { return 2.5 * (1 + 0.25*lvf(lv)) }
 
 const (
 	novaSlowDur  = 3.0

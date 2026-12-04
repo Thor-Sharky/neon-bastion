@@ -34,6 +34,7 @@ var toggles = []toggleOpt{
 	{"Screen Shake", func(s *Settings) *bool { return &s.Shake }},
 	{"Damage Numbers", func(s *Settings) *bool { return &s.DmgNums }},
 	{"Show FPS", func(s *Settings) *bool { return &s.ShowFPS }},
+	{"Reduce Flashing", func(s *Settings) *bool { return &s.NoFlash }},
 }
 
 func toggleR(i int) R {

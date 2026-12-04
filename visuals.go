@@ -65,17 +65,18 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 
 	// death ray
 	if w.rayT > 0 {
-		dir := Vec{math.Cos(w.rayAng), math.Sin(w.rayAng)}
-		end := TowerPos.Add(dir.Mul(w.rng_() * 1.3))
 		f := math.Min(1, w.rayT)
-		line(dst, TowerPos, end, 26*f, alpha(modDefs[6].Col, 0.25))
-		line(dst, TowerPos, end, 10*f, modDefs[6].Col)
-		line(dst, TowerPos, end, 3, colWhite)
-		circle(dst, end.X, end.Y, 10*f, alpha(colWhite, 0.8))
+		for _, ang := range w.rayAngles() {
+			dir := Vec{math.Cos(ang), math.Sin(ang)}
+			end := TowerPos.Add(dir.Mul(w.rng_() * 1.3))
+			line(dst, TowerPos, end, 26*f, alpha(modDefs[6].Col, 0.25))
+			line(dst, TowerPos, end, 10*f, modDefs[6].Col)
+			line(dst, TowerPos, end, 3, colWhite)
+			circle(dst, end.X, end.Y, 10*f, alpha(colWhite, 0.8))
+		}
 	}
 	// orbital blades with motion trails
-	if lv := w.meta.Mod("orbit"); lv > 0 {
-		n := 2 + (lv-1)/4
+	if n := w.orbitN(); n > 0 {
 		oc := modDefs[0].Col
 		for i := 0; i < n; i++ {
 			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
@@ -209,12 +210,52 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			strokePoly(dst, pts, 1.5, alpha(def.Col, 0.35-0.1*float64(k)), true)
 		}
 	}
-	// boss aura
+	// boss aura and mechanic tells
 	if e.Boss {
+		bc := bossCols[e.BossType]
 		for k := 0; k < 3; k++ {
 			p := math.Mod(g.t*0.8+float64(k)/3, 1)
-			ringC(dst, e.Pos.X, e.Pos.Y, e.Size*1.8+p*40, 1.5, alpha(def.Col, 0.3*(1-p)))
+			ringC(dst, e.Pos.X, e.Pos.Y, e.Size*1.8+p*40, 1.5, alpha(bc, 0.3*(1-p)))
 		}
+		if e.Tele > 0 {
+			// juggernaut: flashing charge lane toward the hull
+			dir := TowerPos.Sub(e.Pos).Norm()
+			L := TowerPos.Dist(e.Pos) - TowerR
+			on := math.Mod(g.t*10, 1) < 0.6
+			for s := 0.0; s < L; s += 22 {
+				if on {
+					a := e.Pos.Add(dir.Mul(s))
+					b := e.Pos.Add(dir.Mul(math.Min(L, s+12)))
+					line(dst, a, b, 4, alpha(colBad, 0.8))
+				}
+			}
+			ringC(dst, e.Pos.X, e.Pos.Y, e.Size*2.2*(e.Tele+0.3), 3, alpha(colBad, 0.8))
+		}
+		if e.Barrier > 0 {
+			f := math.Min(1, e.Barrier)
+			strokePoly(dst, regPoly(e.Pos.X, e.Pos.Y, e.Size*2.1, g.t, 6), 4, alpha(bossCols[BossWarden], 0.5+0.4*f), true)
+			strokePoly(dst, regPoly(e.Pos.X, e.Pos.Y, e.Size*2.4, -g.t*0.7, 6), 2, alpha(colWhite, 0.4*f), true)
+		}
+	}
+	// elites: affix-coloured double ring and crown pips
+	if e.Elite {
+		ac := affixCols[e.Affix]
+		r := e.Size*1.9 + 2*math.Sin(g.t*5+e.Spin)
+		ringC(dst, e.Pos.X, e.Pos.Y, r, 2, alpha(ac, 0.8))
+		for k := 0; k < 3; k++ {
+			a := -math.Pi/2 + float64(k-1)*0.35
+			circle(dst, e.Pos.X+math.Cos(a)*(r+5), e.Pos.Y+math.Sin(a)*(r+5), 2.5, ac)
+		}
+		if e.Shield > 0 {
+			f := e.Shield / e.MaxShield
+			arc(dst, e.Pos.X, e.Pos.Y, r+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 3, affixCols[AffShield])
+		}
+		if e.Affix == AffRegen && math.Mod(g.t+e.Spin, 1) < 0.5 {
+			mono(dst, "+", 8, e.Pos.X+r, e.Pos.Y-r, ac, AlignC)
+		}
+	}
+	if e.Kind == EPhaser && e.Phase < 0.6 && !e.Boss {
+		ringC(dst, e.Pos.X, e.Pos.Y, e.Size*(1.5+e.Phase*2), 1.5, alpha(def.Col, 0.8))
 	}
 }
 
@@ -241,6 +282,9 @@ func (g *Game) drawScreenFX(dst *ebiten.Image) {
 	f := w.hp / w.maxHP()
 	if f < 0.35 && !w.over {
 		a := (0.35 - f) / 0.35 * (0.5 + 0.5*math.Sin(g.t*6))
+		if g.meta.Set.NoFlash {
+			a = (0.35 - f) / 0.35 * 0.5
+		}
 		for i := 0; i < 8; i++ {
 			k := float64(i)
 			c := alpha(colBad, a*0.08*(1-k/8))
@@ -250,14 +294,23 @@ func (g *Game) drawScreenFX(dst *ebiten.Image) {
 			rect(dst, ArenaX+ArenaW-(k+1)*6, ArenaY, 6, ArenaH, c)
 		}
 	}
-	if g.flash > 0 {
+	if g.flash > 0 && !g.meta.Set.NoFlash {
 		rect(dst, ArenaX, ArenaY, ArenaW, ArenaH, alpha(colWhite, g.flash*0.5))
 	}
 }
 
+// sprite stand-ins and tints for enemy kinds without their own art
+var spriteAlias = map[EnemyKind]EnemyKind{ESplitter: EGrunt, EBomber: ERunner, EPhaser: EGunner}
+var spriteTint = map[EnemyKind][3]float32{ESplitter: {1.25, 0.85, 0.45}, EBomber: {1.4, 0.55, 0.35}, EPhaser: {0.95, 0.6, 1.4}}
+var bossTint = [][3]float32{{1, 1, 1}, {1.3, 0.85, 0.5}, {0.6, 0.9, 1.4}}
+
 // sprite-based enemy rendering with shadow, hit flash and slow tint
 func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
-	img := sprEnemy[e.Kind]
+	k := e.Kind
+	if a, ok := spriteAlias[k]; ok {
+		k = a
+	}
+	img := sprEnemy[k]
 	if img == nil {
 		g.drawEnemy(glow, e)
 		return
@@ -267,13 +320,27 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		size = e.Size * 3.4 * enemyScale(e)
 	}
 	rot := math.Atan2(TowerPos.Y-e.Pos.Y, TowerPos.X-e.Pos.X) + math.Pi/2
-	if e.Boss || e.Kind == ETank {
+	if e.Boss || e.Kind == ETank || e.Kind == ESplitter {
 		rot = e.Spin * 0.25
 	}
 	drawShadow(dst, img, e.Pos.X, e.Pos.Y, size, rot)
 	cs := plainCS()
+	if t, ok := spriteTint[e.Kind]; ok {
+		cs.Scale(t[0], t[1], t[2], 1)
+	}
+	if e.Boss {
+		t := bossTint[e.BossType]
+		cs.Scale(t[0], t[1], t[2], 1)
+	}
+	if e.Kind == EBomber {
+		f := float32(1 + 0.5*math.Abs(math.Sin(g.t*10+e.Spin)))
+		cs.Scale(f, f, f, 1)
+	}
 	if e.SlowT > 0 && e.SlowF < 1 {
 		cs.Scale(0.75, 0.9, 1.2, 1)
+	}
+	if e.Blink > 0 {
+		cs.ScaleAlpha(float32(1 - e.Blink*2))
 	}
 	drawSprite(dst, img, e.Pos.X, e.Pos.Y, size, rot, cs, ebiten.BlendSourceOver)
 	if e.Hit > 0 {

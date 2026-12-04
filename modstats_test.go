@@ -25,6 +25,7 @@ func TestModCooldownMatchesCard(t *testing.T) {
 	w := NewWorld(m, 0, func(Sfx) {})
 	for id, f := range modCDs {
 		m.Mods[id] = 7
+		w.equip[id] = true
 		_, mx := w.ModCooldown(id)
 		if mx != f(7) {
 			t.Fatalf("%s cooldown mismatch", id)

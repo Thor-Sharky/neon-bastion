@@ -177,6 +177,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.glow(g.fx, screen, 1.0)
 
 	g.drawLock(screen, w)
+	g.drawThreats(screen, w)
 	for _, e := range w.enemies {
 		g.drawEnemyHP(screen, e)
 	}
@@ -192,9 +193,19 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	}
 	g.drawScreenFX(screen)
 	g.drawModuleHUD(screen)
+	g.drawODButton(screen)
+	g.drawGoal(screen)
 	g.drawBanners(screen)
+	g.drawPerkChips(screen)
+	g.drawTip(screen)
 	g.drawTopBar(screen)
 	g.drawPanel(screen)
+	if w.drafting && !w.over {
+		g.fx.Clear()
+		g.drawDraft(screen)
+		screen.DrawImage(g.fx, nil)
+	}
+	g.drawMilestoneBanner(screen)
 
 	switch g.ov {
 	case OvResults:
@@ -307,13 +318,27 @@ func (g *Game) drawEnemy(dst *ebiten.Image, e *Enemy) {
 	}
 }
 
+// drawThreats renders hostile projectiles on top of the tower's own effects so
+// they stay readable even when the screen is busy.
+func (g *Game) drawThreats(dst *ebiten.Image, w *World) {
+	for _, p := range w.projs {
+		if p.Kind != 2 {
+			continue
+		}
+		circle(dst, p.Pos.X, p.Pos.Y, 6, color.RGBA{20, 0, 0, 230})
+		circle(dst, p.Pos.X, p.Pos.Y, 4, p.Col)
+		circle(dst, p.Pos.X, p.Pos.Y, 1.5, colWhite)
+	}
+}
+
 func (g *Game) drawEnemyHP(dst *ebiten.Image, e *Enemy) {
 	if e.HP >= e.MaxHP {
 		return
 	}
 	bw := math.Max(18, e.Size*2)
 	if e.Boss {
-		bw = 64
+		bw = 72
+		mono(dst, bossNames[e.BossType], 8, e.Pos.X, e.Pos.Y-e.Size-20, bossCols[e.BossType], AlignC)
 	}
 	x := e.Pos.X - bw/2
 	y := e.Pos.Y - e.Size - 9
@@ -328,7 +353,7 @@ func (g *Game) drawModuleHUD(dst *ebiten.Image) {
 	y := ScreenH - 34.0
 	for _, md := range modDefs {
 		cur, max := w.ModCooldown(md.ID)
-		lv := w.meta.Mod(md.ID)
+		lv := w.modLv(md.ID)
 		if lv == 0 {
 			continue
 		}
@@ -351,23 +376,36 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 		a := math.Min(1, w.waveFlash)
 		slide := math.Min(1, (2.2-w.waveFlash)*4)
 		y := ArenaY + 60.0
-		if w.wave%10 == 0 {
+		if w.isBossWave(w.wave) {
+			bt := w.bossTypeFor(w.wave)
+			bc := bossCols[bt]
 			bw := ArenaW * slide
-			rect(dst, 0, y, bw, 64, alpha(color.RGBA{40, 6, 10, 255}, 0.85*a))
-			hatch(dst, 0, y, bw, 10, 14, alpha(colBad, a))
-			hatch(dst, 0, y+54, bw, 10, 14, alpha(colBad, a))
-			glitchText(dst, "WARNING // OVERLORD INBOUND", 26, ArenaW/2, y+32, g.t, alpha(colBad, a))
+			rect(dst, 0, y, bw, 78, alpha(color.RGBA{40, 6, 10, 255}, 0.85*a))
+			hatch(dst, 0, y, bw, 10, 14, alpha(bc, a))
+			hatch(dst, 0, y+68, bw, 10, 14, alpha(bc, a))
+			glitchText(dst, "WARNING // "+bossNames[bt]+" INBOUND", 24, ArenaW/2, y+32, g.t, alpha(bc, a))
+			mono(dst, bossHint[bt], 8, ArenaW/2, y+56, alpha(colText, a), AlignC)
 		} else {
 			bw := 380.0
 			x := ArenaW/2 - bw/2
-			holoPanel(dst, x, y, bw*slide, 50, 12, alpha(holoFill, a), alpha(colAccent, a))
+			h := 50.0
+			if w.theme != ThNone {
+				h = 66
+			}
+			holoPanel(dst, x, y, bw*slide, h, 12, alpha(holoFill, a), alpha(colAccent, a))
 			if slide > 0.9 {
-				mono(dst, fmt.Sprintf("WAVE %03d", w.wave), 26, ArenaW/2, y+25, alpha(colText, a), AlignC)
+				mono(dst, fmt.Sprintf("WAVE %03d", w.wave), 24, ArenaW/2, y+25, alpha(colText, a), AlignC)
+				if w.theme != ThNone {
+					mono(dst, themeNames[w.theme], 8, ArenaW/2, y+50, alpha(colGold, a), AlignC)
+				}
 			}
 		}
 	}
 	if w.hurtFlash > 0 {
 		c := alpha(colBad, w.hurtFlash*1.2)
+		if g.meta.Set.NoFlash {
+			c = alpha(colBad, w.hurtFlash*0.4)
+		}
 		rect(dst, 0, ArenaY, ArenaW, 4, c)
 		rect(dst, 0, ScreenH-4, ArenaW, 4, c)
 		rect(dst, 0, ArenaY, 4, ArenaH, c)
@@ -614,30 +652,6 @@ func (g *Game) drawPanel(screen *ebiten.Image) {
 	mono(screen, "+"+fmtNum(w.PendingCores()), 12, b.X+b.W-12, b.Y+b.H/2, colCore, AlignR)
 }
 
-func (g *Game) drawResults(dst *ebiten.Image) {
-	g.dim(dst)
-	w := g.w
-	r := g.modal(dst, 620, 400, colBad, "CONNECTION TERMINATED")
-	glitchText(dst, "SIGNAL LOST", 46, ScreenW/2, r.Y+66, g.t, colText)
-	mono(dst, fmt.Sprintf("TIER %d  //  WAVE %d", w.tier+1, w.wave), 16, ScreenW/2, r.Y+112, colDim, AlignC)
-	stats := [][2]string{
-		{"ENEMIES DESTROYED", fmtNum(float64(w.kills))},
-		{"DAMAGE DEALT", fmtNum(w.dmgDealt)},
-		{"BEST WAVE (THIS TIER)", itoa(g.meta.Best[w.tier])},
-	}
-	for i, s := range stats {
-		y := r.Y + 150 + float64(i)*24
-		mono(dst, s[0], 12, r.X+80, y, colDim, AlignL)
-		mono(dst, s[1], 13, r.X+r.W-80, y, colText, AlignR)
-	}
-	hatch(dst, r.X+40, r.Y+232, r.W-80, 6, 10, alpha(colCore, 0.3))
-	coreIcon(dst, ScreenW/2-110, r.Y+268, 14)
-	mono(dst, "+"+fmtNum(g.awarded)+" CORES", 30, ScreenW/2+14, r.Y+268, colCore, AlignC)
-	a, b := resultsBtns()
-	g.hbtn(dst, a, "RETRY  [ENTER]", 16, colGood, true, false)
-	g.hbtn(dst, b, "COMMAND HUB", 16, colCore, true, false)
-}
-
 func (g *Game) drawConfirm(dst *ebiten.Image) {
 	g.dim(dst)
 	r := g.modal(dst, 520, 250, colCore, "END RUN")
@@ -663,24 +677,26 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 	g.dim(dst)
 	r := g.modal(dst, 800, 500, colAccent, "FIELD MANUAL")
 	mono(dst, "HOW TO PLAY", 28, ScreenW/2, r.Y+44, colAccent, AlignC)
-	left := "You control a single defense tower. It fires\n" +
-		"automatically at anything in range.\n\n" +
-		"Kills earn CASH. Spend it on upgrades in the\n" +
-		"ATTACK, DEFENSE and UTILITY tabs. Prices rise\n" +
-		"with every level, so balance your build.\n\n" +
-		"Waves never stop and grow stronger. When the\n" +
-		"tower falls you earn CORES. Spend them in the\n" +
-		"COMMAND HUB on permanent upgrades, powerful\n" +
-		"MODULES and harder TIERS with bigger rewards."
-	drawText(dst, left, 14, false, r.X+30, r.Y+82, colText, AlignL)
-	keys := [][2]string{{"1/2/3", "Switch tab"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}}
+	left := "Your tower fires on its own. Kills earn CASH:\n" +
+		"spend it in the ATTACK, DEFENSE and UTILITY\n" +
+		"tabs on the right.\n\n" +
+		"OVERCLOCKS: after waves 3, 6 and every 5th\n" +
+		"wave, pick 1 of 3 cards. They stack, and some\n" +
+		"combine with your modules into FUSIONS.\n\n" +
+		"OVERDRIVE charges as you destroy enemies.\n" +
+		"Press E to unleash it at the right moment.\n\n" +
+		"When the tower falls you keep CORES for the\n" +
+		"COMMAND HUB: permanent upgrades, modules,\n" +
+		"tiers, protocols and milestones."
+	drawText(dst, left, 14, false, r.X+30, r.Y+76, colText, AlignL)
+	keys := [][2]string{{"1/2/3", "Switch tab / pick card"}, {"E", "Overdrive"}, {"R", "Reroll a draft"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}}
 	for i, k := range keys {
-		y := r.Y + 96 + float64(i)*34
-		kx := r.X + 520
+		y := r.Y + 90 + float64(i)*32
+		kx := r.X + 500
 		fillPoly(dst, chamferPts(kx, y-11, 64, 23, 5), holoFill2)
 		strokePoly(dst, chamferPts(kx, y-11, 64, 23, 5), 1, alpha(colAccent, 0.6), true)
-		mono(dst, k[0], 11, kx+32, y, colText, AlignC)
-		mono(dst, k[1], 12, kx+76, y, colDim, AlignL)
+		mono(dst, k[0], 8, kx+32, y, colText, AlignC)
+		drawTextOutlined(dst, k[1], 14, false, kx+76, y, colDim, AlignL)
 	}
 	mono(dst, "[ CLICK TO BEGIN ]", 14, ScreenW/2, r.Y+r.H-32, alpha(colGood, 0.6+0.4*math.Sin(g.t*4)), AlignC)
 }
@@ -734,7 +750,7 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 	g.hbtn(screen, bs[2], "SETTINGS", 19, colAccent, true, false)
 	g.hbtn(screen, bs[3], "QUIT", 19, colDim, true, false)
 	if g.meta.Runs > 0 {
-		s := fmt.Sprintf("RUNS %d  //  BEST WAVE %d  //  KILLS %s  //  CORES %s", g.meta.Runs, g.meta.Best[0], fmtNum(float64(g.meta.Kills)), fmtNum(g.meta.Cores))
+		s := fmt.Sprintf("RUNS %d  //  BEST WAVE %d  //  KILLS %s  //  CORES %s", g.meta.Runs, g.meta.BestAny, fmtNum(float64(g.meta.Kills)), fmtNum(g.meta.Cores))
 		mono(screen, s, 12, cx, ScreenH-28, colDim, AlignC)
 	}
 	mono(screen, "v"+Version, 10, ScreenW-14, ScreenH-14, alpha(colDim, 0.5), AlignR)
@@ -816,7 +832,7 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 	if g.labGain > 0 {
 		mono(screen, "+"+fmtNum(g.labGain), 13, cr.X+cr.W-14, cr.Y+31, alpha(colGood, 0.6+0.4*math.Sin(g.t*4)), AlignR)
 	}
-	names := []string{"WORKSHOP", "MODULES", "TIERS"}
+	names := []string{"WORKSHOP", "MODULES", "TIERS", "RECORDS"}
 	for i, n := range names {
 		r := hubTabBtn(i)
 		g.hbtn(screen, r, n, 15, colCore, true, g.hubTab == i)
@@ -840,26 +856,40 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 			drawText(screen, d.Desc, 11, false, r.X+14, r.Y+34, colDim, AlignL)
 			switch {
 			case maxed && d.Max == 1:
-				mono(screen, "UNLOCKED", 13, r.X+14, r.Y+r.H-18, colGood, AlignL)
+				mono(screen, "UNLOCKED", 8, r.X+12, r.Y+r.H-16, colGood, AlignL)
 			case maxed:
-				mono(screen, fmt.Sprintf("LV %d  MAX", l), 13, r.X+14, r.Y+r.H-18, colGood, AlignL)
+				mono(screen, fmt.Sprintf("LV %d  MAX", l), 8, r.X+12, r.Y+r.H-16, colGood, AlignL)
 			default:
 				if d.Max != 1 {
 					lv := fmt.Sprintf("LV %d", l)
 					if d.Max > 0 {
 						lv += fmt.Sprintf("/%d", d.Max)
 					}
-					mono(screen, lv, 13, r.X+14, r.Y+r.H-18, colText, AlignL)
+					mono(screen, lv, 8, r.X+12, r.Y+r.H-16, colText, AlignL)
 				}
 				cc := colCore
 				if !afford {
 					cc = colBad
 				}
-				mono(screen, fmtNum(cost), 16, r.X+r.W-14, r.Y+r.H-18, cc, AlignR)
-				coreIcon(screen, r.X+r.W-26-monoW(fmtNum(cost), 16), r.Y+r.H-18, 7)
+				mono(screen, fmtNum(cost), 16, r.X+r.W-12, r.Y+r.H-16, cc, AlignR)
+				coreIcon(screen, r.X+r.W-24-monoW(fmtNum(cost), 16), r.Y+r.H-16, 7)
 			}
 		}
 	case 1:
+		eq := m.Equipped()
+		mono(screen, fmt.Sprintf("LOADOUT  %d/%d SLOTS", len(eq), m.ModSlots()), 16, 24, 136, colCore, AlignL)
+		for k := 0; k < 5; k++ {
+			x := 300 + float64(k)*30
+			c := alpha(colDim, 0.3)
+			if k < m.ModSlots() {
+				c = alpha(colCore, 0.5)
+			}
+			if k < len(eq) {
+				c = colCore
+			}
+			fillPoly(screen, regPoly(x, 136, 11, -math.Pi/2, 6), c)
+		}
+		mono(screen, "ONLY EQUIPPED MODULES FIGHT. MORE SLOTS COME FROM MILESTONES.", 8, ScreenW-24, 136, colDim, AlignR)
 		for i, d := range modDefs {
 			r := modCard(i)
 			l := m.Mod(d.ID)
@@ -918,24 +948,32 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 			}
 			mono(screen, strings.ToUpper(modNote(d.ID)), 8, r.X+14, r.Y+160, alpha(colDim, 0.7), AlignL)
 			segBar(screen, r.X+14, r.Y+170, r.W-28, 4, d.Max, float64(l)/float64(d.Max), d.Col, color.RGBA{20, 28, 52, 255})
-			if maxed {
-				mono(screen, "FULLY UPGRADED", 13, r.X+14, r.Y+r.H-14, colGood, AlignL)
-			} else {
-				act := "UPGRADE"
-				if l == 0 {
-					act = "UNLOCK"
+			if l > 0 {
+				on := m.IsEquipped(d.ID)
+				eb := equipBtn(i)
+				lbl := "EQUIP"
+				if on {
+					lbl = "EQUIPPED"
 				}
-				mono(screen, act, 12, r.X+14, r.Y+r.H-14, colText, AlignL)
+				g.hbtn(screen, eb, "", 8, colCore, true, on)
+				mono(screen, lbl, 8, eb.X+eb.W/2, eb.Y+eb.H/2, colText, AlignC)
+			}
+			if maxed {
+				mono(screen, "MAX", 16, r.X+r.W-14, r.Y+r.H-18, colGood, AlignR)
+			} else {
+				if l == 0 {
+					mono(screen, "UNLOCK", 8, r.X+14, r.Y+r.H-18, colText, AlignL)
+				}
 				cc := colCore
 				if !afford {
 					cc = colBad
 				}
-				mono(screen, fmtNum(cost), 16, r.X+r.W-14, r.Y+r.H-14, cc, AlignR)
-				coreIcon(screen, r.X+r.W-26-monoW(fmtNum(cost), 16), r.Y+r.H-14, 7)
+				mono(screen, fmtNum(cost), 16, r.X+r.W-14, r.Y+r.H-18, cc, AlignR)
+				coreIcon(screen, r.X+r.W-26-monoW(fmtNum(cost), 16), r.Y+r.H-18, 7)
 			}
 		}
 	case 2:
-		mono(screen, fmt.Sprintf("REACH WAVE %d ON A TIER TO UNLOCK THE NEXT. HIGHER TIERS: TOUGHER ENEMIES, FAR MORE CORES.", TierUnlockWave), 9, ScreenW/2, 132, colDim, AlignC)
+		mono(screen, fmt.Sprintf("REACH WAVE %d ON A TIER TO UNLOCK THE NEXT. EACH TIER ADDS A RULE AND PAYS FAR MORE CORES.", TierUnlockWave), 8, ScreenW/2, 126, colDim, AlignC)
 		for i, t := range tierDefs {
 			r := tierCard(i)
 			un := m.TierUnlocked(i)
@@ -966,13 +1004,44 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 				mono(screen, "LOCKED", 12, r.X+r.W/2, r.Y+200, colDim, AlignC)
 				continue
 			}
-			mono(screen, fmt.Sprintf("ENEMY HP x%g", t.HPMul), 11, r.X+r.W/2, r.Y+150, colText, AlignC)
-			mono(screen, fmt.Sprintf("CORES x%g", t.CoreMul), 11, r.X+r.W/2, r.Y+172, colCore, AlignC)
-			mono(screen, fmt.Sprintf("BEST WAVE %d", m.Best[i]), 11, r.X+r.W/2, r.Y+204, colDim, AlignC)
+			mono(screen, fmt.Sprintf("ENEMY HP x%g", t.HPMul), 8, r.X+r.W/2, r.Y+132, colText, AlignC)
+			mono(screen, fmt.Sprintf("CORES x%g", t.CoreMul), 8, r.X+r.W/2, r.Y+150, colCore, AlignC)
+			if i > 0 {
+				mono(screen, "+ "+t.Rule, 8, r.X+r.W/2, r.Y+172, alpha(colGold, 0.9), AlignC)
+			}
+			mono(screen, fmt.Sprintf("BEST WAVE %d", m.Best[i]), 8, r.X+r.W/2, r.Y+194, colDim, AlignC)
 			if sel {
-				mono(screen, "SELECTED", 12, r.X+r.W/2, r.Y+r.H-24, t.Col, AlignC)
+				mono(screen, "SELECTED", 8, r.X+r.W/2, r.Y+r.H-18, t.Col, AlignC)
 			}
 		}
+		sectionHeader(screen, fmt.Sprintf("PROTOCOLS  //  OPTIONAL HANDICAPS  //  +%.0f%% CORES", m.protoBonus()*100), 24, 384, ScreenW-48, colGold)
+		for i, pd := range protoDefs {
+			r := protoBtn(i)
+			on := m.Proto[i]
+			fill := holoFill
+			if on {
+				fill = color.RGBA{40, 30, 8, 240}
+			} else if r.In(g.mx, g.my) {
+				fill = lerpC(holoFill, colGold, 0.1)
+			}
+			ec := alpha(colGold, 0.35)
+			if on {
+				ec = colGold
+			}
+			holoPanel(screen, r.X, r.Y, r.W, r.H, 10, fill, ec)
+			mono(screen, pd.Name, 16, r.X+16, r.Y+22, map[bool]color.RGBA{true: colText, false: colDim}[on], AlignL)
+			drawTextOutlined(screen, pd.Desc, 14, false, r.X+16, r.Y+50, colDim, AlignL)
+			mono(screen, fmt.Sprintf("+%.0f%% CORES", pd.Bonus*100), 8, r.X+r.W-16, r.Y+22, colCore, AlignR)
+			bx := r.X + r.W - 40
+			if on {
+				rect(screen, bx, r.Y+40, 20, 20, colGold)
+				mono(screen, "ON", 8, bx-10, r.Y+50, colGold, AlignR)
+			} else {
+				strokePoly(screen, []Vec{{bx, r.Y + 40}, {bx + 20, r.Y + 40}, {bx + 20, r.Y + 60}, {bx, r.Y + 60}}, 2, alpha(colDim, 0.6), true)
+			}
+		}
+	case 3:
+		g.drawRecords(screen)
 	}
 
 	// stats + battle
@@ -984,13 +1053,18 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 		fmt.Sprintf("KILLS  %s", fmtNum(float64(m.Kills))),
 		fmt.Sprintf("CORES EARNED  %s", fmtNum(m.CoresTotal)),
 		fmt.Sprintf("BEST  T%d W%d", m.Tier+1, m.Best[m.Tier]),
+		fmt.Sprintf("MILESTONES  %d/%d", milesDone(m), len(mileDefs)),
+		fmt.Sprintf("OVERCLOCKS FOUND  %d/%d", len(m.Seen), len(perkDefs)),
 	}
 	for i, s := range rec {
-		mono(screen, s, 12, st.X+16+float64(i%2)*270, st.Y+42+float64(i/2)*24, colText, AlignL)
+		mono(screen, s, 8, st.X+16+float64(i%2)*270, st.Y+38+float64(i/2)*18, colText, AlignL)
 	}
 	g.hbtn(screen, hubSetBtn(), "", 12, colAccent, true, false)
 	iconGear(screen, hubSetBtn().X+25, hubSetBtn().Y+45, colText, g.t)
 	label := fmt.Sprintf("BATTLE  //  TIER %d", m.Tier+1)
+	if pb := m.protoBonus(); pb > 0 {
+		label += fmt.Sprintf("  +%.0f%%", pb*100)
+	}
 	if m.Run != nil {
 		label = fmt.Sprintf("RESUME  //  WAVE %d", m.Run.Wave)
 	}
@@ -998,6 +1072,59 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 
 	screen.DrawImage(g.fx, nil)
 	g.glow(g.fx, screen, 1.0)
+	g.drawMilestoneBanner(screen)
+}
+
+func (g *Game) drawRecords(screen *ebiten.Image) {
+	m := g.meta
+	sectionHeader(screen, fmt.Sprintf("MILESTONES  %d/%d", milesDone(m), len(mileDefs)), 24, 132, 760, colGood)
+	for i, d := range mileDefs {
+		col := i / 12
+		row := i % 12
+		x := 24 + float64(col)*384
+		y := 156 + float64(row)*36
+		done := m.Ach[d.ID]
+		fill := holoFill
+		if done {
+			fill = color.RGBA{10, 30, 24, 240}
+		}
+		holoPanel(screen, x, y, 376, 32, 6, fill, alpha(map[bool]color.RGBA{true: colGood, false: colDim}[done], 0.5))
+		nc := colDim
+		if done {
+			nc = colText
+		}
+		mono(screen, strings.ToUpper(d.Name), 8, x+10, y+10, nc, AlignL)
+		mono(screen, strings.ToUpper(d.Desc), 8, x+10, y+23, alpha(colDim, 0.8), AlignL)
+		rs := "+" + fmtNum(d.Cores)
+		if done {
+			rs = "DONE"
+		}
+		mono(screen, rs, 8, x+366, y+10, map[bool]color.RGBA{true: colGood, false: colCore}[done], AlignR)
+		if d.Bonus != "" {
+			mono(screen, d.Bonus, 8, x+366, y+23, colGold, AlignR)
+		}
+	}
+	// overclock codex
+	cx := 808.0
+	sectionHeader(screen, fmt.Sprintf("OVERCLOCK CODEX  %d/%d", len(m.Seen), len(perkDefs)), cx, 132, 448, colMag)
+	for i, d := range perkDefs {
+		x := cx + float64(i%3)*150
+		y := 158 + float64(i/3)*32
+		seen := m.Seen[d.ID]
+		c := alpha(colDim, 0.4)
+		name := "?????"
+		if seen {
+			c = perkCol(d.ID)
+			name = strings.ToUpper(d.Name)
+		}
+		fillPoly(screen, chamferPts(x, y, 144, 28, 5), holoFill)
+		strokePoly(screen, chamferPts(x, y, 144, 28, 5), 1, alpha(c, 0.6), true)
+		if monoW(name, 8) > 130 {
+			name = name[:15]
+		}
+		mono(screen, name, 8, x+8, y+10, c, AlignL)
+		mono(screen, rarNames[d.Rarity], 8, x+8, y+21, alpha(rarCols[d.Rarity], 0.7), AlignL)
+	}
 }
 
 func (g *Game) card(dst *ebiten.Image, r R, c color.RGBA, afford, maxed, unlock bool) {

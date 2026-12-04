@@ -1,53 +1,47 @@
 package main
 
 import (
+	"fmt"
 	"math"
+	"os"
+	"strconv"
 	"strings"
 	"testing"
 )
 
-func runBot(m *Meta) (int, float64) {
+func runBot(m *Meta) (int, float64, *World) {
 	w := NewWorld(m, m.Tier, func(Sfx) {})
 	steps := 0
-	for !w.over && steps < 60*60*90 {
+	for !w.over && steps < 60*60*45 {
 		steps++
+		if w.drafting {
+			w.autoPick()
+		}
+		w.ActivateOD()
 		if steps%30 == 0 {
-			for {
-				best := Upg(-1)
-				bc := math.Inf(1)
-				for u := Upg(0); u < NumUpg; u++ {
-					if w.Maxed(u) {
-						continue
-					}
-					c := w.UpgCost(u, w.lv[u])
-					// weight core stats
-					switch u {
-					case UDamage, UHealth, URegen, URate:
-						c *= 0.6
-					case UCoreBonus, UFree, UInterest:
-						c *= 3
-					}
-					if c < bc {
-						bc, best = c, u
-					}
-				}
-				if best < 0 || w.cash < w.UpgCost(best, w.lv[best]) {
-					break
-				}
-				w.Buy(best, 1)
-			}
+			botBuy(w)
 		}
 		w.Step()
 	}
-	return w.wave, w.PendingCores()
+	return w.wave, w.PendingCores(), w
 }
 
 func TestBalance(t *testing.T) {
 	m := newMeta()
-	for run := 0; run < 15; run++ {
-		wave, cores := runBot(m)
+	for run := 0; run < nRuns(); run++ {
+		wave, cores, w := runBot(m)
 		m.Cores += cores
-		t.Logf("run %2d: wave %3d cores +%v  ws=%v mods=%v", run, wave, cores, m.Ws, m.Mods)
+		m.Runs++
+		ms := checkMilestones(m, w)
+		fmt.Printf("run %2d: T%d wave %3d  %4.1f min  cores +%-6v miles %d  perks %d\n", run, m.Tier+1, wave, w.time/60, cores, len(ms), len(w.perkLog))
+		_ = t
+		// climb tiers: play the highest unlocked tier
+		for i := len(tierDefs) - 1; i >= 0; i-- {
+			if m.TierUnlocked(i) {
+				m.Tier = i
+				break
+			}
+		}
 		for {
 			type opt struct {
 				cost float64
@@ -89,5 +83,46 @@ func TestBalance(t *testing.T) {
 			m.Cores -= best.cost
 			best.do()
 		}
+		for _, d := range modDefs {
+			if m.Mod(d.ID) > 0 && !m.IsEquipped(d.ID) {
+				m.ToggleEquip(d.ID)
+			}
+		}
+		checkMilestones(m, nil)
 	}
+}
+
+func botBuy(w *World) {
+	for {
+		best := Upg(-1)
+		bc := math.Inf(1)
+		for u := Upg(0); u < NumUpg; u++ {
+			if w.Maxed(u) {
+				continue
+			}
+			c := w.UpgCost(u, w.lv[u])
+			// weight core stats
+			switch u {
+			case UDamage, UHealth, URegen, URate:
+				c *= 0.6
+			case UCoreBonus, UFree, UInterest:
+				c *= 3
+			}
+			if c < bc {
+				bc, best = c, u
+			}
+		}
+		if best < 0 || w.cash < w.UpgCost(best, w.lv[best]) {
+			break
+		}
+		w.Buy(best, 1)
+	}
+}
+
+func nRuns() int {
+	if v := os.Getenv("NB_RUNS"); v != "" {
+		n, _ := strconv.Atoi(v)
+		return n
+	}
+	return 30
 }

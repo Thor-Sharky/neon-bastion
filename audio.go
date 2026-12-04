@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"embed"
 	"io"
-	"os"
 	"math"
 	"math/rand"
+	"os"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2/audio"
@@ -16,17 +16,17 @@ import (
 const sampleRate = 44100
 
 type Sound struct {
-	ctx      *audio.Context
-	clips    [NumSfx][]byte
-	vols     [NumSfx]float64
-	last     [NumSfx]time.Time
-	gap      [NumSfx]time.Duration
-	music    *audio.Player
-	sfxOn    bool
-	musicOn  bool
-	sfxVol   float64
-	musVol   float64
-	active   int
+	ctx     *audio.Context
+	clips   [NumSfx][]byte
+	vols    [NumSfx]float64
+	last    [NumSfx]time.Time
+	gap     [NumSfx]time.Duration
+	music   *audio.Player
+	sfxOn   bool
+	musicOn bool
+	sfxVol  float64
+	musVol  float64
+	active  int
 }
 
 func toPCM(s []float64) []byte {

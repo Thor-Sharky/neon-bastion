@@ -1,4 +1,4 @@
 package main
 
-// Version is bumped for every release (semantic versioning: MAJOR.MINOR.PATCH).
-const Version = "2.6.0"
+// Version is shown in-game and used for release tags.
+const Version = "3.0.0"

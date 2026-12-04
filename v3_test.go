@@ -1,0 +1,180 @@
+package main
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestDraftRespectsModuleRequirements(t *testing.T) {
+	m := newMeta()
+	w := NewWorld(m, 0, func(Sfx) {})
+	for i := 0; i < 200; i++ {
+		for _, id := range w.rollDraft() {
+			if len(perkDef(id).Req) > 0 {
+				t.Fatalf("drafted %s without its modules equipped", id)
+			}
+		}
+	}
+	m.Mods["orbit"], m.Mods["chain"] = 1, 1
+	m.Equip = []string{"orbit", "chain"}
+	w = NewWorld(m, 0, func(Sfx) {})
+	seen := false
+	for i := 0; i < 400 && !seen; i++ {
+		for _, id := range w.rollDraft() {
+			if id == "f_tesla" {
+				seen = true
+			}
+		}
+	}
+	if !seen {
+		t.Fatalf("Tesla Blades fusion never offered with orbit+chain equipped")
+	}
+}
+
+func TestDraftCardsAreDistinctAndFirstHasOffense(t *testing.T) {
+	for k := 0; k < 100; k++ {
+		w := NewWorld(newMeta(), 0, func(Sfx) {})
+		d := w.rollDraft()
+		if len(d) != 3 {
+			t.Fatalf("expected 3 cards, got %d", len(d))
+		}
+		set := map[string]bool{}
+		off := false
+		for _, id := range d {
+			if set[id] {
+				t.Fatalf("duplicate card %s", id)
+			}
+			set[id] = true
+			off = off || perkDef(id).Tag == TagOff
+		}
+		if !off {
+			t.Fatalf("first draft had no offensive card: %v", d)
+		}
+	}
+}
+
+func TestPickAppliesAndCapsStacks(t *testing.T) {
+	w := NewWorld(newMeta(), 0, func(Sfx) {})
+	base := w.dmg()
+	w.drafting, w.draft = true, []string{"heavy"}
+	w.pick(0)
+	if w.dmg() <= base {
+		t.Fatalf("Heavy Caliber did not raise damage")
+	}
+	w.perks["heavy"] = perkDef("heavy").Max
+	if w.perkEligible(perkDef("heavy")) {
+		t.Fatalf("maxed perk still eligible")
+	}
+}
+
+func TestEquipSlots(t *testing.T) {
+	m := newMeta()
+	for _, d := range modDefs {
+		m.Mods[d.ID] = 1
+	}
+	for _, d := range modDefs {
+		m.ToggleEquip(d.ID)
+	}
+	if len(m.Equipped()) != m.ModSlots() {
+		t.Fatalf("equipped %d, slots %d", len(m.Equipped()), m.ModSlots())
+	}
+	w := NewWorld(m, 0, func(Sfx) {})
+	on := 0
+	for _, d := range modDefs {
+		if w.modLv(d.ID) > 0 {
+			on++
+		}
+	}
+	if on != m.ModSlots() {
+		t.Fatalf("world sees %d active modules, want %d", on, m.ModSlots())
+	}
+}
+
+func TestRunSaveRoundTrip(t *testing.T) {
+	m := newMeta()
+	w := NewWorld(m, 0, func(Sfx) {})
+	w.perks["pierce"] = 2
+	w.perkLog = []string{"pierce", "pierce"}
+	w.wave = 12
+	w.od = 0.5
+	w.drafting, w.draft = true, []string{"heavy", "rapid", "bounty"}
+	b, _ := json.Marshal(w.ToSave())
+	var rs RunSave
+	if err := json.Unmarshal(b, &rs); err != nil {
+		t.Fatal(err)
+	}
+	w2 := LoadWorld(m, &rs, func(Sfx) {})
+	if w2.perk("pierce") != 2 || w2.wave != 12 || w2.seed != w.seed || !w2.drafting || len(w2.draft) != 3 {
+		t.Fatalf("run state lost: perks=%v wave=%d drafting=%v", w2.perks, w2.wave, w2.drafting)
+	}
+}
+
+func TestMilestonesAwardOnce(t *testing.T) {
+	m := newMeta()
+	m.Best[0] = 12
+	got := checkMilestones(m, nil)
+	if len(got) != 2 || m.Cores != 15 {
+		t.Fatalf("expected wave 5 and 10 milestones (+15), got %d (+%v)", len(got), m.Cores)
+	}
+	if len(checkMilestones(m, nil)) != 0 {
+		t.Fatalf("milestones awarded twice")
+	}
+}
+
+func TestWavesDifferBetweenRuns(t *testing.T) {
+	a := NewWorld(newMeta(), 0, func(Sfx) {})
+	b := NewWorld(newMeta(), 0, func(Sfx) {})
+	same := true
+	for n := 8; n < 20; n++ {
+		qa, qb := a.buildWave(n), b.buildWave(n)
+		if len(qa) != len(qb) {
+			same = false
+			break
+		}
+		for i := range qa {
+			if qa[i].Kind != qb[i].Kind {
+				same = false
+			}
+		}
+	}
+	if same {
+		t.Fatalf("two runs produced identical waves 8-19")
+	}
+}
+
+func TestOverdrive(t *testing.T) {
+	w := testWorld()
+	if w.ActivateOD() {
+		t.Fatalf("overdrive fired without charge")
+	}
+	w.od = 1
+	r := w.fireRate()
+	if !w.ActivateOD() || w.fireRate() <= r {
+		t.Fatalf("overdrive did not boost fire rate")
+	}
+}
+
+func TestV2SaveMigrationEquipsModules(t *testing.T) {
+	m := newMeta()
+	m.Version = 2
+	m.Ach = nil
+	m.Mods = map[string]int{"orbit": 3, "nova": 1}
+	b, _ := json.Marshal(m)
+	m2 := newMeta()
+	_ = json.Unmarshal(b, m2)
+	m2.Equip = nil
+	m2.Version = 2
+	// replicate loadMeta's migration
+	if m2.Ach == nil {
+		m2.Ach = map[string]bool{}
+	}
+	m2.Version = 3
+	for _, d := range modDefs {
+		if m2.Mod(d.ID) > 0 && len(m2.Equip) < m2.ModSlots() {
+			m2.Equip = append(m2.Equip, d.ID)
+		}
+	}
+	if len(m2.Equipped()) != 2 {
+		t.Fatalf("migration should equip owned modules, got %v", m2.Equipped())
+	}
+}

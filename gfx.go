@@ -230,7 +230,7 @@ func coreIcon(dst *ebiten.Image, x, y, r float64) {
 }
 
 func waveIcon(dst *ebiten.Image, x, y, r float64) {
-	fillPoly(dst, []Vec{{x - r, y - r * 0.8}, {x + r, y}, {x - r, y + r*0.8}}, color.RGBA{255, 90, 110, 255})
+	fillPoly(dst, []Vec{{x - r, y - r*0.8}, {x + r, y}, {x - r, y + r*0.8}}, color.RGBA{255, 90, 110, 255})
 }
 
 func lockIcon(dst *ebiten.Image, x, y, r float64, c color.RGBA) {

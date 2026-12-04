@@ -100,3 +100,50 @@ Mechanically it's The Tower without that game's systems: one tower, workshop, wa
 9. Fix the small things: the boss wave sound, upgrade bloat, threat readability, and effect toggles.
 
 The revamp in v3.0.0 addresses each of these. See `CHANGELOG.md`, and see the re-review at the bottom of this file after the revamp.
+
+---
+
+# Re-review: Neon Bastion v3.0.0 ("The Overclock Update")
+
+*Same rubric and method: a full autopilot playthrough of every new screen, the balance bot over 16–24 prestige runs (it now drafts, uses Overdrive, equips modules, climbs tiers and earns milestones), and a source read.*
+
+## What changed, measured against the v2.6.0 criticisms
+
+| v2.6.0 problem | v3.0.0 answer | Fixed? |
+|---|---|---|
+| No decisions; buying the cheapest upgrade is best | Overclock drafts (37 cards, rarities, stacking, rerolls), a module loadout with limited slots, Protocols | **Yes**: every run asks for 6 to 15 picks with real tradeoffs (Glass Cannon, Heavy Caliber) |
+| Every run has identical waves | Waves seeded per run, 5 wave themes, elites with 4 affixes, a shuffled boss order | **Yes** (a test now enforces it) |
+| Nothing to *do* in the arena | Overdrive, an active ability with charge and timing | **Partly**: one verb, but a meaningful one (save it for a Juggernaut charge) |
+| Bosses are big grunts | Overlord (summons), Juggernaut (telegraphed charge), Warden (barrier phases) | **Yes** |
+| Wall then cliff (waves 4–12, then 66) | Rebuilt scaling curves, early wave clears, softer opening | **Yes**: the first bot run reaches wave 7–11, then progress climbs gradually |
+| Hour-plus late runs | Late enemy damage scales, so an over-built tower can't become immortal | **Mostly**: runs last 3–25 minutes, though late Tier 6 runs creep toward 28 minutes |
+| Tiers only multiply HP | Each tier adds a rule; each new tier takes about 3–6 runs | **Yes** |
+| No goals | 24 milestones, a next-goal HUD line, Records tab, Overclock codex | **Yes** |
+| Deaths teach nothing | Run report: damage by source, what destroyed you, perks taken, a concrete tip | **Yes** |
+| Wall-of-text onboarding | Contextual first-run tips and a rewritten manual | **Yes** |
+
+## Scores
+
+| # | Category | Weight | v2.6.0 | v3.0.0 | Points |
+|---|---|---|---|---|---|
+| 1 | Core loop and game feel | 20 | 6 | 7.5 | 15.0 |
+| 2 | Depth, choices and challenge | 15 | 3 | 7 | 10.5 |
+| 3 | Onboarding, readability, UI/UX | 12 | 6 | 7 | 8.4 |
+| 4 | Progression, pacing, reward cadence | 10 | 4 | 7 | 7.0 |
+| 5 | Polish, performance, stability | 10 | 7 | 7 | 7.0 |
+| 6 | Presentation | 10 | 7 | 7 | 7.0 |
+| 7 | Content, variety, replayability | 8 | 2 | 7 | 5.6 |
+| 8 | Originality and identity | 7 | 3 | 5.5 | 3.9 |
+| 9 | Respect for time | 5 | 6 | 7.5 | 3.8 |
+| 10 | Accessibility (−3, still no remapping) | 3 | 3 | 4 | 0.3 |
+| | **Total** | | **48** | | **68 / 100: "Okay", on the edge of "Good"** |
+
+**Verdict:** It's now a game with an identity. *One tower, a draft of Overclocks, and module fusions to hunt for* is a hook you can say in one sentence. The genre peers it borrows lessons from (Vampire Survivors, Brotato, Nodebuster) are well digested rather than copied: no characters, no shops, no skill tree. I'd now recommend it to someone who likes The Tower but wants runs that play differently. I'd still put Nodebuster ahead on pure feel.
+
+## What still holds it back (honest list)
+- **Presentation gaps:** Splitters, Bombers, Phasers and the three bosses are recoloured versions of existing sprites, not new art. There's still one music track, with no boss variation.
+- **Accessibility:** no key remapping and no text scaling. Much of the hub uses the 8px pixel font, which is small at 720p.
+- **Some draft picks are obvious:** fusions are almost always correct when offered, and economy cards lose value late in a run.
+- **Late endgame:** on Tier 6, runs slowly lengthen past 25 minutes. A soft cap or an "Apex" scoring mode would help.
+- **One verb:** Overdrive is a good start. A second, different active ability would deepen the moment-to-moment play.
+- **Not verified on Windows hardware here:** the build cross-compiles and the Linux build was exercised, but the .exe itself couldn't be run in this environment.

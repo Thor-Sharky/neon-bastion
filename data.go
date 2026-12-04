@@ -94,7 +94,7 @@ type EnemyDef struct {
 }
 
 var enemyDefs = map[EnemyKind]EnemyDef{
-	EGrunt:  {"Grunt", 14, 3, 44, 3, 11, 0, color.RGBA{255, 70, 90, 255}},
+	EGrunt:  {"Grunt", 13, 2.5, 44, 3, 11, 0, color.RGBA{255, 70, 90, 255}},
 	ERunner: {"Runner", 8, 2, 95, 3, 9, 3, color.RGBA{110, 255, 120, 255}},
 	ETank:   {"Bulwark", 60, 8, 28, 10, 16, 4, color.RGBA{190, 110, 255, 255}},
 	EGunner: {"Gunner", 12, 3, 40, 5, 11, 5, color.RGBA{255, 200, 60, 255}},
@@ -123,9 +123,9 @@ var affixCols = []color.RGBA{{}, {255, 230, 80, 255}, {90, 255, 140, 255}, {90, 
 
 // Boss archetypes rotate through boss waves in a per-run shuffled order.
 const (
-	BossOverlord = iota // summons mites
-	BossJuggernaut      // telegraphed charges
-	BossWarden          // periodic damage barrier
+	BossOverlord   = iota // summons mites
+	BossJuggernaut        // telegraphed charges
+	BossWarden            // periodic damage barrier
 	NumBoss
 )
 
@@ -201,11 +201,11 @@ type TierDef struct {
 
 var tierDefs = []TierDef{
 	{1, 1, color.RGBA{60, 180, 255, 255}, "THE BASELINE"},
-	{4, 3, color.RGBA{90, 255, 160, 255}, "ELITES FROM WAVE 5"},
-	{14, 9, color.RGBA{255, 210, 60, 255}, "+15% ENEMY SPEED"},
-	{50, 28, color.RGBA{255, 140, 50, 255}, "+40% ENEMIES PER WAVE"},
-	{180, 90, color.RGBA{255, 70, 220, 255}, "BOSS EVERY 5 WAVES"},
-	{650, 300, color.RGBA{255, 50, 60, 255}, "DOUBLE ELITES, FASTER BOSSES"},
+	{6, 2.5, color.RGBA{90, 255, 160, 255}, "ELITES FROM WAVE 5"},
+	{40, 6, color.RGBA{255, 210, 60, 255}, "+15% ENEMY SPEED"},
+	{400, 15, color.RGBA{255, 140, 50, 255}, "+40% ENEMIES PER WAVE"},
+	{3000, 35, color.RGBA{255, 70, 220, 255}, "BOSS EVERY 5 WAVES"},
+	{24000, 80, color.RGBA{255, 50, 60, 255}, "DOUBLE ELITES, FASTER BOSSES"},
 }
 
 // Protocols are optional handicaps chosen before a run for extra cores.
@@ -249,7 +249,7 @@ func hpScale(w int) float64 {
 
 func dmgScale(w int) float64 {
 	n := float64(w - 1)
-	return (1 + 0.12*n) * math.Pow(1.05, n)
+	return (1 + 0.12*n) * math.Pow(1.05, n) * math.Pow(1.07, math.Max(0, n-11))
 }
 
 func cashScale(w int) float64 {

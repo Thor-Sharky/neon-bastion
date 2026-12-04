@@ -1,0 +1,371 @@
+package main
+
+import (
+	"fmt"
+	"image/color"
+	"math"
+	"sort"
+	"strings"
+
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+// ---------- Overclock draft ----------
+
+func (g *Game) drawDraft(dst *ebiten.Image) {
+	w := g.w
+	rect(dst, ArenaX, ArenaY, ArenaW, ArenaH, color.RGBA{2, 4, 14, 205})
+	hatch(dst, 0, ArenaY+70, ArenaW, 8, 14, alpha(colMag, 0.35))
+	glitchText(dst, "OVERCLOCK", 32, ArenaW/2, ArenaY+104, g.t, color.RGBA{255, 200, 250, 255})
+	mono(dst, "CHOOSE ONE UPGRADE FOR THIS RUN", 11, ArenaW/2, ArenaY+132, colDim, AlignC)
+	n := len(w.draft)
+	for i, id := range w.draft {
+		g.drawPerkCard(dst, draftCard(i, n), id, i)
+	}
+	rb := draftRerollBtn()
+	g.hbtn(dst, rb, "", 12, colAccent, w.rerolls > 0, false)
+	mono(dst, fmt.Sprintf("REROLL [R]  x%d", w.rerolls), 12, rb.X+rb.W/2, rb.Y+rb.H/2, map[bool]color.RGBA{true: colText, false: colDim}[w.rerolls > 0], AlignC)
+	ab := draftAutoBtn()
+	has := g.meta.Has("w_autodraft")
+	g.hbtn(dst, ab, "", 12, colGold, has, has && g.meta.AutoDraft)
+	lbl := "AUTO-DRAFT"
+	if has && g.meta.AutoDraft {
+		lbl = fmt.Sprintf("AUTO-DRAFT  %.0fs", math.Max(0, 6-w.draftT))
+	}
+	if !has {
+		lockIcon(dst, ab.X+18, ab.Y+20, 6, alpha(colDim, 0.6))
+	}
+	mono(dst, lbl, 12, ab.X+ab.W/2+6, ab.Y+ab.H/2, map[bool]color.RGBA{true: colText, false: colDim}[has], AlignC)
+}
+
+func (g *Game) drawPerkCard(dst *ebiten.Image, r R, id string, idx int) {
+	w := g.w
+	d := perkDef(id)
+	rc := rarCols[d.Rarity]
+	pc := perkCol(id)
+	hover := r.In(g.mx, g.my)
+	lift := 0.0
+	if hover {
+		lift = -6
+	}
+	// deal-in animation
+	appear := math.Min(1, w.draftT*4-float64(idx)*0.35)
+	if appear <= 0 {
+		return
+	}
+	r.Y += lift + (1-appear)*40
+	fill := holoFill2
+	if hover {
+		fill = lerpC(holoFill2, pc, 0.12)
+	}
+	holoPanel(dst, r.X, r.Y, r.W, r.H, 14, fill, alpha(rc, 0.5+0.5*appear))
+	if d.Rarity == RarEpic {
+		p := math.Mod(g.t*0.8, 1)
+		strokePoly(dst, chamferPts(r.X-3, r.Y-3, r.W+6, r.H+6, 16), 1.5, alpha(rc, 0.6*(1-p)), true)
+	}
+	rect(dst, r.X+14, r.Y+12, r.W-28, 4, rc)
+	mono(dst, rarNames[d.Rarity], 8, r.X+14, r.Y+28, rc, AlignL)
+	mono(dst, tagNames[d.Tag], 8, r.X+r.W-14, r.Y+28, alpha(pc, 0.9), AlignR)
+	// emblem
+	cx, cy := r.X+r.W/2, r.Y+82
+	fillPoly(dst, regPoly(cx, cy, 30, -math.Pi/2, 6), color.RGBA{8, 12, 28, 255})
+	strokePoly(dst, regPoly(cx, cy, 30, -math.Pi/2, 6), 2, pc, true)
+	if len(d.Req) > 0 {
+		for k, m := range d.Req {
+			for _, md := range modDefs {
+				if md.ID == m {
+					off := 0.0
+					if len(d.Req) == 2 {
+						off = float64(k*2-1) * 12
+					}
+					modIcon(g.fx, md.ID, cx+off, cy, md.Col, g.t)
+				}
+			}
+		}
+	} else {
+		mono(dst, perkAbbr(id), 24, cx, cy, pc, AlignC)
+	}
+	name := strings.ToUpper(d.Name)
+	ns := 16.0
+	if monoW(name, 16) > r.W-20 {
+		ns = 8
+	}
+	mono(dst, name, ns, cx, r.Y+136, colText, AlignC)
+	for k, ln := range strings.Split(d.Desc, "\n") {
+		drawTextOutlined(dst, ln, 14, false, cx, r.Y+166+float64(k)*20, colText, AlignC)
+	}
+	if d.Tag == TagFusion {
+		mono(dst, "FUSION DISCOVERED", 8, cx, r.Y+218, rarCols[RarEpic], AlignC)
+	} else if len(d.Req) > 0 {
+		mono(dst, "BOOSTS AN EQUIPPED MODULE", 8, cx, r.Y+218, alpha(pc, 0.9), AlignC)
+	}
+	own := w.perk(id)
+	if d.Max > 1 {
+		segBar(dst, r.X+20, r.Y+240, r.W-40, 6, d.Max, float64(own)/float64(d.Max), pc, color.RGBA{20, 28, 52, 255})
+		mono(dst, fmt.Sprintf("OWNED %d/%d", own, d.Max), 8, cx, r.Y+256, colDim, AlignC)
+	} else if !g.meta.Seen[id] {
+		mono(dst, "NEW", 8, cx, r.Y+250, colGold, AlignC)
+	}
+	kb := R{cx - 18, r.Y + r.H - 32, 36, 22}
+	fillPoly(dst, chamferPts(kb.X, kb.Y, kb.W, kb.H, 5), holoFill)
+	strokePoly(dst, chamferPts(kb.X, kb.Y, kb.W, kb.H, 5), 1, alpha(pc, 0.7), true)
+	mono(dst, itoa(idx+1), 12, cx, kb.Y+kb.H/2, colText, AlignC)
+}
+
+// ---------- in-run HUD additions ----------
+
+func (g *Game) drawODButton(dst *ebiten.Image) {
+	w := g.w
+	b := odBtn()
+	active := w.odT > 0
+	ready := w.od >= 1 && !active
+	c := colOrange
+	pts := chamferPts(b.X, b.Y, b.W, b.H, 8)
+	fillPoly(dst, pts, color.RGBA{14, 12, 24, 235})
+	f := w.od
+	if active {
+		f = w.odT / math.Max(0.01, w.odMax)
+	}
+	if f > 0 {
+		fillPoly(dst, chamferPts(b.X+3, b.Y+3, math.Max(10, (b.W-6)*f), b.H-6, 6), alpha(c, 0.35+0.25*boolF(ready)*math.Abs(math.Sin(g.t*5))))
+	}
+	ec := alpha(c, 0.5)
+	if ready || active {
+		ec = c
+	}
+	strokePoly(dst, pts, 2, ec, true)
+	lbl := fmt.Sprintf("OVERDRIVE %d%%", int(f*100))
+	if ready {
+		lbl = "OVERDRIVE [E]"
+		glowDot(g.fx, b.X+b.W/2, b.Y+b.H/2, 60, c, 0.25)
+	} else if active {
+		lbl = fmt.Sprintf("OVERDRIVE %.1fs", w.odT)
+	}
+	mono(dst, lbl, 12, b.X+b.W/2, b.Y+b.H/2, map[bool]color.RGBA{true: colText, false: colDim}[ready || active], AlignC)
+}
+
+func boolF(b bool) float64 {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+func perkChip(i int) R { return R{10 + float64(i%8)*38, ArenaY + 10 + float64(i/8)*30, 34, 26} }
+
+func (g *Game) drawPerkChips(dst *ebiten.Image) {
+	w := g.w
+	ids := make([]string, 0, len(w.perks))
+	for id := range w.perks {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(a, b int) bool { return perkIndex[ids[a]] < perkIndex[ids[b]] })
+	var hov string
+	for i, id := range ids {
+		r := perkChip(i)
+		pc := perkCol(id)
+		fillPoly(dst, chamferPts(r.X, r.Y, r.W, r.H, 5), color.RGBA{8, 12, 28, 220})
+		strokePoly(dst, chamferPts(r.X, r.Y, r.W, r.H, 5), 1.5, alpha(pc, 0.8), true)
+		mono(dst, perkAbbr(id), 8, r.X+r.W/2, r.Y+10, pc, AlignC)
+		if n := w.perks[id]; n > 1 {
+			mono(dst, "x"+itoa(n), 8, r.X+r.W/2, r.Y+20, colText, AlignC)
+		}
+		if r.In(g.mx, g.my) {
+			hov = id
+		}
+	}
+	if hov != "" {
+		d := perkDef(hov)
+		lines := strings.Split(d.Desc, "\n")
+		tw := monoW(strings.ToUpper(d.Name), 16)
+		for _, l := range lines {
+			tw = math.Max(tw, textW(l, 14, false))
+		}
+		x, y := g.mx+14, g.my+10
+		h := 34 + float64(len(lines))*18
+		holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 245}, perkCol(hov))
+		mono(dst, strings.ToUpper(d.Name), 16, x+14, y+14, colText, AlignL)
+		for k, l := range lines {
+			drawTextOutlined(dst, l, 14, false, x+14, y+34+float64(k)*18, colDim, AlignL)
+		}
+	}
+}
+
+func (g *Game) drawGoal(dst *ebiten.Image) {
+	nm := nextMilestone(g.meta)
+	if nm == nil {
+		return
+	}
+	s := "NEXT GOAL: " + strings.ToUpper(nm.Desc)
+	r := fmt.Sprintf("+%s", fmtNum(nm.Cores))
+	x := ArenaW - 12.0
+	y := ScreenH - 14.0
+	coreIcon(dst, x-monoW(r, 8)-8, y, 5)
+	mono(dst, r, 8, x, y, colCore, AlignR)
+	mono(dst, s, 8, x-monoW(r, 8)-20, y, alpha(colDim, 0.9), AlignR)
+}
+
+func (g *Game) drawTip(dst *ebiten.Image) {
+	if g.tipT <= 0 || g.tipMsg == "" {
+		return
+	}
+	a := math.Min(1, g.tipT*2) * math.Min(1, (7-g.tipT)*4)
+	tw := textW(g.tipMsg, 15, false) + 60
+	x := (ArenaW - tw) / 2
+	y := ScreenH - 104.0
+	holoPanel(dst, x, y, tw, 38, 8, alpha(color.RGBA{10, 20, 40, 255}, 0.92*a), alpha(colGold, a))
+	mono(dst, "TIP", 8, x+18, y+19, alpha(colGold, a), AlignL)
+	drawTextOutlined(dst, g.tipMsg, 15, false, x+44, y+19, alpha(colText, a), AlignL)
+}
+
+func (g *Game) drawMilestoneBanner(dst *ebiten.Image) {
+	if g.mileT <= 0 || len(g.mileQueue) == 0 {
+		return
+	}
+	if g.scene == SceneGame && g.w != nil && g.w.drafting {
+		return
+	}
+	m := g.mileQueue[0]
+	a := math.Min(1, g.mileT*2) * math.Min(1, (3.2-g.mileT)*5)
+	cx := ArenaW / 2
+	if g.scene != SceneGame {
+		cx = ScreenW / 2
+	}
+	bw := 470.0
+	x, y := cx-bw/2, ArenaY+150.0
+	holoPanel(dst, x, y, bw, 74, 12, alpha(color.RGBA{10, 26, 30, 255}, 0.95*a), alpha(colGood, a))
+	mono(dst, "MILESTONE REACHED", 8, x+18, y+14, alpha(colGood, a), AlignL)
+	mono(dst, strings.ToUpper(m.Name), 16, x+18, y+36, alpha(colText, a), AlignL)
+	drawTextOutlined(dst, m.Desc, 14, false, x+18, y+58, alpha(colDim, a), AlignL)
+	rs := "+" + fmtNum(m.Cores)
+	mono(dst, rs, 16, x+bw-18, y+30, alpha(colCore, a), AlignR)
+	coreIcon(dst, x+bw-30-monoW(rs, 16), y+30, 7)
+	if m.Bonus != "" {
+		mono(dst, m.Bonus, 8, x+bw-18, y+54, alpha(colGold, a), AlignR)
+	}
+}
+
+// ---------- Run report ----------
+
+func (g *Game) drawResults(dst *ebiten.Image) {
+	g.dim(dst)
+	w := g.w
+	r := g.modal(dst, 1000, 560, colBad, "RUN REPORT")
+	glitchText(dst, "SIGNAL LOST", 32, r.X+250, r.Y+48, g.t, colText)
+	sub := fmt.Sprintf("TIER %d  //  WAVE %d  //  %s", w.tier+1, w.wave, fmtTime(w.time))
+	mono(dst, sub, 11, r.X+250, r.Y+80, colDim, AlignC)
+	if w.killedBy != "" {
+		mono(dst, "DESTROYED BY: "+strings.ToUpper(w.killedBy), 8, r.X+250, r.Y+98, alpha(colBad, 0.9), AlignC)
+	}
+	best := g.meta.Best[w.tier]
+	stats := [][2]string{
+		{"ENEMIES DESTROYED", fmtNum(float64(w.kills))},
+		{"BOSSES DESTROYED", itoa(w.bossKills)},
+		{"CASH EARNED", fmtNum(w.cashEarned)},
+		{"OVERDRIVES", itoa(w.odUses)},
+		{"BEST WAVE (THIS TIER)", itoa(best)},
+	}
+	for i, s := range stats {
+		y := r.Y + 126 + float64(i)*22
+		mono(dst, s[0], 8, r.X+40, y, colDim, AlignL)
+		mono(dst, s[1], 8, r.X+460, y, colText, AlignR)
+	}
+	if w.wave >= best && w.wave > 1 {
+		mono(dst, "NEW RECORD", 8, r.X+460, r.Y+126+4*22-14, colGold, AlignR)
+	}
+	// damage by source
+	sectionHeader(dst, "DAMAGE BY SOURCE", r.X+40, r.Y+250, 420, colAccent)
+	type sv struct {
+		s int
+		v float64
+	}
+	var srcs []sv
+	for s := 0; s < NumSrc; s++ {
+		if w.dmgBy[s] > 0 {
+			srcs = append(srcs, sv{s, w.dmgBy[s]})
+		}
+	}
+	sort.Slice(srcs, func(a, b int) bool { return srcs[a].v > srcs[b].v })
+	tot := math.Max(1, w.dmgDealt)
+	for i, x := range srcs {
+		if i >= 6 {
+			break
+		}
+		y := r.Y + 276 + float64(i)*22
+		f := x.v / tot
+		mono(dst, srcNames[x.s], 8, r.X+40, y, colText, AlignL)
+		rect(dst, r.X+200, y-5, 200, 10, color.RGBA{20, 28, 52, 255})
+		rect(dst, r.X+200, y-5, 200*f, 10, srcCol(x.s))
+		mono(dst, fmt.Sprintf("%.0f%%", f*100), 8, r.X+460, y, colDim, AlignR)
+	}
+	// right column: overclocks + rewards
+	rx := r.X + 520.0
+	sectionHeader(dst, fmt.Sprintf("OVERCLOCKS (%d)", len(w.perkLog)), rx, r.Y+40, 440, colMag)
+	ids := map[string]bool{}
+	k := 0
+	for _, id := range w.perkLog {
+		if ids[id] {
+			continue
+		}
+		ids[id] = true
+		cx := rx + float64(k%3)*148
+		cy := r.Y + 66 + float64(k/3)*20
+		if k >= 18 {
+			break
+		}
+		label := strings.ToUpper(perkDef(id).Name)
+		if n := w.perks[id]; n > 1 {
+			label += " x" + itoa(n)
+		}
+		mono(dst, label, 8, cx, cy, perkCol(id), AlignL)
+		k++
+	}
+	if len(w.perkLog) == 0 {
+		mono(dst, "NONE - SURVIVE TO WAVE 3 FOR YOUR FIRST DRAFT", 8, rx, r.Y+66, colDim, AlignL)
+	}
+	sectionHeader(dst, "REWARDS", rx, r.Y+250, 440, colCore)
+	coreIcon(dst, rx+16, r.Y+292, 12)
+	mono(dst, "+"+fmtNum(g.awarded)+" CORES", 24, rx+36, r.Y+292, colCore, AlignL)
+	if pb := w.protoBonus(); pb > 0 {
+		mono(dst, fmt.Sprintf("INCLUDES +%.0f%% PROTOCOL BONUS", pb*100), 8, rx, r.Y+318, colGold, AlignL)
+	}
+	y := r.Y + 340.0
+	for i, m := range g.runMiles {
+		if i >= 4 {
+			break
+		}
+		mono(dst, "MILESTONE: "+strings.ToUpper(m.Name)+"  +"+fmtNum(m.Cores), 8, rx, y, colGood, AlignL)
+		y += 18
+	}
+	if nm := nextMilestone(g.meta); nm != nil {
+		mono(dst, "NEXT GOAL: "+strings.ToUpper(nm.Desc), 8, rx, r.Y+430, alpha(colDim, 0.9), AlignL)
+	}
+	mono(dst, "TIP: "+deathAdvice(w), 8, r.X+r.W/2, r.Y+r.H-96, alpha(colGold, 0.8), AlignC)
+	a, b := resultsBtns()
+	g.hbtn(dst, a, "RETRY  [ENTER]", 16, colGood, true, false)
+	g.hbtn(dst, b, "COMMAND HUB", 16, colCore, true, false)
+}
+
+func fmtTime(s float64) string {
+	m := int(s) / 60
+	return fmt.Sprintf("%d:%02d", m, int(s)%60)
+}
+
+// deathAdvice gives a short, concrete pointer based on how the run ended.
+func deathAdvice(w *World) string {
+	switch {
+	case w.killedBy == "BOMBER":
+		return "BOMBERS DETONATE ON CONTACT - RANGE AND 'BOSS FIRST' TARGETING PICK THEM OFF"
+	case w.killedBy == "GUNNER FIRE":
+		return "GUNNERS SHOOT FROM RANGE - MORE RANGE OR ARMOR KEEPS THEM IN CHECK"
+	case strings.Contains(w.killedBy, "JUGGERNAUT"):
+		return "THE JUGGERNAUT CHARGES AFTER A WARNING LINE - SAVE OVERDRIVE FOR IT"
+	case strings.Contains(w.killedBy, "WARDEN"):
+		return "THE WARDEN'S BARRIER CUTS DAMAGE BY 80% - KEEP FIRING BETWEEN PHASES"
+	case w.dmgBy[SrcTower] > w.dmgDealt*0.9:
+		return "ALMOST ALL DAMAGE CAME FROM BOLTS - MODULES IN THE COMMAND HUB ADD AREA DAMAGE"
+	case w.lv[UHealth] < w.lv[UDamage]/2:
+		return "YOUR HULL FELL BEHIND YOUR DAMAGE - DEFENSE UPGRADES KEEP RUNS GOING"
+	}
+	return "SPEND CORES IN THE COMMAND HUB - EVERY RUN MAKES THE NEXT ONE STRONGER"
+}
