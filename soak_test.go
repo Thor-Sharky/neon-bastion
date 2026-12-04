@@ -38,7 +38,11 @@ func TestSoak(t *testing.T) {
 				if r.Intn(4) == 0 {
 					w.reroll()
 				}
-				w.pick(r.Intn(4))
+				if len(w.draft) > 0 {
+					w.pick(r.Intn(len(w.draft)))
+				} else {
+					w.pick(0)
+				}
 				if draftSteps > 10 {
 					t.Fatalf("tier %d: draft stuck open", tier)
 				}
