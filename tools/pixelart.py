@@ -176,6 +176,14 @@ class Canvas:
                             continue
                         if any(lin(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                             px[x, y] = ramp[min(1, len(ramp) - 1)] + (255,)
+        # pad by one pixel so shapes touching the canvas edge still get an outline
+        pimg = Image.new("RGBA", (w + 2, h + 2), (0, 0, 0, 0))
+        pimg.paste(img, (1, 1))
+        pemi = Image.new("RGBA", (w + 2, h + 2), (0, 0, 0, 0))
+        pemi.paste(emi, (1, 1))
+        img, emi = pimg, pemi
+        solid = [[False] * (w + 2)] + [[False] + row + [False] for row in solid] + [[False] * (w + 2)]
+        w, h = w + 2, h + 2
         # outline
         out = img.copy()
         op = out.load()
@@ -492,6 +500,10 @@ FRAMES = 4
 # row with a hand-cleaned version (same legend as the debug dump: digits are metal ramp
 # steps, letters are accent ramps, '.' keeps the original pixel transparent).
 HAND = {
+    "tank": {
+        13: "2CCC766665BCDEEDCB435553CCC0",   # was "...766622BC...B2255..." (housing seam clash)
+        14: "2CCC766654BCDEEDCB435543CCC0",   # was "...765564BC..." (boundary noise)
+    },
     "grunt": {
         12: ".25555544bb44443330.",   # was ".25555544bb43543330." (banding noise)
         13: ".244444444433333330.",   # was ".243525444433423330." (two shading layers clashing)
@@ -522,7 +534,7 @@ def hand_fix(name, img):
         for x, ch in enumerate(row):
             if ch == ".":
                 continue
-            px[x, y] = _legend()[ch] + (255,)
+            px[x + 1, y + 1] = _legend()[ch] + (255,)   # +1: rendered sprites carry a 1px pad
     return img
 ANIMATED = {"grunt", "runner", "tank", "gunner", "mite", "boss", "splitter", "bomber", "phaser", "juggernaut", "warden"}
 

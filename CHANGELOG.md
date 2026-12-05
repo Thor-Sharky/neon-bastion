@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.1.4
+
+### Art cleanup
+- **Full grid inspection:** every enemy, boss and tower sprite was dumped as a pixel grid and
+  inspected.
+- **Edge outlines:** sprites now carry a 1px canvas pad, so shapes touching their edge (runner
+  and bomber wingtips, tank sides) get a proper outline instead of a cut-off edge.
+- **Tank:** the core housing has its clashing seam pixels hand-fixed.
+
 ## v4.1.3
 
 ### Art cleanup

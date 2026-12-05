@@ -1,4 +1,4 @@
 package main
 
 // Version is shown in-game and used for release tags.
-const Version = "4.1.3"
+const Version = "4.1.4"

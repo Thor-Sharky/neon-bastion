@@ -441,3 +441,22 @@ Sprites were dumped as palette-letter grids and inspected pixel by pixel.
   shadow bands.
 - **Extending it:** further hand refinement now has a clear workflow. Dump the grid, edit the
   rows in `HAND`, regenerate.
+
+## v4.1.4 follow-up: full grid inspection
+
+Every enemy, boss and tower sprite was dumped as a palette-letter grid and checked.
+
+**Fixed**
+- **Missing outlines:** shapes touching the canvas edge lost their outline (runner and bomber
+  wingtips, tank sides). All sprites now get a 1px pad before outlining.
+- **Tank core housing:** the seam clash was hand-fixed.
+
+**Reviewed and kept as they are**
+- **Splitter:** the gaps between pods are intentional separation.
+- **Overlord, Juggernaut, Warden and turret:** continuous bands and regular patterns.
+- **Tower base:** a little stair texture in the outer bevel, mostly covered by the turret and
+  rings in play.
+
+The score stays at **about 89 / 100**. The remaining gap is a skilled human pixel artist's
+judgement and hand-keyed locomotion, plus a run of the .exe on real Windows hardware, which
+this container cannot do because Wine crashes on start-up.
