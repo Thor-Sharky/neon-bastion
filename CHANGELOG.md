@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.47
+
+**Forty-seventh independent review pass** (scored v4.2.46 at 78/100). Fixes:
+- Pre-shaded facings: every enemy and boss that turns is rendered separately for each quarter-turn, with its geometry rotated before shading. The light stays top-left on every facing instead of turning with the sprite (300 new frames).
+- Elite badges are an affix-coloured plate with a dark rim and a dark glyph. The white plate read as a speech bubble.
+
 ## v4.2.46
 
 **Forty-sixth independent review pass** (scored v4.2.45 at 81.1/100, tying the best). Fixes:

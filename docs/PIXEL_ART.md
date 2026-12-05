@@ -519,7 +519,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.43 | **75** | Modal banner and strike ring fixed. Found hidden badges on big elites (a real draw-order bug), the CACHE label on units, the cash value growing out of its widget |
 | v4.2.44 | **80** | Badges, CACHE label and cash widget confirmed fixed. The tooltip over a big elite's badge, elite arcs echoing overdrive, a thin charge lane, touching packs remained |
 | v4.2.45 | **81.1** | Elite marks and charge lane confirmed fixed, small-unit packs fixed. Overlapping bulwarks and the tooltip fallback over the hovered elite remained |
-| v4.2.46 | (fixes for all of the above) | Footprint-based separation for big hulls, tooltip fallback that always spares the hovered unit |
+| v4.2.46 | **78** | Tooltip over the elite confirmed fixed. Light rotating with side-facing sprites, speech-bubble badges, the lane wash, vignette steps remained |
+| v4.2.47 | (fixes for all of the above) | Pre-shaded quarter-turn facings (light always top-left), affix-coloured badge plates |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5

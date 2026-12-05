@@ -75,14 +75,15 @@ func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) 
 		return
 	}
 	x0, y0 := snap2(x-3.5*cell), snap2(y-3.5*cell)
-	rect(dst, x0-cell, y0-cell, 9*cell, 9*cell, color.RGBA{0x0b, 0x0a, 0x16, 255}) // dark plate: the badge never reads as debris
+	// affix-coloured plate with a dark rim and a dark glyph: reads as "elite: <affix>",
+	// not as a white speech bubble
+	dark := color.RGBA{0x0b, 0x0a, 0x16, 255}
+	rect(dst, x0-2*cell, y0-2*cell, 11*cell, 11*cell, dark)
+	rect(dst, x0-cell, y0-cell, 9*cell, 9*cell, c)
 	for j, row := range affixPix[aff] {
 		for i, ch := range row {
-			switch ch {
-			case '#':
-				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, c)
-			case 'o':
-				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, colWhite)
+			if ch == '#' || ch == 'o' {
+				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, dark)
 			}
 		}
 	}

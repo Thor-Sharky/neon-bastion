@@ -161,6 +161,13 @@ func loadSprite(name string, rotate bool) *Sprite {
 		var rs []*ebiten.Image
 		if rotate {
 			rs = rotSprite(a)
+			// pre-shaded quarter-turn facings replace the rotated copies: their light
+			// stays top-left instead of turning with the sprite
+			for q := 1; q <= 3; q++ {
+				if f := decodePNG(n + "_r" + string(rune('0'+q))); f != nil {
+					rs[q*rotSteps/4] = ebiten.NewImageFromImage(f)
+				}
+			}
 		}
 		s.rots = append(s.rots, rs)
 		en := n + "_e"
@@ -173,6 +180,11 @@ func loadSprite(name string, rotate bool) *Sprite {
 			em = ebiten.NewImageFromImage(e)
 			if rotate {
 				re = rotSprite(e)
+				for q := 1; q <= 3; q++ {
+					if f := decodePNG(n + "_r" + string(rune('0'+q)) + "e"); f != nil {
+						re[q*rotSteps/4] = ebiten.NewImageFromImage(f)
+					}
+				}
 			}
 		}
 		s.emis = append(s.emis, em)

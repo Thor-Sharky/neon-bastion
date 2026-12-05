@@ -43,6 +43,21 @@ HULL = {"grunt": "rust", "bomber": "gold", "mite": "magenta",
         "runner": "slate", "splitter": "slate"}   # teal pods with red slit eyes: apart from grunt mauve
 
 
+FACED = {"grunt", "runner", "gunner", "mite", "bomber", "phaser", "juggernaut", "boss", "warden"}
+
+
+def rotate_canvas(c, q):
+    """Turn a canvas's geometry q quarter-turns clockwise BEFORE shading, so the
+    rendered facing keeps the same top-left light instead of rotating its shadows."""
+    t = {1: Image.ROTATE_270, 2: Image.ROTATE_180, 3: Image.ROTATE_90}[q]
+    c.layers = [(m.transpose(t), s) for m, s in c.layers]
+    c.lights = [(m.transpose(t), r, g) for m, r, g in c.lights]
+    c.marks = [(m.transpose(t), col) for m, col in c.marks]
+    if q % 2:
+        c.w, c.h = c.h, c.w
+    return c
+
+
 def tint_hull(name, img):
     """Swap metal steps 3-7 for the sprite family's tinted ramp."""
     r = HULL.get(name)
@@ -766,6 +781,15 @@ def main():
             img = tint_hull(name, hand_fix(name, img))
             img.save(os.path.join(OUT, "%s_f%d.png" % (name, f)))
             emi.save(os.path.join(OUT, "%s_f%de.png" % (name, f)))
+            if name in FACED:
+                for q in (1, 2, 3):                          # pre-shaded facings: light stays top-left
+                    c2 = fn(f)
+                    if name in flames:
+                        (x0, x1, y0), lens = flames[name]
+                        c2.light("rect", (x0, y0, x1, y0 + lens[f] - 1), "orange" if f % 2 else "gold")
+                    ri, re = rotate_canvas(c2, q).render(lift)
+                    tint_hull(name, ri).save(os.path.join(OUT, "%s_f%d_r%d.png" % (name, f, q)))
+                    re.save(os.path.join(OUT, "%s_f%d_r%de.png" % (name, f, q)))
             if f == 0:
                 img.save(os.path.join(OUT, name + ".png"))
                 sheet_items.append(img)
