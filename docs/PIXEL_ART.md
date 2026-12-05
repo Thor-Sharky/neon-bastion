@@ -521,7 +521,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.45 | **81.1** | Elite marks and charge lane confirmed fixed, small-unit packs fixed. Overlapping bulwarks and the tooltip fallback over the hovered elite remained |
 | v4.2.46 | **78** | Tooltip over the elite confirmed fixed. Light rotating with side-facing sprites, speech-bubble badges, the lane wash, vignette steps remained |
 | v4.2.47 | **79.3** | Facing light confirmed fixed. Badge still chat-like, units overlapping the boss, the splitter's dark shadow, spindly side fins remained |
-| v4.2.48 | (fixes for all of the above) | Diamond badge plates, boss-aware separation, softer contact shadows |
+| v4.2.48 | **79.5** | Chat-like badge, boss overlap and splitter shadow confirmed fixed. Badges under neighbouring sprites, a hatched glyph, many bar colours, muddy overdrive bursts remained |
+| v4.2.49 | (fixes for all of the above) | Late-pass badges always on top, lightning-bolt fast glyph |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5

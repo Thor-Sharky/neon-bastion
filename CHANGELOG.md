@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.49
+
+**Forty-ninth independent review pass** (scored v4.2.48 at 79.3/100). Fixes:
+- Elite badges are drawn in their own pass after every sprite, so a neighbour never covers them. They always sit at the unit's top-right.
+- The fast affix glyph is a bold lightning bolt instead of diagonal hatching that read as a striped ticket.
+
 ## v4.2.48
 
 **Forty-eighth independent review pass** (scored v4.2.47 at 79.3/100). Fixes:

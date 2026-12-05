@@ -294,13 +294,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 				break
 			}
 		}
-		if lead && !follower {
-			hw := e.Size
-			if s := sprEnemy[e.Kind]; s != nil {
-				hw = math.Max(hw, float64(s.w)) // sprite half-width in world px (1 art px = 2)
-			}
-			drawAffixPix(dst, e.Affix, e.Pos.X+hw+8, e.Pos.Y-hw-2, 2, ac) // outside the hull, never covered
-		}
+		e.badge = lead && !follower // drawn in a late pass, above every sprite
 	}
 	if e.Kind == EPhaser && e.Phase < 0.6 && !e.Boss {
 		// phase charge: four diagonal ticks closing in (a ring read as a strike marker)

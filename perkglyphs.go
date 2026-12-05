@@ -65,7 +65,7 @@ func drawPerkGlyph(dst *ebiten.Image, id string, cx, cy, cell float64, c color.R
 // pixel per cell beside the unit instead of letter tags.
 var affixPix = [][7]string{
 	{},
-	{"#..#...", ".#..#..", "..#..#.", "...#..#", "..#..#.", ".#..#..", "#..#..."},
+	{"...##..", "..##...", ".##....", "######.", "....##.", "...##..", "..##..."}, // lightning bolt
 	{"..###..", "..#o#..", "###o###", "#ooooo#", "###o###", "..#o#..", "..###.."},
 	{"#######", "#ooooo#", "#ooooo#", "#ooooo#", ".#ooo#.", "..#o#..", "...#..."},
 	{"###.###", "#o#.#o#", "###.###", ".......", "###.###", "#o#.#o#", "###.###"},
