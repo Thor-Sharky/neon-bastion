@@ -177,13 +177,10 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 			return // the charge telegraph owns the field while it winds up
 		}
 	}
-	n := int(2 * math.Pi * r / 20) // sparse: the edge, not another ring around the tower
+	n := int(2 * math.Pi * r / 14) // evenly spaced single art pixels at fixed angular steps
 	for i := 0; i < n; i++ {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
-		for _, d := range []float64{-2 / r, 2 / r} { // 3-pixel dashes: a deliberate pattern, not dust
-			rect(dst, math.Round((TowerPos.X+math.Cos(a+d)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a+d)*r)/2)*2-1, 2, 2, color.RGBA{0x12, 0x50, 0x6a, 255})
-		}
-		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x12, 0x50, 0x6a, 255})
+		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x1a, 0x8a, 0xa8, 255})
 	}
 	// (radar blips removed: they lingered as empty rings around blinking phasers)
 }

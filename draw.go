@@ -352,7 +352,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	// pickups sit under enemies so a crate never hides a unit
 	for _, c := range w.caches {
 		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
-		strokePoly(fx, regPoly(p.X, p.Y, cacheR+4, g.t*1.5, 4), 2, alpha(cacheCol, 0.9), true)
+		strokePoly(g.spr, regPoly(p.X, p.Y, cacheR+4, g.t*1.5, 4), 2, cacheCol, true) // under units
 		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
 		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, 0, 0.7)
 	}
@@ -504,7 +504,7 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			bc := bossCols[bt]
 			bw := ArenaW * math.Min(slide, (w.waveFlash-1.0)*5) // slides out after ~1.2s
 			y = ArenaY + 30
-			rect(dst, 0, y, bw, 62, color.RGBA{40, 6, 10, 150}) // see-through: the boss enters under it
+			rect(dst, 0, y, bw, 62, color.RGBA{40, 6, 10, 110}) // see-through: the boss enters under it
 			hatch(dst, 0, y, bw, 6, 14, bc)
 			hatch(dst, 0, y+56, bw, 6, 14, bc)
 			glitchText(dst, "WARNING // "+bossNames[bt]+" INBOUND", 24, ArenaW/2, y+22, g.t, bc)

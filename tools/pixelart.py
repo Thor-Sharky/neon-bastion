@@ -40,7 +40,7 @@ PALETTE = {
 }
 HULL = {"grunt": "rust", "bomber": "orange", "mite": "magenta",
         "tank": "plum", "phaser": "blue",
-        "runner": "slate", "splitter": "slate"}
+        "runner": "slate", "splitter": "rust"}
 
 
 def tint_hull(name, img):
@@ -390,7 +390,7 @@ def splitter(f=0):
         c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 4)
         c.mark("points", [(x - 3, y - 3), (x - 2, y - 4), (x - 4, y - 2)], M[7])   # top-left specular rim
         hot = i == (f * 3 // 8) % 3                     # pods pulse in sequence
-        c.lights.append((c._shape("ellipse", (x - 1, y - 1, x + 1, y + 1)), PALETTE["red"] if hot else PALETTE["red"][:-2], True))
+        c.lights.append((c._shape("rect", (x - 1, y, x + 1, y)), PALETTE["red"] if hot else PALETTE["red"][:-2], True))   # slit eye, not a medkit cross
     c.light("rect", (11, 11, 12, 12), "red")            # hostile red cores: steel+cyan is the tower's
     return c
 

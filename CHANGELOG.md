@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.34
+
+**Thirty-fourth independent review pass** (scored v4.2.33 at 80.5/100). Fixes:
+- The splitter has a hostile rust hull with red slit eyes. A pale body with red crosses read as a health pickup.
+- The supply cache's diamond outline draws under units.
+- The boss banner fill is fainter, so units in the strip under it stay readable.
+- The range edge is evenly spaced single art pixels at fixed angular steps, with no uneven dashes that look like debris.
+
 ## v4.2.33
 
 **Thirty-third independent review pass** (scored v4.2.32 at 78/100). Fixes:
