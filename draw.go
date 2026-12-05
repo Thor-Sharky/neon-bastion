@@ -364,6 +364,9 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			case f < 0.45:
 				c = color.RGBA{0x70, 0x70, 0x86, 255} // all debris ends as grey ash
 			}
+			if f < 0.15 {
+				continue // cull before a lone speck lingers
+			}
 			a := 1.0
 			if f < 0.22 {
 				a = 0.4 // falls in the 50% checker band: a dithered fade-out

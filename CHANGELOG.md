@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.59
+
+**Fifty-ninth independent review pass** (scored v4.2.58 at 81.1/100, tying the best). Fixes:
+- The charge lane's edges are always visible, pale pink flashing to white, and the fill is lighter so units and hit sparks inside stay readable.
+- The shield affix is royal blue, a hue no other signal uses, and the shield gauge gets a dark under-stroke.
+- Gunners are one shade brighter on the dark floor.
+- Fading particles are culled before they linger as lone specks.
+
 ## v4.2.58
 
 **Fifty-eighth independent review pass** (scored v4.2.57 at 80/100). Fixes:

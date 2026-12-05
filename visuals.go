@@ -222,11 +222,13 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			// a band as wide as the boss: a faint fill always, bright edges that flash
 			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)
 			end := e.Pos.Add(dir.Mul(L))
-			line(dst, e.Pos, end, e.Size*1.8, alpha(colBad, 0.24)) // warning red, light enough that units inside stay readable
+			line(dst, e.Pos, end, e.Size*1.8, alpha(colBad, 0.18)) // warning red, light enough that units and hits inside stay readable
+			ec := color.RGBA{0xff, 0xa8, 0xa8, 255} // edges always visible: pale pink, flashing to white
 			if on {
-				line(dst, e.Pos.Add(perp), end.Add(perp), 4, colWhite)
-				line(dst, e.Pos.Sub(perp), end.Sub(perp), 4, colWhite)
+				ec = colWhite
 			}
+			line(dst, e.Pos.Add(perp), end.Add(perp), 4, ec)
+			line(dst, e.Pos.Sub(perp), end.Sub(perp), 4, ec)
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
 			rr := e.Size*(1.3+0.5*math.Min(1, e.Tele)) + 12 // just outside the silhouette
 			n := int(2 * math.Pi * rr / 14)
@@ -275,7 +277,8 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		if e.Shield > 0 && (!follower || e == g.w.lock) {
 			f := e.Shield / e.MaxShield
 			sr := spriteRadius(e) + 8 // centred on the hull, sweeping symmetrically from the top
-			arc(dst, e.Pos.X, e.Pos.Y, sr, -math.Pi/2-0.55*math.Pi*f, -math.Pi/2+0.55*math.Pi*f, 4, scaleC(affixCols[AffShield], 0.8)) // open gauge (max 270°) so it never reads as a target ring
+			arc(dst, e.Pos.X, e.Pos.Y, sr, -math.Pi/2-0.55*math.Pi*f, -math.Pi/2+0.55*math.Pi*f, 6, color.RGBA{0x0b, 0x0a, 0x16, 255}) // dark under-stroke
+			arc(dst, e.Pos.X, e.Pos.Y, sr, -math.Pi/2-0.55*math.Pi*f, -math.Pi/2+0.55*math.Pi*f, 4, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
 		}
 		lead := true
 		for _, o := range g.w.enemies {

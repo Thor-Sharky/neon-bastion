@@ -531,7 +531,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.55 | **80.3** | Red lane and green splitter confirmed fixed, pips and stars mostly fixed. Stars on odd pixels, a keyhole shield glyph, the badge over the hull bar, the lane over the tower remained |
 | v4.2.56 | **80** | Stars, shield glyph, badge collisions and lane confirmed fixed. An off-centre shield arc with loose specks, the OVERDRIVE callout over units, rotated highlight marks on facings remained |
 | v4.2.57 | **80** | Facing light, callouts and shield arc centring confirmed fixed. Found pips hidden under square hulls (draw order), white-centred frost pips read as specks, a heavy lane fill |
-| v4.2.58 | (fixes for all of the above) | Late-pass corner pips outside the hull, cyan-only frost pips, lighter lane fill |
+| v4.2.58 | **81.1** | Bulwark pips and specks confirmed fixed. A muddy lane with invisible edges, shield blue next to frost cyan, a flat grey gunner, lingering specks remained |
+| v4.2.59 | (fixes for all of the above) | Always-visible lane edges, royal-blue shield with an under-stroke, brighter gunner, culled specks |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5
