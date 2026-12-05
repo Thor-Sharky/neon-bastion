@@ -388,8 +388,15 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	for _, e := range w.enemies {
 		g.drawEnemyFX(g.spr, e) // status rings sit under the bodies
 	}
+	for _, e := range w.enemies { // ground units first, bosses on top
+		if !e.Boss {
+			g.drawEnemySprite(g.spr, fx, e)
+		}
+	}
 	for _, e := range w.enemies {
-		g.drawEnemySprite(g.spr, fx, e)
+		if e.Boss {
+			g.drawEnemySprite(g.spr, fx, e)
+		}
 	}
 
 	g.drawTowerEvolved(fx, w)
@@ -1380,7 +1387,7 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		if s := sprEnemy[e.Kind]; s != nil {
 			hw = math.Max(hw, float64(s.w))
 		}
-		x, y := e.Pos.X+hw+8, e.Pos.Y-hw-2
+		x, y := e.Pos.X+hw+16, e.Pos.Y-hw-8 // clear of the top-right pip
 		for _, o := range w.enemies {
 			if o != e && !o.Dead && o.Pos.Dist(Vec{x, y}) < spriteRadius(o)+8 {
 				x = e.Pos.X - hw - 8 // the top-right is taken: use the free top-left corner

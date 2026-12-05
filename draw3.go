@@ -15,7 +15,7 @@ import (
 func (g *Game) drawDraft(dst *ebiten.Image) {
 	w := g.w
 	rect(dst, ArenaX, ArenaY, ArenaW, ArenaH, color.RGBA{2, 4, 14, 205})
-	hatch(dst, 0, ArenaY+70, ArenaW, 8, 14, alpha(colMag, 0.35))
+	// (no hazard stripe: cut off at the panel edge it read as a render glitch)
 	glitchText(dst, "OVERCLOCK", 32, ArenaW/2, ArenaY+104, g.t, color.RGBA{255, 200, 250, 255})
 	mono(dst, "CHOOSE ONE UPGRADE FOR THIS RUN", 11, ArenaW/2, ArenaY+132, colDim, AlignC)
 	n := len(w.draft)
@@ -664,7 +664,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		k := w.strikeT / 0.6
 		// incoming strike: a dotted impact edge, a shrinking inner ring and a centre cross
 		n := 36 // dots around the impact edge
-		mc := colMag
+		mc := color.RGBA{0xec, 0x4a, 0xd8, 255} // constant bright magenta
 		if charging {
 			mc = scaleC(colMag, 0.5) // the boss charge owns the eye while it winds up
 		}

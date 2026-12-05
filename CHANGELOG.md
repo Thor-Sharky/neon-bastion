@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.51
+
+**Fifty-first independent review pass** (scored v4.2.50 at 80.3/100). Fixes:
+- Elite pips sit outside the shield arc, and the arc is a step dimmer, so a shielded elite's pips read as a set. The badge moves further out.
+- Bosses draw above ground units, so nothing hides a boss's hull.
+- The draft screen loses its hazard stripe, which stopped abruptly at the panel edge.
+- The incoming-strike ring is a constant bright magenta.
+
 ## v4.2.50
 
 **Fiftieth independent review pass** (scored v4.2.49 at 78.3/100). Fixes:

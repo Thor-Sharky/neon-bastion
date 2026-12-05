@@ -523,7 +523,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.47 | **79.3** | Facing light confirmed fixed. Badge still chat-like, units overlapping the boss, the splitter's dark shadow, spindly side fins remained |
 | v4.2.48 | **79.5** | Chat-like badge, boss overlap and splitter shadow confirmed fixed. Badges under neighbouring sprites, a hatched glyph, many bar colours, muddy overdrive bursts remained |
 | v4.2.49 | **78.3** | Bolt glyph fixed. Hollow-looking regen and shield badges, badges under the reticle and on neighbours, shielded elites missing pips remained |
-| v4.2.50 | (fixes for all of the above) | Bold stroke glyphs on bigger diamond plates, badges above the reticle with a free-side flip, pips on shielded elites |
+| v4.2.50 | **80.3** | Shield badge and badge layering confirmed fixed. Pips masked by the shield arc, units over the boss, the draft stripe, a faint strike ring remained |
+| v4.2.51 | (fixes for all of the above) | Pips outside the dimmer arc, bosses drawn on top, no draft stripe, bright strike ring |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5

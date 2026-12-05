@@ -274,13 +274,13 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			// four diagonal 2x2 pips in the affix colour: unlike overdrive arcs or the reticle
 			for k := 0; k < 4; k++ {
 				a := math.Pi/4 + float64(k)*math.Pi/2
-				rect(dst, snap2(e.Pos.X+math.Cos(a)*r)-2, snap2(e.Pos.Y+math.Sin(a)*r)-2, 4, 4, ac)
+				rect(dst, snap2(e.Pos.X+math.Cos(a)*(r+8))-2, snap2(e.Pos.Y+math.Sin(a)*(r+8))-2, 4, 4, ac) // outside the shield arc
 			}
 		}
 		// (crown pips removed: per-unit coloured triplets read as confetti in packs)
 		if e.Shield > 0 && (!follower || e == g.w.lock) {
 			f := e.Shield / e.MaxShield
-			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.55, -math.Pi*0.55+1.1*math.Pi*f, 2, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
+			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.55, -math.Pi*0.55+1.1*math.Pi*f, 2, scaleC(affixCols[AffShield], 0.7)) // open gauge (max 270°) so it never reads as a target ring
 		}
 		lead := true
 		for _, o := range g.w.enemies {
