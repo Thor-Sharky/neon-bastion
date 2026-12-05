@@ -305,6 +305,10 @@ def tank(f=0):
     for i, r in enumerate(sides):                       # lights chase clockwise
         c.lights.append((c._shape("rect", r), PALETTE["violet"] if i == f else PALETTE["violet"][:-2], i == f))
     c.lights.append((c._shape("rect", (11, 11, 16, 16)), ramp_for("violet", f), True))
+    c.mark("line", [(5, 4), (21, 4)], M[6])             # lit upper and left bevel
+    c.mark("line", [(5, 5), (5, 22)], M[6])
+    c.mark("line", [(6, 23), (22, 23)], M[2])           # deep lower and right bevel
+    c.mark("line", [(22, 5), (22, 22)], M[2])
     k = 10 + 6 * f                                      # a glint sweeps diagonally across the armour
     pts = [(x, k - x) for x in range(5, 23) if 4 <= k - x <= 23 and not (9 <= x <= 18 and 8 <= k - x <= 19)]
     if pts:
@@ -369,12 +373,14 @@ def splitter(f=0):
     c = Canvas(24)
     cx, cy = 12, 12
     # the three pods orbit 30 degrees per frame: 4 frames make a seamless 120-degree turn
-    pods = [(round(cx + 6 * math.cos(math.radians(-90 + 120 * i + 30 * f))),
-             round(cy + 6 * math.sin(math.radians(-90 + 120 * i + 30 * f)))) for i in range(3)]
+    # each pod also breathes in and out on its own phase
+    pods = [(round(cx + (6 + [0, 1, 0, -1][(f + i) % 4]) * math.cos(math.radians(-90 + 120 * i + 30 * f))),
+             round(cy + (6 + [0, 1, 0, -1][(f + i) % 4]) * math.sin(math.radians(-90 + 120 * i + 30 * f)))) for i in range(3)]
     c.body("ellipse", (cx - 4, cy - 4, cx + 4, cy + 4), 3)
     for i, (x, y) in enumerate(pods):
         c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 5)
         c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 4)
+        c.mark("points", [(x - 3, y - 3), (x - 2, y - 4), (x - 4, y - 2)], M[7])   # top-left specular rim
         hot = i == f % 3                                # pods pulse in sequence
         c.lights.append((c._shape("ellipse", (x - 1, y - 1, x + 1, y + 1)), PALETTE["gold"] if hot else PALETTE["gold"][:-2], True))
     c.light("rect", (11, 11, 12, 12), "gold")

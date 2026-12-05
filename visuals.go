@@ -215,7 +215,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			n := int(2 * math.Pi * rr / 14)
 			for i := 0; i < n; i++ {
 				a := float64(i)/float64(n)*2*math.Pi + g.t
-				rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-1, snap2(e.Pos.Y+math.Sin(a)*rr)-1, 2, 2, colBad)
+				rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-2, snap2(e.Pos.Y+math.Sin(a)*rr)-2, 4, 4, color.RGBA{0xec, 0x3a, 0x52, 255})
 			}
 		}
 		if e.Barrier > 0 {

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.19
+
+**Nineteenth independent review pass** (scored v4.2.18 at 73.8/100). Fixes:
+- Crit numbers stay at the 2x font size and stand out by colour. The 3x size was off the pixel grid.
+- The boss warning banner is see-through, so the boss stays visible as it enters. The charge wind-up ring uses bright red 2-art-px dots.
+- Arena HUD widgets also hide while you hover an enemy under them, so tooltips never half-cover a widget.
+- The bulwark gets lit upper and left bevels and deep lower and right bevels. Splitter pods get a top-left specular rim and breathe in and out on their own phases as they orbit.
+
 ## v4.2.18
 
 **Longer animation cycles for the lead enemies.**

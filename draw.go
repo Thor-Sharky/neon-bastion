@@ -215,8 +215,10 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 				continue // the announcement band wins; no half-hidden numbers behind it
 			}
 			size := 16.0
-			if t.Big || t.Crit {
+			if t.Big {
 				size = 24
+			} else if t.Crit {
+				size = 16 // crits differ by colour, not by an off-grid 3x font
 			}
 			x, y := snap2(t.Pos.X+sx), snap2(t.Pos.Y+sy)
 			if t.Big {
@@ -491,7 +493,7 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			bc := bossCols[bt]
 			bw := ArenaW * math.Min(slide, (w.waveFlash-1.0)*5) // slides out after ~1.2s
 			y = ArenaY + 30
-			rect(dst, 0, y, bw, 62, color.RGBA{40, 6, 10, 235})
+			rect(dst, 0, y, bw, 62, color.RGBA{40, 6, 10, 150}) // see-through: the boss enters under it
 			hatch(dst, 0, y, bw, 6, 14, bc)
 			hatch(dst, 0, y+56, bw, 6, 14, bc)
 			glitchText(dst, "WARNING // "+bossNames[bt]+" INBOUND", 24, ArenaW/2, y+22, g.t, bc)
