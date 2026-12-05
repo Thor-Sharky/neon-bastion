@@ -266,6 +266,7 @@ def grunt(f=0):
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))
+    c.mark("points", [(9, 3 + ly), (8, 4 + ly), (6, 8 + ly)], M[7])   # bright top-left rim
     fl = [1, 2, 3, 2, 1, 2][f % 6]
     c.light("rect", (9, 18, 10, 17 + fl), "orange", False)  # exhaust flicker
     return c
@@ -273,8 +274,12 @@ def grunt(f=0):
 
 def runner(f=0):
     c = Canvas(16, 20)
-    flex = [0, 1, 2, 3, 2, 1][f % 6]                     # wings flare and fold in flight
-    poly_sym(c, [(7, 0), (5, 7), (0 + (flex == 0), 13 - flex), (3, 15 - flex), (6, 12)], 4)
+    # banking cycle: the left wing lifts while the right one dips, then they swap
+    lf = [0, 1, 2, 2, 1, 0][f % 6]
+    rf = [2, 1, 0, 0, 1, 2][f % 6]
+    left = [(7, 0), (5, 7), (0, 13 - lf), (3, 15 - lf), (6, 12)]
+    right = [(c.mx(x), y) for x, y in [(7, 0), (5, 7), (0, 13 - rf), (3, 15 - rf), (6, 12)]]
+    c.body("poly", left + list(reversed(right)), 4)
     c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
     c.light("line", [(4, 9), (1, 13)], "green", False)
     c.light("line", [(11, 9), (14, 13)], "green", False)
@@ -346,6 +351,7 @@ def mite(f=0):
     c.body("ellipse", (5, 0, 8, 4), 6)
     c.lights.append((c._shape("rect", (6, 1, 7, 2)), ramp_for("orange", f), True))
     c.light("points", [(6, 7), (7, 8), (6, 9)], "orange", False)
+    c.mark("points", [(5, 4), (5, 5), (6, 0)], M[7])     # bright top-left rim
     return c
 
 

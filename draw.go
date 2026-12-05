@@ -226,6 +226,8 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 				rect(screen, x-bw/2, y-14, bw, 28, colBG) // solid backing strip
 			}
 			if !t.Big {
+				bw := snap2(monoW(t.Text, size) + 8)
+				rect(screen, x-bw/2, y-10, bw, 20, alpha(colBG, 0.85)) // backing plate: never merges with crates or rings
 				for _, o := range [][2]float64{{-2, 0}, {2, 0}, {0, -2}, {0, 2}} {
 					mono(screen, t.Text, size, x+o[0], y+o[1], colBG, AlignC) // 1 art px outline
 				}
@@ -456,8 +458,7 @@ func (g *Game) drawEnemyHP(dst *ebiten.Image, e *Enemy) {
 	}
 	bw := math.Max(18, e.Size*2)
 	if e.Boss {
-		bw = 72
-		mono(dst, bossNames[e.BossType], 8, e.Pos.X, e.Pos.Y-e.Size-20, bossCols[e.BossType], AlignC)
+		bw = 72 // (no name label here: text drawn into the world buffer came out 2x and offset)
 	}
 	x := e.Pos.X - bw/2
 	y := e.Pos.Y - e.Size - 9

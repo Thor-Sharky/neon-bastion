@@ -622,16 +622,26 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 	w := g.w
 	ready := w.StrikeReady()
 	// telegraph of an incoming strike
+	charging := false
+	for _, e := range w.enemies {
+		if e.Boss && e.Tele > 0 {
+			charging = true
+		}
+	}
 	if w.strikeT > 0 {
 		p := w.strikePos
 		k := w.strikeT / 0.6
 		// incoming strike: a dotted impact edge, a shrinking inner ring and a centre cross
 		n := 36 // dots around the impact edge
+		mc := colMag
+		if charging {
+			mc = scaleC(colMag, 0.5) // the boss charge owns the eye while it winds up
+		}
 		for i := 0; i < n; i++ {
 			a := float64(i) / float64(n) * 2 * math.Pi
-			rect(dst, snap2(p.X+math.Cos(a)*strikeR)-1, snap2(p.Y+math.Sin(a)*strikeR)-1, 2, 2, colMag)
+			rect(dst, snap2(p.X+math.Cos(a)*strikeR)-1, snap2(p.Y+math.Sin(a)*strikeR)-1, 2, 2, mc)
 		}
-		ringC(dst, p.X, p.Y, strikeR*(0.3+0.7*k), 2, colMag)
+		ringC(dst, p.X, p.Y, strikeR*(0.3+0.7*k), 2, mc)
 		rect(dst, snap2(p.X)-8, snap2(p.Y)-1, 16, 2, colWhite)
 		rect(dst, snap2(p.X)-1, snap2(p.Y)-8, 2, 16, colWhite)
 		if k < 0.5 { // the beam only drops in the last moment

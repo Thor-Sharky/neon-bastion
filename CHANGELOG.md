@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.31
+
+**Polish from the thirty-first review** (scored v4.2.30 at 78.3/100). Fixes:
+- Damage numbers sit on a dark backing plate, so they never merge with crates or effect rings.
+- Runners bank: one wing lifts while the other dips, then they swap.
+- Grunts and mites get a bright top-left rim pixel.
+- The orbital-strike ring dims while a boss charge winds up.
+- Fixed a damaged boss's name label being drawn into the half-resolution world buffer, which made it twice the size and placed it away from the boss. The banner and tooltip already name the boss.
+
 ## v4.2.30
 
 **Thirtieth independent review pass** (scored v4.2.29 at 78.3/100). Fixes:
