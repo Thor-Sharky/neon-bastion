@@ -169,19 +169,7 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
 		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, alpha(colAccent, 0.55))
 	}
-	sw := g.t * 1.4 // radar sweep drives the blips only; no streaks across the floor
-	// blips on enemies the sweep just passed
-	for _, e := range w.enemies {
-		d := e.Pos.Sub(TowerPos)
-		if d.Len() > r {
-			continue
-		}
-		ea := math.Atan2(d.Y, d.X)
-		diff := math.Mod(sw-ea+20*math.Pi, 2*math.Pi)
-		if diff < 0.8 {
-			ringC(dst, e.Pos.X, e.Pos.Y, e.Size+4+diff*10, 1, alpha(c, 0.5*(1-diff/0.8)))
-		}
-	}
+	// (radar blips removed: they lingered as empty rings around blinking phasers)
 }
 
 func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
@@ -192,7 +180,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		rr := e.Size * (3 - 2*f)
 		for k := 0; k < 4; k++ {
 			a := float64(k) * math.Pi / 2
-			rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-2, snap2(e.Pos.Y+math.Sin(a)*rr)-2, 4, 4, def.Col)
+			rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-1, snap2(e.Pos.Y+math.Sin(a)*rr)-1, 2, 2, colWhite)
 		}
 	}
 	// engine trail for fast movers: a few stepped pixels behind them
@@ -266,7 +254,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		}
 		if e.Shield > 0 {
 			f := e.Shield / e.MaxShield
-			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.67, -math.Pi*0.67+1.33*math.Pi*f, 2, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
+			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.55, -math.Pi*0.55+1.1*math.Pi*f, 2, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
 		}
 		lead := true
 		for _, o := range g.w.enemies {
@@ -279,7 +267,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			}
 		}
 		if lead {
-			drawAffixPix(dst, e.Affix, e.Pos.X+r+4, e.Pos.Y-r, 2, ac)
+			drawAffixPix(dst, e.Affix, e.Pos.X+e.Size+6, e.Pos.Y-e.Size-4, 2, ac)
 		}
 	}
 	if e.Kind == EPhaser && e.Phase < 0.6 && !e.Boss {
@@ -357,6 +345,9 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	case e.Boss:
 		rot = e.Spin * 0.25
 	}
+	if !(e.Boss && e.BossType == BossJuggernaut && e.Dash > 0) {
+		rot = math.Round(rot/(math.Pi/4)) * (math.Pi / 4) // 8 facings: off-axis angles shredded the clusters
+	}
 	fps := 6.0
 	if e.Kind == EBomber || e.Kind == ESwarm || e.Kind == ERunner {
 		fps = 12 // engines and legs cycle fast
@@ -376,17 +367,18 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		py -= []float64{0, 2, 2, 0}[((alt%4)+4)%4]
 	}
 	ph := ((alt % 4) + 4) % 4
+	wx := 0.0
 	if !e.Boss {
 		switch e.Kind {
 		case ETank, ESplitter:
 			py += []float64{0, 2, 2, 0}[((alt/2%4)+4)%4] // heavy hull settles on its treads
 		case ERunner:
-			rot += []float64{0, 0.2, 0, -0.2}[((alt/3%4)+4)%4] // banks side to side
+			wx = []float64{0, 2, 0, -2}[((alt/3%4)+4)%4] // weaves side to side (no off-grid rotation)
 		case EBomber:
 			py -= []float64{0, 2, 2, 0}[ph]
 		}
 	}
-	px := e.Pos.X
+	px := e.Pos.X + wx
 	if e.Boss && e.BossType == BossJuggernaut {
 		away := e.Pos.Sub(TowerPos).Norm()
 		if e.Tele > 0 {

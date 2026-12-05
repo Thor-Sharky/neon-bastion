@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.2.17
+
+**Eighteenth independent review pass** (scored v4.2.16 at 73.1/100). Fixes:
+- Enemy facings snap to 8 directions (45-degree RotSprite steps). Arbitrary angles were shredding pixel clusters. Runners weave sideways instead of rotating.
+- Spawn markers are white converging pips, so they no longer copy the cyan strike-aim cursor.
+- Radar blips are removed: they lingered as empty rings around blinking phasers.
+- Affix badges sit at a fixed offset just off each unit's top-right corner.
+- The shield gauge is capped at about 200 degrees, leaving a wide gap.
+- Kill sparks stay bright longer before cooling.
+
 ## v4.2.16
 
 **Seventeenth independent review pass** (scored v4.2.15 at 72.7/100). Fixes:
