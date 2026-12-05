@@ -220,7 +220,13 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 					line(dst, a, b, 4, alpha(colBad, 0.8))
 				}
 			}
-			ringC(dst, e.Pos.X, e.Pos.Y, e.Size*2.2*(e.Tele+0.3), 3, alpha(colBad, 0.8))
+			// charge wind-up: a dotted ring that tightens, one art pixel per dot
+			rr := e.Size * 2.2 * (e.Tele + 0.3)
+			n := int(2 * math.Pi * rr / 14)
+			for i := 0; i < n; i++ {
+				a := float64(i)/float64(n)*2*math.Pi + g.t
+				rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-1, snap2(e.Pos.Y+math.Sin(a)*rr)-1, 2, 2, colBad)
+			}
 		}
 		if e.Barrier > 0 {
 			f := math.Min(1, e.Barrier)
@@ -236,6 +242,15 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		brk := []float64{math.Pi * 0.65, math.Pi * 1.65}
 		if e == g.w.lock {
 			brk = nil // the target reticle already frames this unit; keep only the badge
+		}
+		for _, o := range g.w.enemies {
+			if o == e {
+				break
+			}
+			if o.Elite && !o.Dead && o.Pos.Dist(e.Pos) < (o.Size+e.Size)*1.6 {
+				brk = nil // dense pack: one set of brackets per cluster, badges stay per unit
+				break
+			}
 		}
 		for _, a0 := range brk {
 			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 2, ac)
@@ -314,9 +329,9 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		if e.Dash > 0 {
 			rot = math.Atan2(e.DashDir.Y, e.DashDir.X) + math.Pi/2
 		}
-	case e.Kind == ETank:
-		rot = 0 // a square hull stays axis-aligned: rotating it only staircases its edges
-	case e.Boss || e.Kind == ESplitter:
+	case e.Kind == ETank || e.Kind == ESplitter:
+		rot = 0 // axis-aligned: the bulwark is square and the splitter's pods orbit in its frames
+	case e.Boss:
 		rot = e.Spin * 0.25
 	}
 	fps := 6.0

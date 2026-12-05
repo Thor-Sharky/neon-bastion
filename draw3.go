@@ -253,10 +253,10 @@ func (g *Game) drawGoal(dst *ebiten.Image) {
 	s := "NEXT GOAL: " + strings.ToUpper(nm.Desc)
 	r := fmt.Sprintf("+%s", fmtNum(nm.Cores))
 	x := ArenaW - 12.0
-	y := ArenaY + 14.0
-	coreIcon(dst, x-monoW(r, 8)-8, y, 5)
-	mono(dst, r, 8, x, y, colCore, AlignR)
-	mono(dst, s, 8, x-monoW(r, 8)-20, y, alpha(colDim, 0.9), AlignR)
+	y := ArenaY + 12.0
+	coreIcon(dst, x-monoW(r, 16)-10, y, 6)
+	mono(dst, r, 16, x, y, colCore, AlignR) // 2x type: same pixel size as the arena art
+	mono(dst, s, 16, x-monoW(r, 16)-22, y, colDim, AlignR)
 }
 
 func (g *Game) drawTip(dst *ebiten.Image) {
@@ -340,7 +340,7 @@ func (g *Game) drawResults(dst *ebiten.Image) {
 	}
 	mono(dst, sub, 11, r.X+250, r.Y+80, colDim, AlignC)
 	if w.killedBy != "" {
-		mono(dst, "DESTROYED BY: "+strings.ToUpper(w.killedBy), 8, r.X+250, r.Y+98, alpha(colBad, 0.9), AlignC)
+		mono(dst, "DESTROYED BY: "+strings.ToUpper(w.killedBy), 16, r.X+250, r.Y+100, alpha(colBad, 0.9), AlignC)
 	}
 	best := g.meta.Best[w.tier]
 	stats := [][2]string{
@@ -352,11 +352,11 @@ func (g *Game) drawResults(dst *ebiten.Image) {
 	}
 	for i, s := range stats {
 		y := r.Y + 126 + float64(i)*22
-		mono(dst, s[0], 8, r.X+40, y, lerpC(colDim, colText, 0.5), AlignL)
-		mono(dst, s[1], 8, r.X+460, y, colText, AlignR)
+		mono(dst, s[0], 16, r.X+40, y, lerpC(colDim, colText, 0.5), AlignL)
+		mono(dst, s[1], 16, r.X+460, y, colText, AlignR)
 	}
 	if w.wave >= best && w.wave > 1 {
-		mono(dst, "NEW RECORD", 8, r.X+460, r.Y+126+4*22-14, colGold, AlignR)
+		mono(dst, "NEW", 16, r.X+400, r.Y+126+4*22, colGold, AlignR)
 	}
 	// damage by source
 	sectionHeader(dst, "DAMAGE BY SOURCE", r.X+40, r.Y+250, 420, colAccent)
@@ -378,10 +378,10 @@ func (g *Game) drawResults(dst *ebiten.Image) {
 		}
 		y := r.Y + 276 + float64(i)*22
 		f := x.v / tot
-		mono(dst, srcNames[x.s], 8, r.X+40, y, colText, AlignL)
+		mono(dst, srcNames[x.s], 16, r.X+40, y, colText, AlignL)
 		rect(dst, r.X+200, y-5, 200, 10, color.RGBA{20, 28, 52, 255})
 		rect(dst, r.X+200, y-5, 200*f, 10, srcCol(x.s))
-		mono(dst, fmt.Sprintf("%.0f%%", f*100), 8, r.X+460, y, colDim, AlignR)
+		mono(dst, fmt.Sprintf("%.0f%%", f*100), 16, r.X+460, y, colDim, AlignR)
 	}
 	// right column: overclocks + rewards
 	rx := r.X + 520.0
@@ -406,26 +406,26 @@ func (g *Game) drawResults(dst *ebiten.Image) {
 		k++
 	}
 	if len(w.perkLog) == 0 {
-		mono(dst, "NONE - SURVIVE TO WAVE 3 FOR YOUR FIRST DRAFT", 8, rx, r.Y+66, colDim, AlignL)
+		mono(dst, "NONE - SURVIVE TO WAVE 3 FOR YOUR FIRST DRAFT", 16, rx, r.Y+66, colDim, AlignL)
 	}
 	sectionHeader(dst, "REWARDS", rx, r.Y+250, 440, colCore)
 	coreIcon(dst, rx+16, r.Y+292, 12)
 	mono(dst, "+"+fmtNum(g.awarded)+" CORES", 24, rx+36, r.Y+292, colCore, AlignL)
 	if pb := w.protoBonus(); pb > 0 {
-		mono(dst, fmt.Sprintf("INCLUDES +%.0f%% PROTOCOL BONUS", pb*100), 8, rx, r.Y+318, colGold, AlignL)
+		mono(dst, fmt.Sprintf("INCLUDES +%.0f%% PROTOCOL BONUS", pb*100), 16, rx, r.Y+318, colGold, AlignL)
 	}
 	y := r.Y + 340.0
 	for i, m := range g.runMiles {
 		if i >= 4 {
 			break
 		}
-		mono(dst, "MILESTONE: "+strings.ToUpper(m.Name)+"  +"+fmtNum(m.Cores), 8, rx, y, colGood, AlignL)
+		mono(dst, "MILESTONE: "+strings.ToUpper(m.Name)+"  +"+fmtNum(m.Cores), 16, rx, y, colGood, AlignL)
 		y += 18
 	}
 	if nm := nextMilestone(g.meta); nm != nil {
-		mono(dst, "NEXT GOAL: "+strings.ToUpper(nm.Desc), 8, rx, r.Y+430, alpha(colDim, 0.9), AlignL)
+		mono(dst, "NEXT GOAL: "+strings.ToUpper(nm.Desc), 16, rx, r.Y+440, alpha(colDim, 0.9), AlignL)
 	}
-	mono(dst, "TIP: "+deathAdvice(w), 8, r.X+r.W/2, r.Y+r.H-96, alpha(colGold, 0.8), AlignC)
+	mono(dst, "TIP: "+deathAdvice(w), 16, r.X+r.W/2, r.Y+r.H-96, alpha(colGold, 0.8), AlignC)
 	a, b := resultsBtns()
 	g.hbtn(dst, a, "RETRY  [ENTER]", 16, colGood, true, false)
 	g.hbtn(dst, b, "COMMAND HUB", 16, colCore, true, false)

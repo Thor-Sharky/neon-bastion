@@ -482,6 +482,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.10 | **72.6** | Enemy family colours and body text confirmed fixed. Elite indicator stacking, mushy grunt sprite, over-bright bulwark, HUD ghosts at 12% remained |
 | v4.2.11 | **69.5** | HUD ghosts and draft text fixed, grunt and bulwark mostly fixed. Indicator clusters on targeted elites, purple overload, undimmed panel during drafts remained |
 | v4.2.12 | **71.1** | Draft panel dimming and target reticle confirmed fixed, purple overload improved. Dense elite packs, boss-arrival stacking, hand-animation depth and 1x micro labels remained |
+| v4.2.13 | (fixes for all of the above) | Scrolling bulwark treads with an armour glint, orbiting splitter pods, one bracket set per elite cluster, dotted Juggernaut ring, 2x arena and results text |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:

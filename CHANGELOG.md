@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.13
+
+**Fourteenth independent review pass** (scored v4.2.12 at 71.1/100). Fixes:
+- Bulwark frames are rebuilt: the treads are fully exposed and their links scroll 1 px per frame, with a glint sweeping across the armour.
+- The splitter's three pods orbit 30 degrees per frame (a seamless 120-degree loop) instead of the whole sprite being rotated at runtime.
+- In dense elite packs, only one set of bracket arcs draws per cluster. Each unit keeps its own badge.
+- The Juggernaut's charge wind-up is a tightening dotted ring instead of a thick solid arc across the arena.
+- Arena labels use 2x type (the arena's pixel size): the next goal, the cache label and the boss hint. The run report's stats, damage sources, rewards and tip are also 2x.
+
 ## v4.2.12
 
 **Thirteenth independent review pass** (scored v4.2.11 at 69.5/100). Fixes:

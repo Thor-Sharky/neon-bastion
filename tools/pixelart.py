@@ -288,28 +288,27 @@ def runner_flame(f):
 
 def tank(f=0):
     c = Canvas(28)
-    c.body("rect", (0, 3, 2, 24), 2)                    # side treads
-    c.body("rect", (25, 3, 27, 24), 2)
-    for y in range(4 + f, 24, 4):
-        c.mark("line", [(0, y), (2, y)], M[5])          # bright tread ticks so the scroll reads
+    c.body("rect", (0, 2, 2, 25), 2)                    # side treads, fully exposed
+    c.body("rect", (25, 2, 27, 25), 2)
+    for y in range(2 + f, 26, 4):
+        c.mark("line", [(0, y), (2, y)], M[5])          # tread links scroll 1px per frame
         c.mark("line", [(25, y), (27, y)], M[5])
-    c.body("rect", (1, 1, 26, 26), 3)
-    bob = [0, 1, 1, 0][f]                                # side armour plates breathe: silhouette changes
-    c.body("rect", (-bob + 1, 9, 2, 18), 4)
-    c.body("rect", (25, 9, 26 + bob, 18), 4)
-    c.body("rect", (4, 4, 23, 23), 4)
-    c.body("rect", (8, 8, 19, 19), 3)
+    c.body("rect", (3, 1, 24, 26), 3)
+    c.body("rect", (5, 4, 22, 23), 4)
+    c.body("rect", (9, 8, 18, 19), 3)
     for i in range(4):
-        x = 2 if i % 2 == 0 else 20
-        y = 2 if i < 2 else 20
+        x = 3 if i % 2 == 0 else 19
+        y = 1 if i < 2 else 21
         c.body("rect", (x, y, x + 5, y + 5), 5)
-    sides = [(12, 1, 15, 3), (24, 12, 26, 15), (12, 24, 15, 26), (1, 12, 3, 15)]
+    sides = [(12, 1, 15, 3), (22, 12, 24, 15), (12, 24, 15, 26), (3, 12, 5, 15)]
     for i, r in enumerate(sides):                       # lights chase clockwise
         c.lights.append((c._shape("rect", r), PALETTE["violet"] if i == f else PALETTE["violet"][:-2], i == f))
     c.lights.append((c._shape("rect", (11, 11, 16, 16)), ramp_for("violet", f), True))
-    c.mark("line", [(8, 13), (19, 13)], M[2])
+    k = 10 + 6 * f                                      # a glint sweeps diagonally across the armour
+    pts = [(x, k - x) for x in range(5, 23) if 4 <= k - x <= 23 and not (9 <= x <= 18 and 8 <= k - x <= 19)]
+    if pts:
+        c.mark("points", pts, M[6])
     return c
-
 
 def gunner(f=0):
     c = Canvas(20)
@@ -367,19 +366,18 @@ def overlord(f=0):
 
 def splitter(f=0):
     c = Canvas(24)
-    br = [0, 1, 1, 0][f]                                # pods breathe outward
-    pods = [(12, 6 - br), (18 + br, 16 + br), (6 - br, 16 + br)]
-    c.body("poly", [(12, 9), (16, 15), (8, 15)], 3)
+    cx, cy = 12, 12
+    # the three pods orbit 30 degrees per frame: 4 frames make a seamless 120-degree turn
+    pods = [(round(cx + 6 * math.cos(math.radians(-90 + 120 * i + 30 * f))),
+             round(cy + 6 * math.sin(math.radians(-90 + 120 * i + 30 * f)))) for i in range(3)]
+    c.body("ellipse", (cx - 4, cy - 4, cx + 4, cy + 4), 3)
     for i, (x, y) in enumerate(pods):
-        c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 4)
-        c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 3)
+        c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 5)
+        c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 4)
         hot = i == f % 3                                # pods pulse in sequence
         c.lights.append((c._shape("ellipse", (x - 1, y - 1, x + 1, y + 1)), PALETTE["gold"] if hot else PALETTE["gold"][:-2], True))
-    c.light("rect", (11, 12, 12, 13), "gold")
-    c.mark("line", [(9, 10), (8, 12)], M[1])
-    c.mark("line", [(14, 10), (15, 12)], M[1])
+    c.light("rect", (11, 11, 12, 12), "gold")
     return c
-
 
 def bomber(f=0):
     c = Canvas(18, 20)
@@ -544,12 +542,7 @@ FRAMES = 4
 # Hand-placed pixel fixes, applied to every frame after rendering. Each entry replaces a
 # row with a hand-cleaned version (same legend as the debug dump: digits are metal ramp
 # steps, letters are accent ramps, '.' keeps the original pixel transparent).
-HAND = {
-    "tank": {
-        13: "2CCC766665BCDEEDCB435553CCC0",   # was "...766622BC...B2255..." (housing seam clash)
-        14: "2CCC766654BCDEEDCB435543CCC0",   # was "...765564BC..." (boundary noise)
-    },
-}
+HAND = {}
 LEGEND = {}
 
 

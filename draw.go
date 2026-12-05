@@ -196,7 +196,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.drawStrikeWorld(screen)
 	xf = xform{}
 	for _, c := range w.caches {
-		mono(screen, "SUPPLY CACHE", 8, snap2(c.Pos.X), snap2(c.Pos.Y-cacheR-14), cacheCol, AlignC)
+		mono(screen, "CACHE", 16, snap2(c.Pos.X), snap2(c.Pos.Y-cacheR-18), cacheCol, AlignC) // 2x label, matches the art pixel
 	}
 	if w.frenzyT > 0 {
 		mono(screen, fmt.Sprintf("FRENZY %.0fs", w.frenzyT), 16, ArenaW/2, ArenaY+112, alpha(colGold, 0.6+0.4*math.Sin(g.t*8)), AlignC)
@@ -487,11 +487,11 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			bc := bossCols[bt]
 			bw := ArenaW * math.Min(slide, (w.waveFlash-1.0)*5) // slides out after ~1.2s
 			y = ArenaY + 30
-			rect(dst, 0, y, bw, 50, color.RGBA{40, 6, 10, 235})
+			rect(dst, 0, y, bw, 62, color.RGBA{40, 6, 10, 235})
 			hatch(dst, 0, y, bw, 6, 14, bc)
-			hatch(dst, 0, y+44, bw, 6, 14, bc)
-			glitchText(dst, "WARNING // "+bossNames[bt]+" INBOUND", 24, ArenaW/2, y+20, g.t, bc)
-			mono(dst, bossHint[bt], 8, ArenaW/2, y+37, colText, AlignC)
+			hatch(dst, 0, y+56, bw, 6, 14, bc)
+			glitchText(dst, "WARNING // "+bossNames[bt]+" INBOUND", 24, ArenaW/2, y+22, g.t, bc)
+			mono(dst, strings.ToUpper(bossHint[bt]), 16, ArenaW/2, y+44, colText, AlignC)
 		} else {
 			bw := 380.0
 			x := ArenaW/2 - bw/2
