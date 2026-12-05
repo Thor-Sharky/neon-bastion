@@ -488,7 +488,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.16 | **73.1** | Readability scored 4/5 for the first time. Micro labels, tooltip placement and shards confirmed fixed. Arbitrary-angle rotation shredding clusters, spawn ticks matching the strike cursor, a leftover radar ring, floating badges, muddy debris remained |
 | v4.2.17 | (fixes for all of the above) | 8-direction facings, runner weave, white spawn pips, radar blips removed, anchored badges, wider shield gap, brighter sparks |
 | v4.2.18 | **73.8** | Rotation shredding, spawn marker, empty rings, badges and debris confirmed fixed. Banner over the boss, off-grid crit numbers, HUD widget half-covered by tooltips, flat mid-size forms remained |
-| v4.2.19 | (fixes for all of the above) | See-through banner, bright wind-up ring, 2x crit numbers, HUD hidden under hovered enemies, bulwark bevels, splitter rims and breathing |
+| v4.2.19 | **72.6** | Crit size, tooltip/HUD overlap and splitter form confirmed fixed. Diagonal grunt noise, cyan overload, numbers on the reticle, flat bulwark and Juggernaut remained |
+| v4.2.20 | (fixes for all of the above) | 4 facings for small enemies, mid-teal range edge, numbers above the reticle, bulwark glow spill, Juggernaut seams, rivets and tread links |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:

@@ -167,7 +167,7 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 	n := int(2 * math.Pi * r / 12)
 	for i := 0; i < n; i++ {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
-		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, alpha(colAccent, 0.55))
+		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x1a, 0x8a, 0xa8, 255})
 	}
 	// (radar blips removed: they lingered as empty rings around blinking phasers)
 }
@@ -346,7 +346,11 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		rot = e.Spin * 0.25
 	}
 	if !(e.Boss && e.BossType == BossJuggernaut && e.Dash > 0) {
-		rot = math.Round(rot/(math.Pi/4)) * (math.Pi / 4) // 8 facings: off-axis angles shredded the clusters
+		step := math.Pi / 4
+		if !e.Boss && s.w <= 24 {
+			step = math.Pi / 2 // small sprites face 4 ways: never resampled, every cluster intact
+		}
+		rot = math.Round(rot/step) * step
 	}
 	fps := 6.0
 	if e.Kind == EBomber || e.Kind == ESwarm || e.Kind == ERunner {

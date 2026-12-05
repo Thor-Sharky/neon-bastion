@@ -304,6 +304,8 @@ def tank(f=0):
     sides = [(12, 1, 15, 3), (22, 12, 24, 15), (12, 24, 15, 26), (3, 12, 5, 15)]
     for i, r in enumerate(sides):                       # lights chase clockwise
         c.lights.append((c._shape("rect", r), PALETTE["violet"] if i == f else PALETTE["violet"][:-2], i == f))
+    c.mark("line", [(10, 10), (17, 10)], PALETTE["violet"][1])   # core glow spills onto the socket rim
+    c.mark("line", [(10, 10), (10, 17)], PALETTE["violet"][1])
     c.lights.append((c._shape("rect", (11, 11, 16, 16)), ramp_for("violet", f), True))
     c.mark("line", [(5, 4), (21, 4)], M[6])             # lit upper and left bevel
     c.mark("line", [(5, 5), (5, 22)], M[6])
@@ -421,8 +423,8 @@ def juggernaut(f=0):
     c.body("rect", (2, 12, 11, 50), 2)
     c.body("rect", (40, 12, 49, 50), 2)
     for y in range(14 + f, 50, 4):                      # treads scroll
-        c.mark("line", [(3, y), (10, y)], M[1])
-        c.mark("line", [(41, y), (48, y)], M[1])
+        c.mark("line", [(3, y), (10, y)], M[5])         # bright links so the treads read
+        c.mark("line", [(41, y), (48, y)], M[5])
     poly_sym(c, [(25, 1), (12, 16), (12, 48)], 4)
     c.body("poly", [(25, 4), (37, 16), (25, 22), (14, 16)], 5)
     c.body("rect", (17, 26, 34, 44), 3)
@@ -430,6 +432,11 @@ def juggernaut(f=0):
     c.light("rect", (15, 28, 15, 42), "orange", False)
     c.light("rect", (36, 28, 36, 42), "orange", False)
     c.light("poly", [(25, 2), (27, 7), (23, 7)], "gold")
+    # panel lines: seams down the hull and across the wedge give the big planes some scale
+    c.mark("line", [(20, 23), (13, 30)], M[2])
+    c.mark("line", [(31, 23), (38, 30)], M[2])
+    c.mark("line", [(14, 46), (37, 46)], M[2])
+    c.mark("points", [(16, 20), (35, 20), (16, 44), (35, 44)], M[6])   # rivets
     flare = [1, 2, 3, 2][f]                             # exhaust vents flare
     c.light("rect", (19, 46, 22, 46 + flare), "orange")
     c.light("rect", (29, 46, 32, 46 + flare), "orange")

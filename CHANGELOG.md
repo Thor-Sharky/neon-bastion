@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.20
+
+**Twentieth independent review pass** (scored v4.2.19 at 72.6/100). Fixes:
+- Small enemies face 4 ways (90-degree steps), so their sprites are never resampled and every pixel cluster stays intact. Bosses keep 8 facings.
+- The range edge uses a mid-teal palette step, leaving bright cyan for interactive markers.
+- Damage numbers spawn above the target reticle instead of on the target.
+- The bulwark's core glow spills onto its socket rim.
+- The Juggernaut gains bright tread links, hull seams and rivets.
+
 ## v4.2.19
 
 **Nineteenth independent review pass** (scored v4.2.18 at 73.8/100). Fixes:
