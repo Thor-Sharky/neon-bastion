@@ -91,11 +91,20 @@ func silkSize(size float64) float64 {
 	return 8
 }
 
+// tinySize snaps body text onto Tiny5's 8px design grid at even multiples, so its
+// pixels are exactly 2x2 screen pixels like the world art (4x4 for big text).
+func tinySize(size float64) float64 {
+	if size >= 26 {
+		return 32
+	}
+	return 16
+}
+
 func face(size float64, bold bool) *text.GoTextFace {
 	if bold {
 		return cachedFace(srcSilk, silkSize(size))
 	}
-	return cachedFace(srcPixMed, math.Max(14, math.Round(size*1.15)))
+	return cachedFace(srcTiny, tinySize(size))
 }
 
 // premultiplied color with alpha

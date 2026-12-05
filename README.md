@@ -82,11 +82,14 @@ All in-game art is true pixel art on one grid:
   Rotations are precomputed with RotSprite, transparency is ordered-dithered, and bloom is
   posterized.
 - **Research:** the design reasoning and audits are in `docs/PIXEL_ART.md`.
-- **Fonts:** Silkscreen and Pixelify Sans in `assets/fonts/`, under the SIL Open Font License.
+- **Fonts:** Silkscreen (labels) and Tiny5 (body text) in `assets/fonts/`, both on strict pixel grids
+  and both under the SIL Open Font License.
 - **Audio:** the music and most sound effects in `assets/audio/` were generated with ElevenLabs.
   The boss and menu tracks are synthesized in `audio.go`.
 
 ![Sprites](build/sprite-sheet.png)
+
+![Animation frames](build/sprite-animations.png)
 
 ## Build from source
 Requires Go 1.22+. From any OS:

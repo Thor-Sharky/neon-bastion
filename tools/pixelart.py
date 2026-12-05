@@ -165,8 +165,13 @@ class Canvas:
             for x in range(w):
                 if solid[y][x]:
                     continue
-                if any(0 <= x + dx < w and 0 <= y + dy < h and solid[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    op[x, y] = OUTLINE + (255,)
+                def sol(dx, dy):
+                    return 0 <= x + dx < w and 0 <= y + dy < h and solid[y + dy][x + dx]
+                if sol(1, 0) or sol(-1, 0) or sol(0, 1) or sol(0, -1):
+                    # selective outline: the lit (top-left) rim is a lighter metal step,
+                    # the shadow side stays near-black
+                    lit = (sol(1, 0) or sol(0, 1)) and not (sol(-1, 0) or sol(0, -1))
+                    op[x, y] = (M[2] if lit else OUTLINE) + (255,)
         return out, emi
 
 
@@ -182,125 +187,143 @@ def poly_sym(c, half, shade=4):
 # ---------------------------------------------------------------- sprites
 # All sprites face UP (toward -y); the game rotates them on load (RotSprite).
 
-def grunt():
+def pulse(f):
+    """Ramp slice for a 4-frame light pulse: bright, mid, dim, mid."""
+    return [None, -1, -2, -1][f % 4]
+
+
+def ramp_for(name, f):
+    r = PALETTE[name]
+    cut = pulse(f)
+    return r if cut is None else r[:cut]
+
+
+def grunt(f=0):
     c = Canvas(20)
-    for (x, y) in [(2, 9), (14, 9)]:                 # side thruster pods
+    for i, (x, y) in enumerate([(2, 9), (14, 9)]):     # side thruster pods
         c.body("rect", (x, y - 3, x + 3, y + 4), 3)
-        c.light("rect", (x + 1, y - 2, x + 2, y - 1), "red")
-    c.body("ellipse", (3, 2, 16, 17), 4)             # hull
-    c.body("ellipse", (6, 5, 13, 14), 3)             # inner ring
-    c.light("ellipse", (7, 6, 12, 11), "red")        # eye
-    c.light("rect", (9, 0, 10, 3), "red")            # sensor fin
+        on = (f // 2 + i) % 2 == 0                      # pods blink alternately
+        c.light("rect", (x + 1, y - 2, x + 2, y - 1), "red" if on else "orange", on)
+    c.body("ellipse", (3, 2, 16, 17), 4)
+    c.body("ellipse", (6, 5, 13, 14), 3)
+    c.lights.append((c._shape("ellipse", (7, 6, 12, 11)), ramp_for("red", f), True))
+    c.light("rect", (9, 0, 10, 3), "red")
     c.mark("points", [(5, 13), (14, 13), (9, 16), (10, 16)], M[2])
     return c
 
 
-def runner():
-    c = Canvas(16)
+def runner(f=0):
+    c = Canvas(16, 20)
     poly_sym(c, [(7, 0), (5, 7), (0, 13), (3, 15), (6, 12)], 4)
     c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
     c.light("line", [(4, 9), (1, 13)], "green", False)
     c.light("line", [(11, 9), (14, 13)], "green", False)
-    c.light("rect", (7, 12, 8, 15), "green")         # engine
+    c.light("rect", (7, 12, 8, 15), "green")
     c.light("rect", (7, 5, 8, 6), "green")
     return c
 
 
-def tank():
+def runner_flame(f):
+    return [2, 3, 1, 3][f]
+
+
+def tank(f=0):
     c = Canvas(28)
     c.body("rect", (1, 1, 26, 26), 3)
     c.body("rect", (4, 4, 23, 23), 4)
     c.body("rect", (8, 8, 19, 19), 3)
-    for i in range(4):                               # corner armour blocks
+    for i in range(4):
         x = 2 if i % 2 == 0 else 20
         y = 2 if i < 2 else 20
         c.body("rect", (x, y, x + 5, y + 5), 5)
-    c.light("rect", (12, 1, 15, 3), "violet")
-    c.light("rect", (12, 24, 15, 26), "violet")
-    c.light("rect", (1, 12, 3, 15), "violet")
-    c.light("rect", (24, 12, 26, 15), "violet")
-    c.light("rect", (11, 11, 16, 16), "violet")
+    sides = [(12, 1, 15, 3), (24, 12, 26, 15), (12, 24, 15, 26), (1, 12, 3, 15)]
+    for i, r in enumerate(sides):                       # lights chase clockwise
+        c.lights.append((c._shape("rect", r), PALETTE["violet"] if i == f else PALETTE["violet"][:-2], i == f))
+    c.lights.append((c._shape("rect", (11, 11, 16, 16)), ramp_for("violet", f), True))
     c.mark("line", [(8, 13), (19, 13)], M[2])
     return c
 
 
-def gunner():
+def gunner(f=0):
     c = Canvas(20)
     pts = [(10 + 9 * math.cos(math.radians(a)), 11 + 9 * math.sin(math.radians(a))) for a in range(-90, 270, 72)]
     c.body("poly", pts, 4)
-    c.body("rect", (9, 0, 10, 8), 5)                 # barrel
+    c.body("rect", (9, 0, 10, 8), 5)
     c.body("ellipse", (5, 6, 14, 15), 3)
-    c.light("ellipse", (7, 8, 12, 13), "gold")
-    c.light("rect", (9, 0, 10, 1), "gold", False)
+    c.lights.append((c._shape("ellipse", (7, 8, 12, 13)), ramp_for("gold", f), True))
+    charge = [1, 3, 5, 7][f]                            # barrel charges up
+    c.light("rect", (9, 8 - charge, 10, 8), "gold", f == 3)
     c.light("points", [(3, 15), (16, 15)], "gold")
     return c
 
 
-def mite():
+def mite(f=0):
     c = Canvas(14)
-    for s in (-1, 1):                                # three pairs of bent legs
+    for s in (-1, 1):
         for k, y in enumerate((4, 7, 10)):
+            # tripod gait: legs 0 and 2 of one side move with leg 1 of the other
+            phase = (k + (0 if s < 0 else 1)) % 2
+            dy = [0, -1, 0, 1][(f + 2 * phase) % 4]
             x0 = 7 + s * 2
             xm = 7 + s * 4
             x1 = 7 + s * 6
-            c.body("line", [(x0, y), (xm, y - 1)], 3)
-            c.body("line", [(xm, y - 1), (x1, y + (k - 1))], 3)
+            c.body("line", [(x0, y), (xm, y - 1 + dy)], 3)
+            c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 3)
     c.body("ellipse", (4, 2, 9, 12), 4)
-    c.body("ellipse", (5, 0, 8, 4), 5)               # head
-    c.light("rect", (6, 1, 7, 2), "orange")
+    c.body("ellipse", (5, 0, 8, 4), 5)
+    c.lights.append((c._shape("rect", (6, 1, 7, 2)), ramp_for("orange", f), True))
     c.light("points", [(6, 7), (7, 8), (6, 9)], "orange", False)
     return c
 
 
-def overlord():
+def overlord(f=0):
     c = Canvas(52)
     cx = cy = 25.5
-    spikes = []
     for i in range(8):
         a = math.radians(i * 45 - 90)
         b1 = math.radians(i * 45 - 90 - 12)
         b2 = math.radians(i * 45 - 90 + 12)
-        spikes.append([(cx + 17 * math.cos(b1), cy + 17 * math.sin(b1)), (cx + 25 * math.cos(a), cy + 25 * math.sin(a)), (cx + 17 * math.cos(b2), cy + 17 * math.sin(b2))])
-    for s in spikes:
-        c.body("poly", s, 3)
+        c.body("poly", [(cx + 17 * math.cos(b1), cy + 17 * math.sin(b1)), (cx + 25 * math.cos(a), cy + 25 * math.sin(a)), (cx + 17 * math.cos(b2), cy + 17 * math.sin(b2))], 3)
     oct_ = [(cx + 20 * math.cos(math.radians(i * 45 - 67.5)), cy + 20 * math.sin(math.radians(i * 45 - 67.5))) for i in range(8)]
     c.body("poly", oct_, 4)
     c.body("ellipse", (12, 12, 39, 39), 3)
     c.body("ellipse", (16, 16, 35, 35), 5)
-    c.light("ellipse", (19, 19, 32, 32), "red")
-    for i in range(8):
+    c.lights.append((c._shape("ellipse", (19, 19, 32, 32)), ramp_for("red", f), True))
+    for i in range(8):                                  # chase lights around the ring
         a = math.radians(i * 45 - 90)
         x, y = cx + 15 * math.cos(a), cy + 15 * math.sin(a)
-        c.light("rect", (round(x) - 1, round(y) - 1, round(x), round(y)), "red", False)
+        hot = (i % 4) == f
+        c.light("rect", (round(x) - 1, round(y) - 1, round(x), round(y)), "red" if hot else "orange", hot)
     c.mark("points", [(int(cx + 22 * math.cos(math.radians(i * 45 - 67.5))), int(cy + 22 * math.sin(math.radians(i * 45 - 67.5)))) for i in range(8)], M[6])
     return c
 
 
-def splitter():
+def splitter(f=0):
     c = Canvas(24)
-    pods = [(12, 6), (6, 16), (18, 16)]
+    pods = [(12, 6), (18, 16), (6, 16)]
     c.body("poly", [(12, 9), (16, 15), (8, 15)], 3)
-    for x, y in pods:
+    for i, (x, y) in enumerate(pods):
         c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 4)
         c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 3)
-        c.light("ellipse", (x - 1, y - 1, x + 1, y + 1), "gold")
+        hot = i == f % 3                                # pods pulse in sequence
+        c.lights.append((c._shape("ellipse", (x - 1, y - 1, x + 1, y + 1)), PALETTE["gold"] if hot else PALETTE["gold"][:-2], True))
     c.light("rect", (11, 12, 12, 13), "gold")
     c.mark("line", [(9, 10), (8, 12)], M[1])
     c.mark("line", [(14, 10), (15, 12)], M[1])
     return c
 
 
-def bomber():
-    c = Canvas(18)
+def bomber(f=0):
+    c = Canvas(18, 20)
     poly_sym(c, [(8, 0), (5, 8), (0, 13), (2, 16), (6, 14)], 4)
     c.body("ellipse", (5, 7, 12, 14), 3)
-    c.light("ellipse", (6, 8, 11, 13), "red")
+    c.lights.append((c._shape("ellipse", (6, 8, 11, 13)), PALETTE["red"] if f % 2 == 0 else PALETTE["orange"], True))
     c.light("rect", (6, 15, 11, 15), "gold", False)
     c.light("rect", (8, 1, 9, 3), "orange")
     return c
 
 
-def phaser():
+def phaser(f=0):
     c = Canvas(20)
     for ang in (45, 135, 225, 315):
         a = math.radians(ang)
@@ -310,30 +333,34 @@ def phaser():
         c.light("points", [(round(10 + 8 * math.cos(a)), round(10 + 8 * math.sin(a)))], "violet")
     c.body("poly", [(10, 0), (13, 6), (7, 6)], 5)
     c.body("ellipse", (5, 5, 14, 14), 3)
-    c.light("poly", [(10, 6), (13, 10), (10, 13), (7, 10)], "violet")
+    # the crystal core turns: diamond, wide, square, tall
+    shapes = [[(10, 6), (13, 10), (10, 13), (7, 10)], [(9, 7), (13, 9), (11, 13), (7, 11)],
+              [(8, 7), (12, 7), (12, 12), (8, 12)], [(11, 7), (13, 11), (9, 13), (7, 9)]]
+    c.light("poly", shapes[f], "violet")
     return c
 
 
-def juggernaut():
+def juggernaut(f=0):
     c = Canvas(52)
-    c.body("rect", (2, 12, 11, 50), 2)               # treads
+    c.body("rect", (2, 12, 11, 50), 2)
     c.body("rect", (40, 12, 49, 50), 2)
-    for y in range(14, 50, 4):
+    for y in range(14 + f, 50, 4):                      # treads scroll
         c.mark("line", [(3, y), (10, y)], M[1])
         c.mark("line", [(41, y), (48, y)], M[1])
-    poly_sym(c, [(25, 1), (12, 16), (12, 48)], 4)    # hull with wedge prow
+    poly_sym(c, [(25, 1), (12, 16), (12, 48)], 4)
     c.body("poly", [(25, 4), (37, 16), (25, 22), (14, 16)], 5)
     c.body("rect", (17, 26, 34, 44), 3)
-    c.light("ellipse", (21, 30, 30, 39), "orange")
+    c.lights.append((c._shape("ellipse", (21, 30, 30, 39)), ramp_for("orange", f), True))
     c.light("rect", (15, 28, 15, 42), "orange", False)
     c.light("rect", (36, 28, 36, 42), "orange", False)
     c.light("poly", [(25, 2), (27, 7), (23, 7)], "gold")
-    c.light("rect", (19, 46, 22, 47), "orange")
-    c.light("rect", (29, 46, 32, 47), "orange")
+    flare = [1, 2, 3, 2][f]                             # exhaust vents flare
+    c.light("rect", (19, 46, 22, 46 + flare), "orange")
+    c.light("rect", (29, 46, 32, 46 + flare), "orange")
     return c
 
 
-def warden():
+def warden(f=0):
     c = Canvas(52)
     cx = cy = 25.5
     hexp = [(cx + 24 * math.cos(math.radians(60 * i - 90)), cy + 24 * math.sin(math.radians(60 * i - 90))) for i in range(6)]
@@ -343,11 +370,12 @@ def warden():
         p = [(cx + 10 * math.cos(a0), cy + 10 * math.sin(a0)), (cx + 21 * math.cos(a0), cy + 21 * math.sin(a0)),
              (cx + 21 * math.cos(a1), cy + 21 * math.sin(a1)), (cx + 10 * math.cos(a1), cy + 10 * math.sin(a1))]
         c.body("poly", p, 4 + i % 2)
-    for x, y in hexp:
+    for i, (x, y) in enumerate(hexp):
         c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 5)
-        c.light("rect", (round(x) - 1, round(y) - 1, round(x), round(y)), "blue")
+        hot = i % 4 == f or (i + 2) % 4 == f            # emitters cycle in opposite pairs
+        c.lights.append((c._shape("rect", (round(x) - 1, round(y) - 1, round(x), round(y))), PALETTE["blue"] if hot else PALETTE["blue"][:-2], hot))
     c.body("ellipse", (15, 15, 36, 36), 2)
-    c.light("ellipse", (18, 18, 33, 33), "blue")
+    c.lights.append((c._shape("ellipse", (18, 18, 33, 33)), ramp_for("blue", f), True))
     return c
 
 
@@ -439,6 +467,7 @@ SPRITES = {
     "coin": coin, "bolt": bolt, "cache": cache,
 }
 # sprites that get a second idle frame (accent lights pulse a ramp step)
+FRAMES = 4
 ANIMATED = {"grunt", "runner", "tank", "gunner", "mite", "boss", "splitter", "bomber", "phaser", "juggernaut", "warden"}
 
 
@@ -574,16 +603,27 @@ def explosion(size, seed):
 def main():
     os.makedirs(OUT, exist_ok=True)
     sheet_items = []
+    # engine flames drawn per frame below the sprite's exhaust (x0, x1, y), length cycles
+    flames = {"runner": ((7, 8, 16), [2, 3, 1, 3]), "bomber": ((7, 10, 16), [1, 2, 1, 2])}
     for name, fn in SPRITES.items():
-        lift = 1 if name in ANIMATED else 0   # enemies a step lighter so they pop off the floor
-        img, emi = fn().render(lift)
-        img.save(os.path.join(OUT, name + ".png"))
-        emi.save(os.path.join(OUT, name + "_e.png"))
-        sheet_items.append(img)
-        if name in ANIMATED:
-            b, eb = dim_frame(fn()).render(lift)
-            b.save(os.path.join(OUT, name + "_b.png"))
-            eb.save(os.path.join(OUT, name + "_be.png"))
+        lift = 1 if name in ANIMATED else 0
+        if name not in ANIMATED:
+            img, emi = fn().render(lift)
+            img.save(os.path.join(OUT, name + ".png"))
+            emi.save(os.path.join(OUT, name + "_e.png"))
+            sheet_items.append(img)
+            continue
+        for f in range(FRAMES):
+            c = fn(f)
+            if name in flames:
+                (x0, x1, y0), lens = flames[name]
+                c.light("rect", (x0, y0, x1, y0 + lens[f] - 1), "orange" if f % 2 else "gold")
+            img, emi = c.render(lift)
+            img.save(os.path.join(OUT, "%s_f%d.png" % (name, f)))
+            emi.save(os.path.join(OUT, "%s_f%de.png" % (name, f)))
+            if f == 0:
+                img.save(os.path.join(OUT, name + ".png"))
+                sheet_items.append(img)
     floor().save(os.path.join(OUT, "floor.png"))
     for tag, size, seed in (("s", 16, 3), ("l", 32, 5)):
         for i, fr in enumerate(explosion(size, seed)):

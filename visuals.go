@@ -105,23 +105,23 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	for i := 0; i < plates; i++ {
 		a := float64(i)*math.Pi/3 + math.Pi/6
 		p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(R - 4))
-		drawSpr(g.spr, sprPlate, p.X, p.Y, 0, a+math.Pi/2, false, plainCS(), ebiten.BlendSourceOver)
+		drawSpr(g.spr, sprPlate, p.X, p.Y, 0, a+math.Pi/2, 0, plainCS(), ebiten.BlendSourceOver)
 	}
 	// base platform, reactor core and turret
 	drawSprShadow(g.spr, sprBase, x, y, 0, 0)
-	drawSpr(g.spr, sprBase, x, y, 0, 0, false, plainCS(), ebiten.BlendSourceOver)
-	drawSpr(g.spr, sprCore, x, y, 0, t*0.5, false, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(g.spr, sprBase, x, y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(g.spr, sprCore, x, y, 0, t*0.5, 0, plainCS(), ebiten.BlendSourceOver)
 
 	rec := math.Min(6, math.Max(0, w.recoil)*40)
 	dir := Vec{math.Cos(w.angle), math.Sin(w.angle)}
 	tp := TowerPos.Sub(dir.Mul(rec))
 	rot := w.angle + math.Pi/2
 	drawSprShadow(g.spr, sprTurret, tp.X, tp.Y, 0, rot)
-	drawSpr(g.spr, sprTurret, tp.X, tp.Y, 0, rot, false, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(g.spr, sprTurret, tp.X, tp.Y, 0, rot, 0, plainCS(), ebiten.BlendSourceOver)
 	if w.frameID != FrBalanced {
 		// the Frame recolours the turret's neon conduits
 		fc := w.frame().Col
-		img := sprTurret.frame(rot, false, true)
+		img := sprTurret.frame(rot, 0, true)
 		if img != nil {
 			ow := float64(img.Bounds().Dx())
 			op := &colorm.DrawImageOptions{Filter: ebiten.FilterNearest}
@@ -132,7 +132,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 			colorm.DrawImage(g.spr, img, cm, op)
 		}
 	}
-	drawSprE(dst, sprTurret, tp.X, tp.Y, 0, rot, false, 0.35)
+	drawSprE(dst, sprTurret, tp.X, tp.Y, 0, rot, 0, 0.35)
 	if w.recoil > 0.04 {
 		for _, side := range []float64{-1, 1} {
 			perp := Vec{-dir.Y, dir.X}.Mul(side * 14)
@@ -266,7 +266,7 @@ func (g *Game) drawScreenFX(dst *ebiten.Image) {
 	w := g.w
 	// cash orbs
 	for _, o := range g.orbs {
-		drawSpr(dst, sprCoin, o.Pos.X, o.Pos.Y, 18, 0, false, plainCS(), ebiten.BlendSourceOver)
+		drawSpr(dst, sprCoin, o.Pos.X, o.Pos.Y, 18, 0, 0, plainCS(), ebiten.BlendSourceOver)
 	}
 	// low hull warning
 	f := w.hp / w.maxHP()
@@ -312,10 +312,11 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	case e.Boss || e.Kind == ETank || e.Kind == ESplitter:
 		rot = e.Spin * 0.25
 	}
-	alt := math.Mod(g.t*3+e.Spin, 2) >= 1
-	if e.Kind == EBomber {
-		alt = math.Mod(g.t*8+e.Spin, 2) >= 1 // bombers blink fast
+	fps := 6.0
+	if e.Kind == EBomber || e.Kind == ESwarm || e.Kind == ERunner {
+		fps = 12 // engines and legs cycle fast
 	}
+	alt := int(g.t*fps + e.Spin*3)
 	if e.Blink > 0 && math.Mod(g.t*30, 2) < 1 {
 		return // phaser blink flicker
 	}
@@ -332,7 +333,7 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	}
 	drawSprE(glow, s, e.Pos.X, e.Pos.Y, 0, rot, alt, 0.55)
 	if e.Hit > 0.05 {
-		drawSprWhite(dst, s, e.Pos.X, e.Pos.Y, 0, rot, 1)
+		drawSprWhite(dst, s, e.Pos.X, e.Pos.Y, 0, rot, alt, 1)
 	}
 }
 

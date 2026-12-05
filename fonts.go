@@ -7,17 +7,17 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
-// Pixel fonts: Silkscreen (titles, labels, numbers) and Pixelify Sans (body text).
-// Both are licensed under the SIL Open Font License (see assets/fonts).
+// Pixel fonts, both on strict pixel grids and licensed under the SIL Open Font
+// License (see assets/fonts):
+//   - Silkscreen: titles, labels and numbers (1 font pixel = 1px at 8px, 2px at 16px)
+//   - Tiny5: body text with lowercase (1 font pixel = 2px at 16px, matching the art)
 var (
 	//go:embed assets/fonts/Silkscreen.ttf
 	ttfSilk []byte
-	//go:embed assets/fonts/PixelifySans-Medium.ttf
-	ttfPixMed []byte
-	//go:embed assets/fonts/PixelifySans-Bold.ttf
-	ttfPixBold []byte
+	//go:embed assets/fonts/Tiny5-Regular.ttf
+	ttfTiny []byte
 
-	srcSilk, srcPixMed, srcPixBold *text.GoTextFaceSource
+	srcSilk, srcTiny *text.GoTextFaceSource
 )
 
 func mustFont(b []byte) *text.GoTextFaceSource {
@@ -30,8 +30,7 @@ func mustFont(b []byte) *text.GoTextFaceSource {
 
 func init() {
 	srcSilk = mustFont(ttfSilk)
-	srcPixMed = mustFont(ttfPixMed)
-	srcPixBold = mustFont(ttfPixBold)
+	srcTiny = mustFont(ttfTiny)
 }
 
 type faceKey struct {

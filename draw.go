@@ -269,8 +269,8 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	for _, c := range w.caches {
 		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
 		strokePoly(fx, regPoly(p.X, p.Y, cacheR+4, g.t*1.5, 4), 2, alpha(cacheCol, 0.9), true)
-		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, false, plainCS(), ebiten.BlendSourceOver)
-		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, false, 0.7)
+		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
+		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, 0, 0.7)
 	}
 	g.drawTowerEvolved(fx, w)
 	for _, p := range w.projs {
@@ -291,9 +291,9 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 				if sprBolt != nil && d.Len() > 0.5 {
 					ba := math.Atan2(d.Y, d.X) + math.Pi/2
 					if p.Col == colOrange {
-						drawSpr(fx, sprBolt, p.Pos.X, p.Pos.Y, 0, ba, false, tintCS(colOrange, 1), ebiten.BlendSourceOver)
+						drawSpr(fx, sprBolt, p.Pos.X, p.Pos.Y, 0, ba, 0, tintCS(colOrange, 1), ebiten.BlendSourceOver)
 					} else {
-						drawSpr(fx, sprBolt, p.Pos.X, p.Pos.Y, 0, ba, false, plainCS(), ebiten.BlendSourceOver)
+						drawSpr(fx, sprBolt, p.Pos.X, p.Pos.Y, 0, ba, 0, plainCS(), ebiten.BlendSourceOver)
 					}
 				}
 			}
@@ -802,9 +802,9 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 	arc(g.fx, cx, cy, 92, g.t*0.6+math.Pi, g.t*0.6+math.Pi+1.6, 2, colMag)
 	xf = xform{}
 	drawSprShadow(screen, sprBase, cx, cy, 128, 0)
-	drawSpr(screen, sprBase, cx, cy, 128, 0, false, plainCS(), ebiten.BlendSourceOver)
-	drawSpr(screen, sprCore, cx, cy, 56, g.t*0.5, false, plainCS(), ebiten.BlendSourceOver)
-	drawSpr(screen, sprTurret, cx, cy, 88, g.t*0.7, false, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(screen, sprBase, cx, cy, 128, 0, 0, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(screen, sprCore, cx, cy, 56, g.t*0.5, 0, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(screen, sprTurret, cx, cy, 88, g.t*0.7, 0, plainCS(), ebiten.BlendSourceOver)
 	drawTextOutlined(g.fx, "NEON BASTION", 66, true, cx, 256, colAccent, AlignC)
 	screen.DrawImage(g.fx, nil)
 	g.glow(g.fx, screen, 1.2)

@@ -379,3 +379,37 @@ Measured result: a calm arena scene renders in **78 unique colours**, down from 
 before. Busy scenes are about 250; the extra hues are the deliberate posterized bloom bands.
 
 Palette and colour rises from 4.5 to **5**. The art total is now **about 86 / 100**.
+
+## v4.1.0 follow-up: animation, type and outlines
+
+- **Animation:** every enemy and boss now has a 4-frame cycle with its own motion (gaits,
+  engine flames, chasing lights, a charging barrel, a turning crystal, scrolling treads), on
+  top of the 6-frame explosions, the 2-frame hit flash and the stepped scorch decals.
+- **Type:** Pixelify Sans was measured as *not* on a pixel grid (its glyph coordinates share no
+  common unit). It was replaced by Tiny5, whose coordinates sit on a 128/1024 grid. At 16px each
+  font pixel is exactly 2×2 screen pixels, the same as the world art. Silkscreen remains for
+  labels at its native 8px multiples.
+- **Lines:** sprites now use selective outlines, with lit rims a lighter metal step against
+  the consistently dark floor.
+
+| Category | Weight | v4.0.1 | v4.1.0 | Points |
+|---|---|---|---|---|
+| Gameplay readability | 20 | 4.5 | 4.5 | 18.0 |
+| Pixel grid and scale consistency | 15 | 4.5 | 4.5 | 13.5 |
+| Palette and colour | 15 | 5 | 5 | 15.0 |
+| Form, shading and light | 12 | 4 | 4 | 9.6 |
+| Line, edge and cluster quality | 10 | 4 | 4.5 | 9.0 |
+| Animation quality | 12 | 3.5 | 4 | 9.6 |
+| VFX and feedback | 8 | 4.5 | 4.5 | 7.2 |
+| UI integration | 8 | 4 | 4.5 | 7.2 |
+| **Total** | | **86** | | **89 / 100** |
+
+**What still separates this from 95+:**
+- **Hand-tuned clusters:** procedural shapes are clean and consistent, but a pixel artist
+  would hand-place anti-aliasing and adjust each sprite's details.
+- **Full locomotion:** enemies glide. True walk and fly cycles with squash and anticipation
+  would need hand-keyed frames.
+- **UI scale:** Silkscreen labels at 8px are on a 1px grid, an integer multiple of the art's
+  2px but not identical to it.
+- **Never seen on real hardware:** the Windows build hasn't been viewed on a real display
+  here, and Wine doesn't run in this container.

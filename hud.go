@@ -26,7 +26,7 @@ var largeText bool
 
 func monoFace(size float64) *text.GoTextFace {
 	if largeText && silkSize(size) == 8 {
-		return cachedFace(srcPixBold, 13)
+		return cachedFace(srcTiny, 16)
 	}
 	return cachedFace(srcSilk, silkSize(size))
 }

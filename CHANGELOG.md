@@ -1,5 +1,30 @@
 # Changelog
 
+## v4.1.0
+
+**Animation & Type**: the follow-up to the pixel remake.
+
+### New
+- **4-frame animation cycles for every enemy and boss:**
+  - Mites scuttle on a tripod gait.
+  - Runners and bombers flicker their engine flames.
+  - Grunt pods blink alternately.
+  - Tank lights chase around the hull.
+  - Gunners charge the barrel.
+  - Splitter pods pulse in sequence.
+  - The phaser crystal turns.
+  - The Juggernaut scrolls its treads and flares its vents.
+  - The Warden cycles its emitters.
+  - The Overlord runs chase lights around its ring.
+
+  Each frame is pre-rotated with RotSprite.
+- **One pixel-grid type system:** body text now uses **Tiny5** (SIL OFL), a strict 5px pixel
+  font with lowercase. It renders at 2x2 screen pixels per font pixel, exactly like the world
+  art. Pixelify Sans, which isn't on a pixel grid, has been removed. Large Text mode uses
+  Tiny5 too.
+- **Selective outlines:** sprite rims on the lit top-left side use a lighter metal step
+  instead of near-black, so forms read with more depth.
+
 ## v4.0.1
 
 ### Visual fixes

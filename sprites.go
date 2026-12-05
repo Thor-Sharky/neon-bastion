@@ -20,13 +20,13 @@ import (
 //go:embed assets/sprites/*.png
 var spriteFS embed.FS
 
-// Sprite is a native-resolution image plus its idle frame, emissive mask and rotations.
+// Sprite is a native-resolution image with its animation frames, emissive masks
+// and RotSprite rotations.
 type Sprite struct {
-	img, alt    *ebiten.Image   // frame A / frame B (idle pulse)
-	emi, altE   *ebiten.Image   // emissive masks (feed the bloom)
-	rot, rotB   []*ebiten.Image // RotSprite angles
-	rotE, rotBE []*ebiten.Image
-	w, h        int
+	frames, emis []*ebiten.Image   // animation frames and their emissive masks
+	rots, rotsE  [][]*ebiten.Image // per frame: rotSteps angles
+	w, h         int
+	img          *ebiten.Image // frame 0
 }
 
 const rotSteps = 32
@@ -138,32 +138,46 @@ func rotSprite(src *image.RGBA) []*ebiten.Image {
 }
 
 func loadSprite(name string, rotate bool) *Sprite {
-	a := decodePNG(name)
-	if a == nil {
-		return nil
-	}
-	s := &Sprite{img: ebiten.NewImageFromImage(a), w: a.Rect.Dx(), h: a.Rect.Dy()}
-	if e := decodePNG(name + "_e"); e != nil {
-		s.emi = ebiten.NewImageFromImage(e)
-		if rotate {
-			s.rotE = rotSprite(e)
+	var names []string
+	for f := 0; f < 8; f++ {
+		n := name + "_f" + string(rune('0'+f))
+		if _, err := spriteFS.ReadFile("assets/sprites/" + n + ".png"); err != nil {
+			break
 		}
+		names = append(names, n)
 	}
-	if rotate {
-		s.rot = rotSprite(a)
+	if len(names) == 0 {
+		names = []string{name}
 	}
-	if b := decodePNG(name + "_b"); b != nil {
-		s.alt = ebiten.NewImageFromImage(b)
-		if rotate {
-			s.rotB = rotSprite(b)
+	s := &Sprite{}
+	for _, n := range names {
+		a := decodePNG(n)
+		if a == nil {
+			return nil
 		}
-		if be := decodePNG(name + "_be"); be != nil {
-			s.altE = ebiten.NewImageFromImage(be)
+		s.w, s.h = a.Rect.Dx(), a.Rect.Dy()
+		s.frames = append(s.frames, ebiten.NewImageFromImage(a))
+		var rs []*ebiten.Image
+		if rotate {
+			rs = rotSprite(a)
+		}
+		s.rots = append(s.rots, rs)
+		en := n + "_e"
+		if len(names) > 1 {
+			en = n + "e"
+		}
+		var em *ebiten.Image
+		var re []*ebiten.Image
+		if e := decodePNG(en); e != nil {
+			em = ebiten.NewImageFromImage(e)
 			if rotate {
-				s.rotBE = rotSprite(be)
+				re = rotSprite(e)
 			}
 		}
+		s.emis = append(s.emis, em)
+		s.rotsE = append(s.rotsE, re)
 	}
+	s.img = s.frames[0]
 	return s
 }
 
@@ -209,20 +223,15 @@ func init() {
 	glowTex = ebiten.NewImageFromImage(rgba)
 }
 
-// frame picks the image for a rotation angle and idle frame.
-func (s *Sprite) frame(rot float64, alt, emissive bool) *ebiten.Image {
-	if s == nil {
+// frame picks the image for an animation frame and rotation angle.
+func (s *Sprite) frame(rot float64, fr int, emissive bool) *ebiten.Image {
+	if s == nil || len(s.frames) == 0 {
 		return nil
 	}
-	set := s.rot
-	base := s.img
-	switch {
-	case alt && emissive && s.altE != nil:
-		set, base = s.rotBE, s.altE
-	case alt && s.alt != nil:
-		set, base = s.rotB, s.alt
-	case emissive:
-		set, base = s.rotE, s.emi
+	fr = ((fr % len(s.frames)) + len(s.frames)) % len(s.frames)
+	base, set := s.frames[fr], s.rots[fr]
+	if emissive {
+		base, set = s.emis[fr], s.rotsE[fr]
 	}
 	if base == nil {
 		return nil
@@ -247,17 +256,17 @@ func pixelScale(s *Sprite, size float64) float64 {
 }
 
 // drawSpr draws a pixel sprite centred at (x,y) on the pixel grid.
-func drawSpr(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, alt bool, cs ebiten.ColorScale, blend ebiten.Blend) {
-	img := s.frame(rot, alt, false)
+func drawSpr(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, fr int, cs ebiten.ColorScale, blend ebiten.Blend) {
+	img := s.frame(rot, fr, false)
 	drawPix(dst, img, s, x, y, size, cs, blend)
 }
 
 // drawSprE draws the sprite's emissive mask (into the glow layer).
-func drawSprE(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, alt bool, a float32) {
+func drawSprE(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, fr int, a float32) {
 	if s == nil {
 		return
 	}
-	img := s.frame(rot, alt, true)
+	img := s.frame(rot, fr, true)
 	var cs ebiten.ColorScale
 	cs.ScaleAlpha(a)
 	drawPix(dst, img, s, x, y, size, cs, ebiten.BlendSourceOver)
@@ -283,8 +292,8 @@ func drawPix(dst, img *ebiten.Image, s *Sprite, x, y, size float64, cs ebiten.Co
 }
 
 // drawSprWhite draws a solid white silhouette (1-2 frame hit flash).
-func drawSprWhite(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, a float64) {
-	img := s.frame(rot, false, false)
+func drawSprWhite(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, fr int, a float64) {
+	img := s.frame(rot, fr, false)
 	if img == nil {
 		return
 	}
@@ -311,7 +320,7 @@ func drawSprShadow(dst *ebiten.Image, s *Sprite, x, y, size, rot float64) {
 	if !xf.on {
 		off = 2 * pixelScale(s, size)
 	}
-	drawSpr(dst, s, x+off, y+off*1.5, size, rot, false, cs, ebiten.BlendSourceOver)
+	drawSpr(dst, s, x+off, y+off*1.5, size, rot, 0, cs, ebiten.BlendSourceOver)
 }
 
 func plainCS() ebiten.ColorScale { return ebiten.ColorScale{} }
