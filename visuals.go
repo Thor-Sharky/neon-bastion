@@ -422,6 +422,7 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		}
 	}
 	drawSprShadow(dst, s, e.Pos.X, e.Pos.Y, 0, rot)
+	drawSprRim(dst, s, px, py, rot, alt)
 	drawSpr(dst, s, px, py, 0, rot, alt, plainCS(), ebiten.BlendSourceOver)
 	if e.SlowT > 0 && e.SlowF < 1 {
 		// frost: a palette-cyan ring with four ice pips instead of an off-palette tint

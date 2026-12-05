@@ -369,3 +369,14 @@ func cleanOrphans(img *image.RGBA) {
 		}
 	}
 }
+
+// drawSprRim draws a 1-art-pixel dark silhouette ring under a sprite so overlapping units
+// in a pack stay separate shapes instead of merging into one blob.
+func drawSprRim(dst *ebiten.Image, s *Sprite, x, y, rot float64, fr int) {
+	var cs ebiten.ColorScale
+	cs.Scale(0.04, 0.04, 0.09, 1)
+	o := 2.0
+	for _, d := range [][2]float64{{-o, 0}, {o, 0}, {0, -o}, {0, o}} {
+		drawSpr(dst, s, x+d[0], y+d[1], 0, rot, fr, cs, ebiten.BlendSourceOver)
+	}
+}

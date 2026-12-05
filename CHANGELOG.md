@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.32
+
+**Thirty-second independent review pass** (scored v4.2.31 at 81/100, tying the best). Fixes:
+- Every enemy gets a 1-art-pixel dark rim, so units overlapping in a pack stay separate shapes.
+- The runner's bank swings 3 px, so it reads at native scale.
+- The title grid drops the rows that bunched into moire at the horizon.
+
 ## v4.2.31
 
 **Polish from the thirty-first review** (scored v4.2.30 at 78.3/100). Fixes:

@@ -275,8 +275,8 @@ def grunt(f=0):
 def runner(f=0):
     c = Canvas(16, 20)
     # banking cycle: the left wing lifts while the right one dips, then they swap
-    lf = [0, 1, 2, 2, 1, 0][f % 6]
-    rf = [2, 1, 0, 0, 1, 2][f % 6]
+    lf = [0, 1, 3, 3, 1, 0][f % 6]                       # 3px swing: the bank reads at 1x
+    rf = [3, 1, 0, 0, 1, 3][f % 6]
     left = [(7, 0), (5, 7), (0, 13 - lf), (3, 15 - lf), (6, 12)]
     right = [(c.mx(x), y) for x, y in [(7, 0), (5, 7), (0, 13 - rf), (3, 15 - rf), (6, 12)]]
     c.body("poly", left + list(reversed(right)), 4)

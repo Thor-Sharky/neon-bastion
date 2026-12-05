@@ -840,6 +840,9 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 	xf = xform{on: true, s: 0.5, k: 2}
 	for i := 0; i < 14; i++ {
 		f := math.Mod(float64(i)/14+g.t*0.05, 1)
+		if f < 0.22 {
+			continue // rows bunch into moire at the horizon; let the rays carry depth there
+		}
 		y := hor + (ScreenH-hor)*f*f
 		// solid palette steps (no alpha blends): far lines dark plum, near lines brighter
 		c := color.RGBA{0x2a, 0x0a, 0x2e, 255}
