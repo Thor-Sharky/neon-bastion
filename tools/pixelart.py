@@ -38,7 +38,7 @@ PALETTE = {
     "plum":  [hx(c) for c in ["3a2c5a", "584a82", "7e6ea8", "aa9ccc", "dcd2ec"]],
     "slate": [hx(c) for c in ["2a3a4c", "40586c", "60808e", "90aab0", "cce0dc"]],
 }
-HULL = {"grunt": "rust", "bomber": "rust", "mite": "rust",
+HULL = {"grunt": "rust", "bomber": "orange", "mite": "magenta",
         "tank": "plum", "phaser": "plum",
         "runner": "slate", "splitter": "slate"}
 
@@ -745,7 +745,7 @@ def main():
                 img.save(os.path.join(OUT, name + ".png"))
                 sheet_items.append(img)
     floor().save(os.path.join(OUT, "floor.png"))
-    for tag, size, seed in (("s", 16, 3), ("l", 32, 5)):
+    for tag, size, seed in (("s", 12, 3), ("l", 24, 5)):
         for i, fr in enumerate(explosion(size, seed)):
             fr.save(os.path.join(OUT, "boom_%s_%d.png" % (tag, i)))
     if "--sheet" in sys.argv:

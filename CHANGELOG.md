@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.10
+
+**Eleventh independent review pass** (scored v4.2.9 at 73.8/100, the best so far). Fixes:
+- Bombers, the big threat, get a hot orange hull. Mites get a bright magenta hull. The red family no longer covers three enemy types.
+- Kill explosions are smaller (12 and 24 art px) and faster (0.05s frames), so a dying unit never reads as a burning live one.
+- Secondary body text is brighter, for better contrast on navy panels.
+
 ## v4.2.9
 
 **Tenth independent review pass** (scored v4.2.8 at 69/100). Fixes:

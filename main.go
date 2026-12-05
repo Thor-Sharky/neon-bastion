@@ -158,7 +158,7 @@ type Boom struct {
 	Big bool
 }
 
-const boomFrame = 0.06
+const boomFrame = 0.05
 
 // Orb is a purely visual cash pickup that flies from a kill into the cash counter.
 type Orb struct {

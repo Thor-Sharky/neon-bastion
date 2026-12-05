@@ -8,7 +8,7 @@ var (
 	colPanel2 = color.RGBA{20, 26, 52, 255}
 	colLine   = color.RGBA{40, 60, 110, 255}
 	colText   = color.RGBA{220, 230, 255, 255}
-	colDim    = color.RGBA{120, 135, 175, 255}
+	colDim    = color.RGBA{158, 166, 190, 255}
 	colGold   = color.RGBA{255, 210, 60, 255}
 	colGood   = color.RGBA{90, 255, 160, 255}
 	colBad    = color.RGBA{255, 80, 100, 255}
