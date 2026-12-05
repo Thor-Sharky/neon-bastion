@@ -496,7 +496,11 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.24 | **77.5** | Goal line fixed, elite marks and cyan improved. Crown-pip confetti, needle-like blades, cyan blades next to cyan bolts remained |
 | v4.2.25 | **76** | Elite confetti fixed, cyan mostly fixed. Blades still rendering as blobs and needles, red overload at the boss, the white aim cursor matching spawn pips remained |
 | v4.2.26 | **73.8** | Aim cursor vs spawn pips fixed, red overload mostly fixed, blades partly fixed. A reticle framing several units, boss ring stack, 1-px overdrive arcs, the cursor over hovered elites remained |
-| v4.2.27 | (fixes for all of the above) | Hitbox-sized reticle, one boss aura ring, range edge hidden during a charge, 2-px overdrive segments, cursor hidden on hover |
+| v4.2.27 | **81.1** | Reticle and overdrive arcs fixed, aim cursor mostly fixed, boss arrival improved. Remaining notes: charge ring shares orange with the overdrive arcs, ember debris looks like small units, shurikens read as "+" marks, low-amplitude in-betweens |
+
+**Where it ended.** From v4.2.13 on, the score moved up into a 72.6-81 band. The last two rounds
+scored 73.8 and 81.1. What remains is polish: one more distinct hue for the boss charge,
+debris shapes, and hand-drawn in-between frames.
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:
