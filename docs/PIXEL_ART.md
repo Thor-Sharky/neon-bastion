@@ -431,3 +431,13 @@ Palette and colour rises from 4.5 to **5**. The art total is now **about 86 / 10
 
 Score stays at **about 89 / 100**. Animation is now 4, with anticipation and smears on the
 key units. The remaining points need hand-pixelled refinement and hand-keyed locomotion.
+
+## v4.1.3 follow-up: hand cleanup
+
+Sprites were dumped as palette-letter grids and inspected pixel by pixel.
+- **Orphan pass:** an automatic orphan-pixel pass now removes shading noise from all sprites.
+- **Hand overrides:** the generator has a `HAND` table for hand-placed row fixes. The grunt's
+  lower hull was hand-cleaned so the clash between two shading layers became continuous
+  shadow bands.
+- **Extending it:** further hand refinement now has a clear workflow. Dump the grid, edit the
+  rows in `HAND`, regenerate.

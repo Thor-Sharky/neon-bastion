@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.1.3
+
+### Art cleanup
+- **Orphan-pixel cleanup** on every sprite: hull pixels left isolated by the shading passes now
+  take their neighbours' value, the standard hand-cleanup rule from pixel-art critique.
+- **Hand pixel fixes:** the generator supports hand-placed row overrides (`HAND` in
+  `tools/pixelart.py`). The grunt, the most common enemy, has its lower-hull shading
+  hand-cleaned into continuous bands.
+
 ## v4.1.2
 
 ### Animation

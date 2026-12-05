@@ -116,6 +116,24 @@ class Canvas:
                         s -= 1            # inner bottom-right corner
                     px[x, y] = M[max(1, min(7, s))] + (255,)
                     solid[y][x] = True
+        # cleanup: hull pixels that differ from all four neighbours (which agree with
+        # each other) are noise from the shading passes, so they take the neighbours' value
+        metal = set(M)
+        for _ in range(2):
+            snap = img.copy().load()
+            for y in range(1, h - 1):
+                for x in range(1, w - 1):
+                    if not solid[y][x]:
+                        continue
+                    c0 = snap[x, y][:3]
+                    if c0 not in metal:
+                        continue
+                    nb = [snap[x + 1, y], snap[x - 1, y], snap[x, y + 1], snap[x, y - 1]]
+                    if any(q[3] < 128 for q in nb):
+                        continue
+                    cols = [q[:3] for q in nb]
+                    if cols.count(cols[0]) >= 3 and cols[0] != c0 and cols[0] in metal:
+                        px[x, y] = cols[0] + (255,)
         for m, col in self.marks:
             mp = m.load()
             for y in range(h):
@@ -469,6 +487,43 @@ SPRITES = {
 }
 # sprites that get a second idle frame (accent lights pulse a ramp step)
 FRAMES = 4
+
+# Hand-placed pixel fixes, applied to every frame after rendering. Each entry replaces a
+# row with a hand-cleaned version (same legend as the debug dump: digits are metal ramp
+# steps, letters are accent ramps, '.' keeps the original pixel transparent).
+HAND = {
+    "grunt": {
+        12: ".25555544bb44443330.",   # was ".25555544bb43543330." (banding noise)
+        13: ".244444444433333330.",   # was ".243525444433423330." (two shading layers clashing)
+    },
+}
+LEGEND = {}
+
+
+def _legend():
+    if LEGEND:
+        return LEGEND
+    for i, c in enumerate(PALETTE["metal"]):
+        LEGEND[str(i)] = c
+    for name, ch in [("red", "abcde"), ("orange", "fghij"), ("gold", "klmno"), ("green", "pqrst"),
+                     ("cyan", "uvwxy"), ("violet", "ABCDE"), ("blue", "FGHIJ"), ("magenta", "KLMNO")]:
+        for i, c in enumerate(PALETTE[name]):
+            LEGEND[ch[i]] = c
+    LEGEND["W"] = PALETTE["white"][0]
+    return LEGEND
+
+
+def hand_fix(name, img):
+    fixes = HAND.get(name)
+    if not fixes:
+        return img
+    px = img.load()
+    for y, row in fixes.items():
+        for x, ch in enumerate(row):
+            if ch == ".":
+                continue
+            px[x, y] = _legend()[ch] + (255,)
+    return img
 ANIMATED = {"grunt", "runner", "tank", "gunner", "mite", "boss", "splitter", "bomber", "phaser", "juggernaut", "warden"}
 
 
@@ -620,6 +675,7 @@ def main():
                 (x0, x1, y0), lens = flames[name]
                 c.light("rect", (x0, y0, x1, y0 + lens[f] - 1), "orange" if f % 2 else "gold")
             img, emi = c.render(lift)
+            img = hand_fix(name, img)
             img.save(os.path.join(OUT, "%s_f%d.png" % (name, f)))
             emi.save(os.path.join(OUT, "%s_f%de.png" % (name, f)))
             if f == 0:
