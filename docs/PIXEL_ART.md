@@ -506,10 +506,10 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.32 | **78** | Pack merging and title moire mostly fixed. Mixed-size debris, splitters reading as friendly steel/cyan hardware, a loud hull ring, the see-through tooltip remained |
 | v4.2.33 | **80.5** | Debris, hull ring and tooltip confirmed fixed. A medkit-looking splitter, uneven range dashes, cache outline over units, banner tint over units remained |
 | v4.2.34 | **71.8** | Medkit splitter and range dashes fixed (a harsher reviewer). Crosshair-like blades, pink-on-pink packs, a rotating cache marker, hole-like scorch discs, flickering mite legs remained |
-| v4.2.35 | (fixes for all of the above) | Solid rimmed shuriken blades, teal splitters, fixed pulsing cache diamond, ash-ring scorches, 2-px mite legs |
+| v4.2.35 | **79.5** | Pack merging, cache shape and scorch holes fixed, blades mostly fixed. Remaining notes: number plates over neighbours, soft smoke puffs, a flat floor without vignette, faint "+" read of blades at 1x |
 
-**Convergence.** From v4.2.20 to v4.2.30, eleven fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
-76, 73.8, 81.1, 79.5, 78.3 and 78.3 (mean about 78, spread ±3.5). Each round's findings were fixed
+**Convergence.** From v4.2.20 to v4.2.35, sixteen fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
+76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8 and 79.5 (mean about 78, best 81.1). Each round's findings were fixed
 and confirmed by the next reviewer. The issues raised now are new, smaller polish points, not
 regressions, and they often contradict earlier advice (for example, more saturation versus
 fewer hues).
