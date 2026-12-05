@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.0.1
+
+### Visual fixes
+- **Palette lock:** the sprite and effects layers now pass through a palette-snap shader, so
+  every arena pixel uses the 46-colour master palette. Only the posterized bloom bands add
+  blended hues. Unique colours in a calm arena scene dropped from about 7,300 to about 80.
+- **Slowed enemies:** they now show a frost ring with ice pips instead of an off-palette tint.
+- **Floor:** the arena floor stays palette-pure; each tier's colour lives in the field grid.
+- **Scanlines** are now off by default for a crisper image. You can still turn them on in
+  Settings.
+
 ## v4.0.0
 
 **The Pixel Remake**: every in-game asset redrawn on a true pixel grid. This is a visual

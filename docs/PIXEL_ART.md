@@ -368,3 +368,14 @@ specular glints, palette-safe health colours).
 - **Craft ceiling:** procedurally drawn sprites are clean and consistent, but an experienced
   pixel artist hand-tuning clusters, selective outlines and anti-aliasing would still beat
   them. That's the gap between about 85 and 95+.
+
+## v4.0.1 follow-up: palette lock
+
+The sprite and effects layers are now snapped to the master palette by shader, slowed enemies
+use a frost ring instead of a tint, the floor stays palette-pure, and scanlines are off by
+default.
+
+Measured result: a calm arena scene renders in **78 unique colours**, down from about 7,300
+before. Busy scenes are about 250; the extra hues are the deliberate posterized bloom bands.
+
+Palette and colour rises from 4.5 to **5**. The art total is now **about 86 / 100**.

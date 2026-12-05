@@ -20,6 +20,26 @@ const (
 const ditherSrc = `//kage:unit pixels
 package main
 
+var Palette [64]vec4
+var Count int
+
+func snapPal(rgb vec3) vec3 {
+	best := Palette[0].rgb
+	bd := 100.0
+	for i := 0; i < 64; i++ {
+		if i >= Count {
+			break
+		}
+		d3 := rgb - Palette[i].rgb
+		d := 0.3*d3.r*d3.r + 0.59*d3.g*d3.g + 0.11*d3.b*d3.b
+		if d < bd {
+			bd = d
+			best = Palette[i].rgb
+		}
+	}
+	return best
+}
+
 func bayer2(a vec2) float {
 	a = floor(a)
 	return fract(a.x/2 + a.y*a.y*0.75)
@@ -35,13 +55,13 @@ func Fragment(dst vec4, src vec2, color vec4) vec4 {
 		return vec4(0)
 	}
 	if c.a > 0.92 {
-		return vec4(c.rgb/c.a, 1)
+		return vec4(snapPal(c.rgb/c.a), 1)
 	}
 	t := bayer4(floor(src)) * 0.6 + 0.04
 	if c.a < t {
 		return vec4(0)
 	}
-	return vec4(c.rgb/c.a, 1)
+	return vec4(snapPal(c.rgb/c.a), 1)
 }
 `
 
@@ -75,7 +95,38 @@ func Fragment(dst vec4, src vec2, color vec4) vec4 {
 }
 `
 
-var ditherShader, posterShader *ebiten.Shader
+// paletteSrc snaps every pixel of the sprite layer to the master palette.
+const paletteSrc = `//kage:unit pixels
+package main
+
+var Palette [64]vec4
+var Count int
+
+func Fragment(dst vec4, src vec2, color vec4) vec4 {
+	c := imageSrc0At(src)
+	if c.a < 0.01 {
+		return vec4(0)
+	}
+	rgb := c.rgb / c.a
+	best := Palette[0].rgb
+	bd := 100.0
+	for i := 0; i < 64; i++ {
+		if i >= Count {
+			break
+		}
+		d3 := rgb - Palette[i].rgb
+		d := 0.3*d3.r*d3.r + 0.59*d3.g*d3.g + 0.11*d3.b*d3.b
+		if d < bd {
+			bd = d
+			best = Palette[i].rgb
+		}
+	}
+	return vec4(best, 1) * c.a
+}
+`
+
+var ditherShader, posterShader, paletteShader *ebiten.Shader
+var paletteUniform []float32
 
 func init() {
 	var err error
@@ -84,6 +135,19 @@ func init() {
 	}
 	if posterShader, err = ebiten.NewShader([]byte(posterSrc)); err != nil {
 		panic(err)
+	}
+	if paletteShader, err = ebiten.NewShader([]byte(paletteSrc)); err != nil {
+		panic(err)
+	}
+	paletteUniform = make([]float32, 64*4)
+	for i, c := range masterPalette {
+		if i >= 64 {
+			break
+		}
+		paletteUniform[i*4] = float32(c.R) / 255
+		paletteUniform[i*4+1] = float32(c.G) / 255
+		paletteUniform[i*4+2] = float32(c.B) / 255
+		paletteUniform[i*4+3] = 1
 	}
 }
 
@@ -112,6 +176,9 @@ func upscale(screen, src *ebiten.Image, shader *ebiten.Shader, ox, oy float64, b
 	}
 	op := &ebiten.DrawRectShaderOptions{Blend: blend}
 	op.Images[0] = src
+	if shader == paletteShader || shader == ditherShader {
+		op.Uniforms = map[string]any{"Palette": paletteUniform, "Count": len(masterPalette)}
+	}
 	op.GeoM.Scale(2, 2)
 	op.GeoM.Translate(ox, oy)
 	b := src.Bounds()

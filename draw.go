@@ -163,14 +163,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	// ---- world, drawn on the half-resolution pixel grid ----
 	xf = worldXF()
 	if sprFloor != nil {
-		fo := &ebiten.DrawImageOptions{}
-		tc := tierDefs[w.tier].Col
-		k := float32(0.18)
-		if w.tier == 0 {
-			k = 0
-		}
-		fo.ColorScale.Scale(1-k+k*float32(tc.R)/255*1.4, 1-k+k*float32(tc.G)/255*1.4, 1-k+k*float32(tc.B)/255*1.4, 1)
-		pb.lo.DrawImage(sprFloor, fo)
+		pb.lo.DrawImage(sprFloor, nil) // palette-pure; the tier colour lives in the field grid
 	}
 	gc := colAccent
 	if w.tier > 0 {
@@ -191,7 +184,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	xf = xform{}
 
 	// ---- composite: crisp 2x upscale, dithered effects, posterized low-res bloom ----
-	upscale(screen, pb.lo, nil, ArenaX+sx, ArenaY+sy, ebiten.BlendSourceOver)
+	upscale(screen, pb.lo, paletteShader, ArenaX+sx, ArenaY+sy, ebiten.BlendSourceOver)
 	upscale(screen, pb.fx, ditherShader, ArenaX+sx, ArenaY+sy, ebiten.BlendSourceOver)
 	if g.meta.Set.Glow {
 		pb.bloom.Apply(pb.fx, pb.glow, 0.7)

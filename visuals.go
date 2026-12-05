@@ -320,11 +320,16 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		return // phaser blink flicker
 	}
 	drawSprShadow(dst, s, e.Pos.X, e.Pos.Y, 0, rot)
-	cs := plainCS()
+	drawSpr(dst, s, e.Pos.X, e.Pos.Y, 0, rot, alt, plainCS(), ebiten.BlendSourceOver)
 	if e.SlowT > 0 && e.SlowF < 1 {
-		cs.Scale(0.7, 0.85, 1.15, 1)
+		// frost: a palette-cyan ring with four ice pips instead of an off-palette tint
+		r := float64(s.w) + 4
+		ringC(dst, e.Pos.X, e.Pos.Y, r, 2, modDefs[2].Col)
+		for k := 0; k < 4; k++ {
+			a := g.t + float64(k)*math.Pi/2
+			rect(dst, e.Pos.X+math.Cos(a)*r-1, e.Pos.Y+math.Sin(a)*r-1, 2, 2, colWhite)
+		}
 	}
-	drawSpr(dst, s, e.Pos.X, e.Pos.Y, 0, rot, alt, cs, ebiten.BlendSourceOver)
 	drawSprE(glow, s, e.Pos.X, e.Pos.Y, 0, rot, alt, 0.55)
 	if e.Hit > 0.05 {
 		drawSprWhite(dst, s, e.Pos.X, e.Pos.Y, 0, rot, 1)

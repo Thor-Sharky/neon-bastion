@@ -26,7 +26,7 @@ type Settings struct {
 }
 
 func defaultSettings() Settings {
-	return Settings{Master: 0.8, Music: 0.6, Sfx: 0.8, Res: 0, VSync: true, Shake: true, DmgNums: true, Glow: true, Scan: true}
+	return Settings{Master: 0.8, Music: 0.6, Sfx: 0.8, Res: 0, VSync: true, Shake: true, DmgNums: true, Glow: true, Scan: false}
 }
 
 var resolutions = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}}
