@@ -328,7 +328,7 @@ func drawSprWhite(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, fr int,
 // drawSprShadow drops a hard 1px-offset shadow below the sprite.
 func drawSprShadow(dst *ebiten.Image, s *Sprite, x, y, size, rot float64) {
 	var cs ebiten.ColorScale
-	cs.Scale(0, 0, 0, 0.5)
+	cs.Scale(0, 0, 0, 0.3) // soft contact shadow: a dark disc read as a hole
 	off := 2.0 / math.Max(xf.s, 0.5)
 	if !xf.on {
 		off = 2 * pixelScale(s, size)

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -78,8 +79,9 @@ func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) 
 	// affix-coloured plate with a dark rim and a dark glyph: reads as "elite: <affix>",
 	// not as a white speech bubble
 	dark := color.RGBA{0x0b, 0x0a, 0x16, 255}
-	rect(dst, x0-2*cell, y0-2*cell, 11*cell, 11*cell, dark)
-	rect(dst, x0-cell, y0-cell, 9*cell, 9*cell, c)
+	cx, cy := x0+3.5*cell, y0+3.5*cell
+	fillPoly(dst, regPoly(cx, cy, 7.5*cell, -math.Pi/2, 4), dark) // diamond plate: never a chat bubble
+	fillPoly(dst, regPoly(cx, cy, 6.5*cell, -math.Pi/2, 4), c)
 	for j, row := range affixPix[aff] {
 		for i, ch := range row {
 			if ch == '#' || ch == 'o' {

@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.48
+
+**Forty-eighth independent review pass** (scored v4.2.47 at 79.3/100). Fixes:
+- Elite badges are diamond plates in the affix colour with a dark rim. The square plate read as a chat icon.
+- Bosses join the separation pass: they hold their line and small units slide off them, so nothing sits on the Juggernaut.
+- Contact shadows are softer (30%), so big hovering clusters no longer cast a hole-like blob.
+
 ## v4.2.47
 
 **Forty-seventh independent review pass** (scored v4.2.46 at 78/100). Fixes:

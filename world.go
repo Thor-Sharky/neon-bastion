@@ -1109,20 +1109,27 @@ func (w *World) separateEnemies() {
 	}
 	for i := 0; i < n; i++ {
 		a := w.enemies[i]
-		if a.Dead || a.Boss {
+		if a.Dead {
 			continue
 		}
 		for j := i + 1; j < n; j++ {
 			b := w.enemies[j]
-			if b.Dead || b.Boss {
+			if b.Dead || (a.Boss && b.Boss) {
 				continue
 			}
 			d := a.Pos.Sub(b.Pos)
 			min := spriteRadius(a) + spriteRadius(b) + 6 // the drawn footprint plus rims, big hulls included
 			if l := d.Len(); l > 0.01 && l < min {
 				push := d.Mul((min - l) / l * 0.15)
-				a.Pos = a.Pos.Add(push)
-				b.Pos = b.Pos.Sub(push)
+				switch {
+				case a.Boss: // bosses hold their line; small units slide off them
+					b.Pos = b.Pos.Sub(push.Mul(2))
+				case b.Boss:
+					a.Pos = a.Pos.Add(push.Mul(2))
+				default:
+					a.Pos = a.Pos.Add(push)
+					b.Pos = b.Pos.Sub(push)
+				}
 			}
 		}
 	}
@@ -2180,10 +2187,12 @@ var colODHot = color.RGBA{0xff, 0xe6, 0x8a, 255}
 // spriteRadius is the larger of a unit's hit size and its drawn half-width in world px.
 func spriteRadius(e *Enemy) float64 {
 	r := e.Size
-	if e.Kind >= 0 && int(e.Kind) < len(sprEnemy) {
-		if s := sprEnemy[e.Kind]; s != nil {
-			r = math.Max(r, float64(s.w)*0.9)
-		}
+	s := sprEnemy[e.Kind]
+	if e.Boss {
+		s = sprBoss[e.BossType]
+	}
+	if s != nil {
+		r = math.Max(r, float64(s.w)*0.9)
 	}
 	return r
 }
