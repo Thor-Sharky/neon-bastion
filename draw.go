@@ -301,11 +301,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		sz := float64(img.Bounds().Dx())
 		op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest}
 		op.GeoM.Translate(math.Floor((b.Pos.X+xf.ox)*xf.s-sz/2), math.Floor((b.Pos.Y+xf.oy)*xf.s-sz/2))
-		if f == 0 {
-			fx.DrawImage(img, op) // only the flash frame feeds the glow
-		} else {
-			g.spr.DrawImage(img, op)
-		}
+		g.spr.DrawImage(img, op) // every frame on the sprite layer, under the living units
 	}
 	// pickups sit under enemies so a crate never hides a unit
 	for _, c := range w.caches {

@@ -89,7 +89,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		strokePoly(dst, regPoly(x, y, R+10, t*0.2, 6), 2, alpha(modDefs[5].Col, 0.35+0.45*f), true)
 	}
 	// one segmented power ring: segments grow with the tower's power tier
-	if pt > 0 || w.odT > 0 {
+	if w.odT > 0 { // the segmented ring now only marks overdrive; at rest it read as a hull gauge
 		segs := 2 + pt*2
 		rc := tierCols[pt]
 		if w.odT > 0 {
@@ -169,6 +169,9 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 	n := int(2 * math.Pi * r / 20) // sparse: the edge, not another ring around the tower
 	for i := 0; i < n; i++ {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
+		for _, d := range []float64{-2 / r, 2 / r} { // 3-pixel dashes: a deliberate pattern, not dust
+			rect(dst, math.Round((TowerPos.X+math.Cos(a+d)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a+d)*r)/2)*2-1, 2, 2, color.RGBA{0x1a, 0x8a, 0xa8, 255})
+		}
 		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x1a, 0x8a, 0xa8, 255})
 	}
 	// (radar blips removed: they lingered as empty rings around blinking phasers)

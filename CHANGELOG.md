@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.22
+
+**Twenty-second independent review pass** (scored v4.2.21 at 77.5/100). Fixes:
+- The range edge is a ring of regular 3-pixel dashes, so it no longer blends into background dust.
+- All explosion frames draw on the sprite layer under living units, the flash frame included.
+- The segmented power ring only appears in overdrive. At rest it read as a second hull gauge.
+
 ## v4.2.21
 
 **Twenty-first independent review pass** (scored v4.2.20 at 81/100, the best so far). Fixes:

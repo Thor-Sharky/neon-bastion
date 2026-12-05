@@ -490,7 +490,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.18 | **73.8** | Rotation shredding, spawn marker, empty rings, badges and debris confirmed fixed. Banner over the boss, off-grid crit numbers, HUD widget half-covered by tooltips, flat mid-size forms remained |
 | v4.2.19 | **72.6** | Crit size, tooltip/HUD overlap and splitter form confirmed fixed. Diagonal grunt noise, cyan overload, numbers on the reticle, flat bulwark and Juggernaut remained |
 | v4.2.20 | **81** | Diagonal grunts and numbers on the reticle fixed, bulwark mostly fixed. Ring stack around the tower, bursts over units, the diagonal Juggernaut, cluster markers, low animation amplitude remained |
-| v4.2.21 | (fixes for all of the above) | Hull arc only when damaged, sparse range dots, bursts under units, 4-facing bosses, wider bracket clusters, bigger grunt motion |
+| v4.2.21 | **77.5** | Diagonal Juggernaut fixed, tower ring stack mostly fixed. Cluster clutter, flash frames over units, range dots reading as dust, the power ring at full hull remained |
+| v4.2.22 | (fixes for all of the above) | Dashed range edge, every burst frame under units, power ring only in overdrive |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:
