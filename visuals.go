@@ -189,7 +189,11 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 	// spawn warp-in
 	if e.Age < 0.4 {
 		f := e.Age / 0.4
-		ringC(dst, e.Pos.X, e.Pos.Y, e.Size*(3-2*f), 2, alpha(def.Col, 1-f))
+		rr := e.Size * (3 - 2*f)
+		for k := 0; k < 4; k++ {
+			a := float64(k) * math.Pi / 2
+			rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-2, snap2(e.Pos.Y+math.Sin(a)*rr)-2, 4, 4, def.Col)
+		}
 	}
 	// engine trail for fast movers: a few stepped pixels behind them
 	if e.Speed*e.SlowF > 70 && e.Age > 0.1 {
@@ -262,7 +266,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		}
 		if e.Shield > 0 {
 			f := e.Shield / e.MaxShield
-			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.75, -math.Pi*0.75+1.5*math.Pi*f, 2, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
+			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.67, -math.Pi*0.67+1.33*math.Pi*f, 2, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
 		}
 		lead := true
 		for _, o := range g.w.enemies {
@@ -279,7 +283,13 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		}
 	}
 	if e.Kind == EPhaser && e.Phase < 0.6 && !e.Boss {
-		ringC(dst, e.Pos.X, e.Pos.Y, e.Size*(1.5+e.Phase*2), 1.5, alpha(def.Col, 0.8))
+		// phase charge: four diagonal ticks closing in (a ring read as a strike marker)
+		rr := e.Size * (1.5 + e.Phase*2)
+		for k := 0; k < 4; k++ {
+			a := math.Pi/4 + float64(k)*math.Pi/2
+			px, py := snap2(e.Pos.X+math.Cos(a)*rr), snap2(e.Pos.Y+math.Sin(a)*rr)
+			rect(dst, px-2, py-2, 4, 4, def.Col)
+		}
 	}
 }
 

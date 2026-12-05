@@ -163,7 +163,7 @@ func (g *Game) debugUpdate() {
 	case 268:
 		pendingShot = "hub_large"
 	case 269:
-		largeText = false
+		largeText = g.meta.Set.LargeText
 		g.ov = OvHelp
 		g.scene = SceneGame
 		g.startRun(false)

@@ -541,6 +541,20 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	if y+h > ScreenH-140 { // never drop onto the bottom HUD band
 		y = g.my - h - 12
 	}
+	// keep the panel off the hovered unit: try the four corners around it
+	box := R{e.Pos.X - e.Size*2.2, e.Pos.Y - e.Size*2.2, e.Size * 4.4, e.Size * 4.4}
+	pw := tw + 28
+	overlaps := func(x, y float64) bool {
+		return x < box.X+box.W && x+pw > box.X && y < box.Y+box.H && y+h > box.Y
+	}
+	if overlaps(x, y) {
+		for _, c := range [][2]float64{{box.X + box.W + 6, box.Y}, {box.X - pw - 6, box.Y}, {box.X, box.Y - h - 6}, {box.X, box.Y + box.H + 6}} {
+			if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 {
+				x, y = c[0], c[1]
+				break
+			}
+		}
+	}
 
 	c := enemyDefs[e.Kind].Col
 	if e.Boss {

@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.16
+
+**Seventeenth independent review pass** (scored v4.2.15 at 72.7/100). Fixes:
+- Large Text is now the default, so every small label renders in the 2x pixel font. Existing saves switch over once, and the toggle stays in Settings for anyone who prefers the compact 1x labels.
+- Phaser charge and enemy warp-in show four closing pixel ticks instead of hollow rings that looked like strike markers.
+- Kill shards are filled art-pixel chips instead of hollow chevrons that looked like tiny enemies.
+- The elite shield gauge is capped at 240 degrees with a clear gap.
+- Enemy tooltips move to a free corner so they never cover the unit they describe.
+
 ## v4.2.15
 
 **Sixteenth independent review pass** (scored v4.2.14 at 75/100). Fixes:

@@ -23,10 +23,11 @@ type Settings struct {
 	Keys       map[string]int
 	LargeText  bool
 	CBPalette  bool
+	TextV2     bool // set once Large Text became the default (v4.2.16)
 }
 
 func defaultSettings() Settings {
-	return Settings{Master: 0.8, Music: 0.6, Sfx: 0.8, Res: 0, VSync: true, Shake: true, DmgNums: true, Glow: true, Scan: false}
+	return Settings{Master: 0.8, Music: 0.6, Sfx: 0.8, Res: 0, VSync: true, Shake: true, DmgNums: true, Glow: true, Scan: false, LargeText: true, TextV2: true}
 }
 
 var resolutions = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}}
@@ -204,6 +205,10 @@ func loadMeta() *Meta {
 	}
 	if m.Tier < 0 || m.Tier >= len(tierDefs) {
 		m.Tier = 0
+	}
+	if !m.Set.TextV2 {
+		// 2x labels became the default with the pixel-grid pass; older saves opt in once
+		m.Set.LargeText, m.Set.TextV2 = true, true
 	}
 	if m.Set.Res < 0 || m.Set.Res >= len(resolutions) {
 		m.Set.Res = 0

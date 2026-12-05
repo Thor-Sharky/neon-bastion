@@ -353,7 +353,10 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	for _, p := range w.parts {
 		f := p.Life / p.Max
 		if p.Shard {
-			strokePoly(fx, regPoly(p.Pos.X, p.Pos.Y, p.Size, p.Rot, 3), 2, alpha(p.Col, math.Min(1, f*1.4)), true)
+			if f > 0.25 {
+				sz := math.Max(2, math.Round(p.Size*f/2)*2)
+				rect(fx, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, lerpC(p.Col, colWhite, f*0.5))
+			}
 			continue
 		}
 		if p.Ring {
