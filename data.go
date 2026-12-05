@@ -120,7 +120,7 @@ const (
 
 var affixNames = []string{"", "HASTED", "REGENERATING", "SHIELDED", "SPLITTING"}
 var affixGlyph = []string{"", ">>", "+", "SH", "x2"}
-var affixCols = []color.RGBA{{}, {255, 230, 80, 255}, {90, 255, 140, 255}, {90, 180, 255, 255}, {255, 150, 60, 255}}
+var affixCols = []color.RGBA{{}, {255, 230, 80, 255}, {90, 255, 140, 255}, {214, 208, 200, 255}, {255, 150, 60, 255}} // shield: pale silver, outside the cyan family
 
 // Boss archetypes rotate through boss waves in a per-run shuffled order.
 const (

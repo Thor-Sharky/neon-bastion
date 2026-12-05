@@ -546,9 +546,20 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	pw := tw + 28
 	tower := R{TowerPos.X - TowerR - 24, TowerPos.Y - TowerR - 24, 2 * (TowerR + 24), 2 * (TowerR + 24)}
 	hit := func(b R, x, y float64) bool { return x < b.X+b.W && x+pw > b.X && y < b.Y+b.H && y+h > b.Y }
-	overlaps := func(x, y float64) bool { return hit(box, x, y) || hit(tower, x, y) }
+	overlaps := func(x, y float64) bool {
+		if hit(box, x, y) || hit(tower, x, y) {
+			return true
+		}
+		for _, o := range w.enemies {
+			if !o.Dead && o != e && hit(R{o.Pos.X - o.Size, o.Pos.Y - o.Size, 2 * o.Size, 2 * o.Size}, x, y) {
+				return true
+			}
+		}
+		return false
+	}
 	if overlaps(x, y) {
-		for _, c := range [][2]float64{{box.X + box.W + 6, box.Y}, {box.X - pw - 6, box.Y}, {box.X, box.Y - h - 6}, {box.X, box.Y + box.H + 6}} {
+		for _, c := range [][2]float64{{box.X + box.W + 6, box.Y}, {box.X - pw - 6, box.Y}, {box.X, box.Y - h - 6}, {box.X, box.Y + box.H + 6},
+			{box.X + box.W + 6, box.Y - h + box.H}, {box.X - pw - 6, box.Y - h + box.H}, {box.X - pw/2, box.Y - h - 6}} {
 			if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 && !overlaps(c[0], c[1]) {
 				x, y = c[0], c[1]
 				break

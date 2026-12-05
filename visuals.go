@@ -223,7 +223,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 				line(dst, e.Pos, e.Pos.Add(dir.Mul(L)), 4, colWhite)
 			}
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
-			rr := e.Size * 2.2 * (e.Tele + 0.3)
+			rr := e.Size * (1.3 + 0.5*math.Min(1, e.Tele)) // tight around the boss: the lane is the main telegraph
 			n := int(2 * math.Pi * rr / 14)
 			for i := 0; i < n; i++ {
 				a := float64(i)/float64(n)*2*math.Pi + g.t

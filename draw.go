@@ -518,10 +518,12 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 				}
 			}
 			// one slim 40px line: title plus hint, hazard ticks only on its edges
-			rect(dst, 0, y, bw, 40, color.RGBA{40, 6, 10, 110})
-			hatch(dst, 0, y, bw, 4, 14, bc)
-			hatch(dst, 0, y+36, bw, 4, 14, bc)
-			mono(dst, "WARNING // "+bossNames[bt]+" INBOUND  -  "+strings.ToUpper(bossHint[bt]), 16, ArenaW/2, y+20, bc, AlignC)
+			// a 2px rule across the arena plus a compact text plate: no band hides the lane
+			rect(dst, 0, y+12, bw, 2, bc)
+			msg := "WARNING // " + bossNames[bt] + " INBOUND  -  " + strings.ToUpper(bossHint[bt])
+			pw := snap2(monoW(msg, 16) + 24)
+			rect(dst, snap2(ArenaW/2-pw/2), y, pw, 26, color.RGBA{40, 6, 10, 230})
+			mono(dst, msg, 16, ArenaW/2, y+13, bc, AlignC)
 		} else {
 			bw := 380.0
 			x := ArenaW/2 - bw/2

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.41
+
+**Forty-first independent review pass** (scored v4.2.40 at 77.5/100). Fixes:
+- The boss warning is a 2 px rule across the arena with a compact text plate. No band hides the lane.
+- The shield affix is pale silver instead of blue, outside the cyan family of range dots and blades.
+- The Juggernaut's wind-up ring stays tight around the boss. The flashing lane is the main telegraph.
+- Enemy tooltips also steer clear of other nearby units, trying seven placements before settling.
+
 ## v4.2.40
 
 **Fortieth independent review pass** (scored v4.2.39 at 78.3/100). Fixes:
