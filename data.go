@@ -98,7 +98,7 @@ var enemyDefs = map[EnemyKind]EnemyDef{
 	ERunner: {"Runner", 8, 2, 95, 3, 9, 3, color.RGBA{110, 255, 120, 255}},
 	ETank:   {"Bulwark", 60, 8, 28, 10, 16, 4, color.RGBA{190, 110, 255, 255}},
 	EGunner: {"Gunner", 12, 3, 40, 5, 11, 5, color.RGBA{255, 200, 60, 255}},
-	ESwarm:  {"Mite", 3, 0.8, 70, 1, 6, 0, color.RGBA{255, 140, 60, 255}},
+	ESwarm:  {"Mite", 3, 0.8, 70, 1, 7, 0, color.RGBA{255, 140, 60, 255}},
 	EBoss:   {"Overlord", 260, 10, 20, 150, 30, 8, color.RGBA{255, 50, 50, 255}},
 	// splits into mites when destroyed
 	ESplitter: {"Splitter", 26, 3, 38, 6, 14, 6, color.RGBA{255, 170, 70, 255}},

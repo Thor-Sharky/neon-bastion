@@ -9,21 +9,38 @@ import (
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/colorm"
 )
 
-// Pixel-art sprites and arena floor supplied by the project owner (see assets/sprites).
+// Pixel-art sprites, drawn at native resolution on an exact grid by
+// tools/pixelart.py with one shared palette. One sprite pixel is one pixel of the
+// half-resolution arena buffer. Rotations are precomputed with RotSprite so turning
+// sprites keep clean pixel clusters instead of resampling blur.
 //
 //go:embed assets/sprites/*.png
 var spriteFS embed.FS
 
+// Sprite is a native-resolution image plus its idle frame, emissive mask and rotations.
+type Sprite struct {
+	img, alt    *ebiten.Image   // frame A / frame B (idle pulse)
+	emi, altE   *ebiten.Image   // emissive masks (feed the bloom)
+	rot, rotB   []*ebiten.Image // RotSprite angles
+	rotE, rotBE []*ebiten.Image
+	w, h        int
+}
+
+const rotSteps = 32
+
 var (
-	sprBoss                                                           = map[int]*ebiten.Image{}
-	sprEnemy                                                          = map[EnemyKind]*ebiten.Image{}
-	sprBase, sprTurret, sprCore, sprCoin, sprPlate, sprFloor, sprBolt *ebiten.Image
+	sprEnemy                                                          = map[EnemyKind]*Sprite{}
+	sprBoss                                                           = map[int]*Sprite{}
+	sprBase, sprTurret, sprCore, sprCoin, sprPlate, sprBolt, sprCache *Sprite
+	sprFloor                                                          *ebiten.Image
 	glowTex                                                           *ebiten.Image
+	sprBoom                                                           [2][6]*ebiten.Image
 )
 
-func loadSprite(name string) *ebiten.Image {
+func decodePNG(name string) *image.RGBA {
 	b, err := spriteFS.ReadFile("assets/sprites/" + name + ".png")
 	if err != nil {
 		return nil
@@ -32,33 +49,159 @@ func loadSprite(name string) *ebiten.Image {
 	if err != nil {
 		return nil
 	}
-	return ebiten.NewImageFromImage(img)
+	r := image.NewRGBA(img.Bounds())
+	for y := r.Rect.Min.Y; y < r.Rect.Max.Y; y++ {
+		for x := r.Rect.Min.X; x < r.Rect.Max.X; x++ {
+			r.Set(x, y, img.At(x, y))
+		}
+	}
+	return r
+}
+
+// scale2x doubles an image with the Scale2x rule (keeps hard pixel edges).
+func scale2x(src *image.RGBA) *image.RGBA {
+	w, h := src.Rect.Dx(), src.Rect.Dy()
+	dst := image.NewRGBA(image.Rect(0, 0, w*2, h*2))
+	at := func(x, y int) color.RGBA {
+		if x < 0 {
+			x = 0
+		}
+		if y < 0 {
+			y = 0
+		}
+		if x >= w {
+			x = w - 1
+		}
+		if y >= h {
+			y = h - 1
+		}
+		return src.RGBAAt(x, y)
+	}
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			B, D, E, F, H := at(x, y-1), at(x-1, y), at(x, y), at(x+1, y), at(x, y+1)
+			e0, e1, e2, e3 := E, E, E, E
+			if B != H && D != F {
+				if D == B {
+					e0 = D
+				}
+				if B == F {
+					e1 = F
+				}
+				if D == H {
+					e2 = D
+				}
+				if H == F {
+					e3 = F
+				}
+			}
+			dst.SetRGBA(2*x, 2*y, e0)
+			dst.SetRGBA(2*x+1, 2*y, e1)
+			dst.SetRGBA(2*x, 2*y+1, e2)
+			dst.SetRGBA(2*x+1, 2*y+1, e3)
+		}
+	}
+	return dst
+}
+
+// rotSprite precomputes rotSteps rotations of a pixel image (RotSprite-style:
+// upscale 8x with Scale2x, rotate with nearest sampling, shrink back to 1x).
+func rotSprite(src *image.RGBA) []*ebiten.Image {
+	big := scale2x(scale2x(scale2x(src)))
+	w, h := src.Rect.Dx(), src.Rect.Dy()
+	S := int(math.Ceil(math.Hypot(float64(w), float64(h)))) + 2
+	if S%2 != w%2 {
+		S++
+	}
+	out := make([]*ebiten.Image, rotSteps)
+	for k := 0; k < rotSteps; k++ {
+		a := float64(k) / rotSteps * 2 * math.Pi
+		ca, sa := math.Cos(a), math.Sin(a)
+		dst := image.NewRGBA(image.Rect(0, 0, S, S))
+		for y := 0; y < S; y++ {
+			for x := 0; x < S; x++ {
+				// centre of output pixel, rotated back into source space
+				dx := float64(x) + 0.5 - float64(S)/2
+				dy := float64(y) + 0.5 - float64(S)/2
+				sx := ca*dx + sa*dy + float64(w)/2
+				sy := -sa*dx + ca*dy + float64(h)/2
+				bx, by := int(math.Floor(sx*8)), int(math.Floor(sy*8))
+				if bx < 0 || by < 0 || bx >= w*8 || by >= h*8 {
+					continue
+				}
+				dst.SetRGBA(x, y, big.RGBAAt(bx, by))
+			}
+		}
+		out[k] = ebiten.NewImageFromImage(dst)
+	}
+	return out
+}
+
+func loadSprite(name string, rotate bool) *Sprite {
+	a := decodePNG(name)
+	if a == nil {
+		return nil
+	}
+	s := &Sprite{img: ebiten.NewImageFromImage(a), w: a.Rect.Dx(), h: a.Rect.Dy()}
+	if e := decodePNG(name + "_e"); e != nil {
+		s.emi = ebiten.NewImageFromImage(e)
+		if rotate {
+			s.rotE = rotSprite(e)
+		}
+	}
+	if rotate {
+		s.rot = rotSprite(a)
+	}
+	if b := decodePNG(name + "_b"); b != nil {
+		s.alt = ebiten.NewImageFromImage(b)
+		if rotate {
+			s.rotB = rotSprite(b)
+		}
+		if be := decodePNG(name + "_be"); be != nil {
+			s.altE = ebiten.NewImageFromImage(be)
+			if rotate {
+				s.rotBE = rotSprite(be)
+			}
+		}
+	}
+	return s
 }
 
 func init() {
 	for k, n := range map[EnemyKind]string{EGrunt: "grunt", ERunner: "runner", ETank: "tank", EGunner: "gunner", ESwarm: "mite", EBoss: "boss", ESplitter: "splitter", EBomber: "bomber", EPhaser: "phaser"} {
-		if s := loadSprite(n); s != nil {
+		if s := loadSprite(n, true); s != nil {
 			sprEnemy[k] = s
 		}
 	}
-	sprBoss[BossJuggernaut] = loadSprite("juggernaut")
-	sprBoss[BossWarden] = loadSprite("warden")
-	sprBase = loadSprite("base")
-	sprTurret = loadSprite("turret")
-	sprCore = loadSprite("core")
-	sprCoin = loadSprite("coin")
-	sprPlate = loadSprite("plate")
-	sprFloor = loadSprite("floor")
-	sprBolt = loadSprite("bolt")
+	sprBoss[BossOverlord] = sprEnemy[EBoss]
+	sprBoss[BossJuggernaut] = loadSprite("juggernaut", true)
+	sprBoss[BossWarden] = loadSprite("warden", true)
+	sprBase = loadSprite("base", false)
+	sprTurret = loadSprite("turret", true)
+	sprCore = loadSprite("core", true)
+	sprCoin = loadSprite("coin", false)
+	sprPlate = loadSprite("plate", true)
+	sprBolt = loadSprite("bolt", true)
+	sprCache = loadSprite("cache", true)
+	for i := 0; i < 6; i++ {
+		for k, tag := range []string{"s", "l"} {
+			if b := decodePNG("boom_" + tag + "_" + string(rune('0'+i))); b != nil {
+				sprBoom[k][i] = ebiten.NewImageFromImage(b)
+			}
+		}
+	}
+	if f := decodePNG("floor"); f != nil {
+		sprFloor = ebiten.NewImageFromImage(f)
+	}
 
-	// soft radial glow used for particles
+	// soft radial glow, only used for UI-space effects (title, hub)
 	const n = 64
 	rgba := image.NewRGBA(image.Rect(0, 0, n, n))
 	for y := 0; y < n; y++ {
 		for x := 0; x < n; x++ {
 			d := math.Hypot(float64(x)-n/2+0.5, float64(y)-n/2+0.5) / (n / 2)
 			a := math.Max(0, 1-d)
-			a = a * a * (3 - 2*a) // smoothstep falloff
+			a = a * a * (3 - 2*a)
 			v := uint8(255 * a)
 			rgba.SetRGBA(x, y, color.RGBA{v, v, v, v})
 		}
@@ -66,21 +209,109 @@ func init() {
 	glowTex = ebiten.NewImageFromImage(rgba)
 }
 
-// drawSprite draws img centred at (x,y) scaled to `size` pixels wide and rotated by rot.
-func drawSprite(dst, img *ebiten.Image, x, y, size, rot float64, cs ebiten.ColorScale, blend ebiten.Blend) {
+// frame picks the image for a rotation angle and idle frame.
+func (s *Sprite) frame(rot float64, alt, emissive bool) *ebiten.Image {
+	if s == nil {
+		return nil
+	}
+	set := s.rot
+	base := s.img
+	switch {
+	case alt && emissive && s.altE != nil:
+		set, base = s.rotBE, s.altE
+	case alt && s.alt != nil:
+		set, base = s.rotB, s.alt
+	case emissive:
+		set, base = s.rotE, s.emi
+	}
+	if base == nil {
+		return nil
+	}
+	if len(set) == 0 {
+		return base
+	}
+	k := int(math.Round(rot/(2*math.Pi)*rotSteps)) % rotSteps
+	if k < 0 {
+		k += rotSteps
+	}
+	return set[k]
+}
+
+// pixelScale is the whole-number scale a sprite is drawn at: 1 inside the world
+// buffer, and the nearest integer to the requested size in screen space (UI).
+func pixelScale(s *Sprite, size float64) float64 {
+	if xf.on {
+		return xf.k
+	}
+	return math.Max(1, math.Round(size/float64(s.w)))
+}
+
+// drawSpr draws a pixel sprite centred at (x,y) on the pixel grid.
+func drawSpr(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, alt bool, cs ebiten.ColorScale, blend ebiten.Blend) {
+	img := s.frame(rot, alt, false)
+	drawPix(dst, img, s, x, y, size, cs, blend)
+}
+
+// drawSprE draws the sprite's emissive mask (into the glow layer).
+func drawSprE(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, alt bool, a float32) {
+	if s == nil {
+		return
+	}
+	img := s.frame(rot, alt, true)
+	var cs ebiten.ColorScale
+	cs.ScaleAlpha(a)
+	drawPix(dst, img, s, x, y, size, cs, ebiten.BlendSourceOver)
+}
+
+func drawPix(dst, img *ebiten.Image, s *Sprite, x, y, size float64, cs ebiten.ColorScale, blend ebiten.Blend) {
 	if img == nil {
 		return
 	}
-	w := float64(img.Bounds().Dx())
-	h := float64(img.Bounds().Dy())
-	s := size / w
-	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear, Blend: blend}
-	op.GeoM.Translate(-w/2, -h/2)
-	op.GeoM.Scale(s, s)
-	op.GeoM.Rotate(rot)
-	op.GeoM.Translate(x, y)
+	sc := pixelScale(s, size)
+	w, h := float64(img.Bounds().Dx()), float64(img.Bounds().Dy())
+	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest, Blend: blend}
+	op.GeoM.Scale(sc, sc)
+	if xf.on {
+		X := math.Floor((x+xf.ox)*xf.s-w/2)*xf.k + xf.px
+		Y := math.Floor((y+xf.oy)*xf.s-h/2)*xf.k + xf.py
+		op.GeoM.Translate(X, Y)
+	} else {
+		op.GeoM.Translate(math.Floor(x-w*sc/2), math.Floor(y-h*sc/2))
+	}
 	op.ColorScale = cs
 	dst.DrawImage(img, op)
+}
+
+// drawSprWhite draws a solid white silhouette (1-2 frame hit flash).
+func drawSprWhite(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, a float64) {
+	img := s.frame(rot, false, false)
+	if img == nil {
+		return
+	}
+	w, h := float64(img.Bounds().Dx()), float64(img.Bounds().Dy())
+	var cm colorm.ColorM
+	cm.Scale(0, 0, 0, a)
+	cm.Translate(a, a, a, 0)
+	op := &colorm.DrawImageOptions{Filter: ebiten.FilterNearest}
+	sc := pixelScale(s, size)
+	op.GeoM.Scale(sc, sc)
+	if xf.on {
+		op.GeoM.Translate(math.Floor((x+xf.ox)*xf.s-w/2)*xf.k+xf.px, math.Floor((y+xf.oy)*xf.s-h/2)*xf.k+xf.py)
+	} else {
+		op.GeoM.Translate(math.Floor(x-w*sc/2), math.Floor(y-h*sc/2))
+	}
+	colorm.DrawImage(dst, img, cm, op)
+}
+
+// drawSprShadow drops a hard 1px-offset shadow below the sprite.
+func drawSprShadow(dst *ebiten.Image, s *Sprite, x, y, size, rot float64) {
+	var cs ebiten.ColorScale
+	cs.Scale(0, 0, 0, 0.5)
+	off := 2.0 / math.Max(xf.s, 0.5)
+	if !xf.on {
+		off = 2 * pixelScale(s, size)
+	}
+	drawSpr(dst, s, x+off, y+off*1.5, size, rot, false, cs, ebiten.BlendSourceOver)
 }
 
 func plainCS() ebiten.ColorScale { return ebiten.ColorScale{} }
@@ -92,13 +323,21 @@ func tintCS(c color.RGBA, a float32) ebiten.ColorScale {
 	return cs
 }
 
-// shadow draws a soft dark copy offset below the sprite for depth.
-func drawShadow(dst, img *ebiten.Image, x, y, size, rot float64) {
-	var cs ebiten.ColorScale
-	cs.Scale(0, 0, 0, 0.45)
-	drawSprite(dst, img, x+size*0.06, y+size*0.1, size*1.04, rot, cs, ebiten.BlendSourceOver)
-}
-
+// glowDot: inside the world buffer a hard-edged stepped disc (pixel style);
+// in screen space a soft glow (title and hub decoration only).
 func glowDot(dst *ebiten.Image, x, y, r float64, c color.RGBA, a float32) {
-	drawSprite(dst, glowTex, x, y, r*2, 0, tintCS(c, a), ebiten.BlendLighter)
+	if xf.on {
+		rr := r * 0.45
+		circle(dst, x, y, rr, alpha(c, float64(a)*0.5))
+		circle(dst, x, y, rr*0.5, alpha(lerpC(c, colWhite, 0.5), float64(a)))
+		return
+	}
+	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear, Blend: ebiten.BlendLighter}
+	w := float64(glowTex.Bounds().Dx())
+	s := r * 2 / w
+	op.GeoM.Translate(-w/2, -w/2)
+	op.GeoM.Scale(s, s)
+	op.GeoM.Translate(x, y)
+	op.ColorScale = tintCS(c, a)
+	dst.DrawImage(glowTex, op)
 }

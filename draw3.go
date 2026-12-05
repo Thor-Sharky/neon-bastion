@@ -78,7 +78,9 @@ func (g *Game) drawPerkCard(dst *ebiten.Image, r R, id string, idx int) {
 					if len(d.Req) == 2 {
 						off = float64(k*2-1) * 12
 					}
+					xf = xform{on: true, s: 0.5, k: 2}
 					modIcon(g.fx, md.ID, cx+off, cy, md.Col, g.t)
+					xf = xform{}
 				}
 			}
 		}
@@ -170,22 +172,6 @@ func (g *Game) drawStrike(dst *ebiten.Image) {
 		ls = 8
 	}
 	mono(dst, lbl, ls, b.X+b.W/2, b.Y+b.H/2, map[bool]color.RGBA{true: colText, false: colDim}[ready], AlignC)
-	// telegraph of an incoming strike
-	if w.strikeT > 0 {
-		p := w.strikePos
-		k := w.strikeT / 0.6
-		ringC(dst, p.X, p.Y, strikeR*(0.4+0.6*k), 2, alpha(colWhite, 0.9))
-		ringC(dst, p.X, p.Y, strikeR, 1, alpha(colCore, 0.6))
-		line(dst, Vec{p.X, ArenaY}, p, 2+6*(1-k), alpha(colCore, 0.35+0.4*(1-k)))
-	}
-	// aiming reticle at the cursor
-	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused {
-		x, y := snap(g.mx), snap(g.my)
-		ringC(dst, x, y, strikeR, 1, alpha(colCore, 0.35))
-		for _, s := range [][2]float64{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
-			rect(dst, x+s[0]*(strikeR-8)-1-math.Abs(s[1])*0, y+s[1]*(strikeR-8)-1, 3+math.Abs(s[0])*8, 3+math.Abs(s[1])*8, alpha(colCore, 0.7))
-		}
-	}
 }
 
 func boolF(b bool) float64 {
@@ -558,5 +544,27 @@ func (g *Game) drawFrames(dst *ebiten.Image) {
 		holoPanel(dst, x, y, tw, 52, 8, color.RGBA{8, 12, 30, 245}, fd.Col)
 		mono(dst, fd.Name+" FRAME", 16, x+14, y+15, colText, AlignL)
 		drawTextOutlined(dst, fd.Desc, 14, false, x+14, y+36, colDim, AlignL)
+	}
+}
+
+// drawStrikeWorld draws the strike telegraph and aiming reticle on the arena grid.
+func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
+	w := g.w
+	ready := w.StrikeReady()
+	// telegraph of an incoming strike
+	if w.strikeT > 0 {
+		p := w.strikePos
+		k := w.strikeT / 0.6
+		ringC(dst, p.X, p.Y, strikeR*(0.4+0.6*k), 2, alpha(colWhite, 0.9))
+		ringC(dst, p.X, p.Y, strikeR, 1, alpha(colCore, 0.6))
+		line(dst, Vec{p.X, ArenaY}, p, 2+6*(1-k), alpha(colCore, 0.35+0.4*(1-k)))
+	}
+	// aiming reticle at the cursor
+	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused {
+		x, y := snap(g.mx), snap(g.my)
+		ringC(dst, x, y, strikeR, 1, alpha(colCore, 0.35))
+		for _, s := range [][2]float64{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+			rect(dst, x+s[0]*(strikeR-8)-2, y+s[1]*(strikeR-8)-2, 4+math.Abs(s[0])*8, 4+math.Abs(s[1])*8, alpha(colCore, 0.8))
+		}
 	}
 }

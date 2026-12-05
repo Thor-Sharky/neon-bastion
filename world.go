@@ -100,6 +100,14 @@ type Particle struct {
 	RotV     float64
 }
 
+// Decal is a scorch mark left on the floor by a destroyed enemy.
+type Decal struct {
+	Pos       Vec
+	Life, Max float64
+	Size      float64
+	Col       color.RGBA
+}
+
 type FloatText struct {
 	Pos  Vec
 	Text string
@@ -278,6 +286,8 @@ type World struct {
 	dpsHist    [180]float64 // damage dealt per step, ring buffer (3 s)
 	dpsIdx     int
 	dpsLast    float64
+
+	decals []Decal
 
 	caches   []*Cache
 	cacheGot int
@@ -1754,6 +1764,12 @@ func (w *World) kill(e *Enemy) {
 	if e.Boss {
 		col = bossCols[e.BossType]
 	}
+	// death in phases: a 1-frame white flash, shards and sparks, then a scorch decal
+	w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.07, Max: 0.07, Size: e.Size * 1.1, Col: colWhite})
+	if len(w.decals) >= 70 {
+		w.decals = w.decals[1:]
+	}
+	w.decals = append(w.decals, Decal{Pos: e.Pos, Life: 5, Max: 5, Size: e.Size * 1.1, Col: col})
 	w.burst(e.Pos, col, int(4+e.Size*0.6), 50+e.Size*6, 2.2)
 	w.shatter(e.Pos, col, e.Size, 3+int(e.Size/4))
 	w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.25, Max: 0.25, Size: e.Size * 2.2, Col: col, Ring: true})
@@ -1923,6 +1939,16 @@ func (w *World) updateFX() {
 		}
 	}
 	w.beams = w.beams[:n]
+	n = 0
+	for i := range w.decals {
+		d := &w.decals[i]
+		d.Life -= dt
+		if d.Life > 0 {
+			w.decals[n] = *d
+			n++
+		}
+	}
+	w.decals = w.decals[:n]
 	w.shake *= 0.9
 	if w.shake < 0.1 {
 		w.shake = 0

@@ -1,5 +1,51 @@
 # Changelog
 
+## v4.0.0
+
+**The Pixel Remake**: every in-game asset redrawn on a true pixel grid. This is a visual
+rework, so it's a major version.
+
+Driven by the pixel-art research and audit in `docs/PIXEL_ART.md`. The art score went from
+47 to about 85/100.
+
+### Art
+- **All sprites redrawn** at native resolution on an exact grid from one 46-colour,
+  hue-shifted master palette:
+  - all 11 enemies and bosses
+  - the tower base, turret, core and armour plates
+  - bolts, coins and supply caches
+  - the arena floor
+- Each sprite has top-left lighting, plane shading, neon accents with pixel halos,
+  specular glints and 1px outlines. The generator is `tools/pixelart.py`.
+- Every colour in the game is snapped to the same palette.
+
+### Rendering
+- **One pixel grid:** the arena renders into a half-resolution buffer and upscales exactly
+  2x with nearest sampling. Every sprite, shape, particle and overlay snaps to it.
+- **Crisp rotation:** sprites are pre-rotated into 32 angles with RotSprite instead of being
+  resampled.
+- **Pixel effects:**
+  - ordered-dither transparency
+  - low-resolution bloom posterized into hard bands
+  - stepped particles
+
+### Animation and feedback
+- Two-frame idle pulses on every enemy; bombers blink fast.
+- A 2-frame white hit flash.
+- Six-frame pixel explosions on kills, with multi-burst boss deaths.
+- Scorch decals with embers that fade in steps.
+
+### Readability
+- The tower is decluttered to a power ring and a hull arc. Tower Frames now recolour the
+  turret's conduits instead of adding a ring.
+- Enemies are lighter than the floor and pass a greyscale check.
+- Mites are bigger than bolts.
+- The field-grid ripple is calmer.
+
+### Removed
+- The previous pseudo-pixel sprite set, which had no consistent grid and thousands of
+  colours per sprite.
+
 ## v3.7.0
 
 ### New

@@ -285,3 +285,86 @@ That's about **75–80 / 100** before any new hand-drawn art. Items 6–7, and r
 - https://github.com/Hugo-Dz/spritefusion-pixel-snapper
 - https://pvigier.github.io/2019/10/06/palette-swapping-with-shaders.html
 - https://github.com/hajimehoshi/ebiten/issues/2826
+
+---
+
+# Re-audit: v4.0.0 (the pixel remake)
+
+Every in-game asset was remade, and the renderer was rebuilt around the research above.
+
+## What changed
+
+**One grid**
+- The arena renders into a 420×336 buffer and is upscaled exactly 2x with nearest sampling.
+- A world transform in the drawing primitives snaps every shape, line, ring, particle and
+  sprite to whole buffer pixels.
+- Arena overlays drawn straight to the screen (strike reticle, damage numbers, labels) snap
+  to the same 2px grid.
+- The title-screen and hub module icons are snapped to the 2px grid too.
+
+**New art**
+- `tools/pixelart.py` draws all 18 sprites, the floor and the explosions at true native size
+  (12–64px) from **one master palette**:
+  - a 46-colour master palette, with hue-shifted ramps for metal, cyan, red, gold, green,
+    violet, orange, blue and magenta, plus white;
+  - top-left light with 1px bevels and plane shading;
+  - neon accents with one-ring dark halos and specular glints;
+  - 1px dark outlines.
+- Every colour defined in code (themes, modules, enemies, tiers, rarities, Frames) is snapped
+  to the palette at start-up.
+
+**Rotation**
+- Sprites are pre-rotated into 32 angles with RotSprite (three Scale2x passes, a nearest
+  rotate, then a 1x shrink), so turning sprites keep clean pixel clusters.
+
+**Effects**
+- The glow layer passes through a 4×4 Bayer dither shader: translucency becomes pixel
+  patterns, not gradients.
+- Bloom runs at low resolution and is posterized into three hard bands.
+- Soft glow sprites became stepped discs.
+- Floor: a quiet procedural hex-plate floor (low contrast, sparse circuit marks).
+
+**Animation and feedback**
+- Two-frame idle pulses on every enemy (bombers blink fast).
+- A 2-frame white-silhouette hit flash replaces the scale squash.
+- Six-frame pixel explosions in small and large sizes; bosses burst in four.
+- Kills leave scorch decals with embers that fade out in three hard steps.
+
+**Readability**
+- The tower's rings were cut from five or more to two: a power ring and a hull arc. The
+  Frame now recolours the turret's conduits instead of adding a ring.
+- Enemy hulls are one value step lighter than the floor, which passes a greyscale check.
+- Mites were enlarged so they're clearly bigger than bolts.
+- The field grid's excitation was toned down.
+
+**Removed**
+- The supplied pseudo-pixel sprites, with 9,000–22,000 colours each and no consistent grid.
+
+## Scores
+
+| Category | Weight | Before | After | Points |
+|---|---|---|---|---|
+| Gameplay readability | 20 | 3 | 4.5 | 18.0 |
+| Pixel grid and scale consistency | 15 | 1 | 4.5 | 13.5 |
+| Palette and colour | 15 | 2 | 4.5 | 13.5 |
+| Form, shading and light | 12 | 3 | 4 | 9.6 |
+| Line, edge and cluster quality | 10 | 2 | 4 | 8.0 |
+| Animation quality | 12 | 2 | 3.5 | 8.4 |
+| VFX and feedback | 8 | 2 | 4.5 | 7.2 |
+| UI integration | 8 | 4 | 4 | 6.4 |
+| **Total** | | **46.6** | | **84.6 / 100: on the "ship-ready" line** |
+
+Review rounds: 47 (audit) → about 76 (new pipeline and sprites) → about 83 (palette snapping,
+lighter hulls, decals, snapped icons) → about 85 (explosion sequences, plane shading,
+specular glints, palette-safe health colours).
+
+## What's left (honest)
+- **Animation:** units have two frames, not full locomotion cycles. Hand-keyed
+  4–6 frame cycles (walk bobs, thruster flames, turret charge-up) are the next step.
+- **Palette:** some runtime tints still blend off-palette, such as the slow tint, the tier
+  floor tint and HP bar colours between palette steps.
+- **UI:** the Pixelify Sans body text is a second pixel density next to Silkscreen. It's
+  acceptable for long text, but not a single-font system.
+- **Craft ceiling:** procedurally drawn sprites are clean and consistent, but an experienced
+  pixel artist hand-tuning clusters, selective outlines and anti-aliasing would still beat
+  them. That's the gap between about 85 and 95+.

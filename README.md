@@ -74,12 +74,19 @@ professional review methodology and genre research. It covers the v2.6.0 baselin
 motivated the v3 revamp, and a re-review of v3.0.0.
 
 ## Art and audio
-Pixel-art sprites and the arena floor in `assets/sprites/` were supplied by the project owner.
-The Splitter, Bomber, Phaser, Juggernaut and Warden sprites are drawn procedurally in the same
-style by `tools/gen_sprites.py`. The boss music is synthesized in `audio.go`.
-Fonts in `assets/fonts/` are Silkscreen and Pixelify Sans under the SIL Open Font License.
-The music and sound effects in `assets/audio/` were generated with ElevenLabs and are embedded
-in the executable. Any missing file falls back to built-in synthesized sounds.
+All in-game art is true pixel art on one grid:
+- **Sprites and floor:** every sprite and the arena floor are drawn at native resolution from a
+  46-colour master palette by `tools/pixelart.py`. Run `python3 tools/pixelart.py --sheet` to
+  regenerate them and write `build/sprite-sheet.png`.
+- **Rendering:** the arena is drawn into a half-resolution buffer and upscaled exactly 2x.
+  Rotations are precomputed with RotSprite, transparency is ordered-dithered, and bloom is
+  posterized.
+- **Research:** the design reasoning and audits are in `docs/PIXEL_ART.md`.
+- **Fonts:** Silkscreen and Pixelify Sans in `assets/fonts/`, under the SIL Open Font License.
+- **Audio:** the music and most sound effects in `assets/audio/` were generated with ElevenLabs.
+  The boss and menu tracks are synthesized in `audio.go`.
+
+![Sprites](build/sprite-sheet.png)
 
 ## Build from source
 Requires Go 1.22+. From any OS:

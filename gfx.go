@@ -16,6 +16,43 @@ import (
 // AA toggles anti-aliasing; disabled for dense world rendering to keep draw calls batched.
 var AA = false
 
+// xf is the world transform. While the arena is drawn it maps world coordinates
+// onto the half-resolution pixel buffer, snapping everything to whole pixels so
+// shapes, particles and sprites all share one pixel grid.
+type xform struct {
+	on     bool
+	ox, oy float64 // added before scaling
+	s      float64 // world -> art pixels
+	k      float64 // art pixel -> output pixels (1 in the buffer, 2 on screen)
+	px, py float64 // output offset
+}
+
+var xf xform
+
+// worldXF draws into the half-resolution arena buffer.
+func worldXF() xform { return xform{on: true, ox: -ArenaX, oy: -ArenaY, s: 0.5, k: 1} }
+
+// screenXF draws arena-space overlays straight onto the screen on the same 2px grid.
+func screenXF(shx, shy float64) xform {
+	return xform{on: true, ox: -ArenaX, oy: -ArenaY, s: 0.5, k: 2, px: ArenaX + shx, py: ArenaY + shy}
+}
+
+// tp maps a point; snapped to art-pixel centres for crisp strokes.
+func tp(x, y float64) (float32, float32) {
+	if !xf.on {
+		return float32(x), float32(y)
+	}
+	return float32((math.Floor((x+xf.ox)*xf.s)+0.5)*xf.k + xf.px), float32((math.Floor((y+xf.oy)*xf.s)+0.5)*xf.k + xf.py)
+}
+
+// tl maps a length (radius, width), at least `min` art pixels.
+func tl(v float64, min float64) float32 {
+	if !xf.on {
+		return float32(v)
+	}
+	return float32(math.Max(min, math.Round(v*xf.s)) * xf.k)
+}
+
 var (
 	whiteImg = ebiten.NewImage(3, 3)
 	whiteSub *ebiten.Image
@@ -107,10 +144,11 @@ func drawPath(dst *ebiten.Image, p *vector.Path, c color.Color, stroke float32) 
 func polyPath(pts []Vec, closed bool) *vector.Path {
 	p := &vector.Path{}
 	for i, v := range pts {
+		x, y := tp(v.X, v.Y)
 		if i == 0 {
-			p.MoveTo(float32(v.X), float32(v.Y))
+			p.MoveTo(x, y)
 		} else {
-			p.LineTo(float32(v.X), float32(v.Y))
+			p.LineTo(x, y)
 		}
 	}
 	if closed {
@@ -130,19 +168,29 @@ func regPoly(cx, cy, r, rot float64, sides int) []Vec {
 
 func fillPoly(dst *ebiten.Image, pts []Vec, c color.Color) { drawPath(dst, polyPath(pts, true), c, 0) }
 func strokePoly(dst *ebiten.Image, pts []Vec, w float32, c color.Color, closed bool) {
-	drawPath(dst, polyPath(pts, closed), c, w)
+	drawPath(dst, polyPath(pts, closed), c, tl(float64(w), 1))
 }
 
 func circle(dst *ebiten.Image, x, y, r float64, c color.Color) {
-	vector.DrawFilledCircle(dst, float32(x), float32(y), float32(r), c, AA)
+	X, Y := tp(x, y)
+	vector.DrawFilledCircle(dst, X, Y, tl(r, 0.5), c, AA)
 }
 func ringC(dst *ebiten.Image, x, y, r, w float64, c color.Color) {
-	vector.StrokeCircle(dst, float32(x), float32(y), float32(r), float32(w), c, AA)
+	X, Y := tp(x, y)
+	vector.StrokeCircle(dst, X, Y, tl(r, 1), tl(w, 1), c, AA)
 }
 func line(dst *ebiten.Image, a, b Vec, w float64, c color.Color) {
-	vector.StrokeLine(dst, float32(a.X), float32(a.Y), float32(b.X), float32(b.Y), float32(w), c, AA)
+	ax, ay := tp(a.X, a.Y)
+	bx, by := tp(b.X, b.Y)
+	vector.StrokeLine(dst, ax, ay, bx, by, tl(w, 1), c, AA)
 }
 func rect(dst *ebiten.Image, x, y, w, h float64, c color.Color) {
+	if xf.on {
+		X := math.Floor((x+xf.ox)*xf.s)*xf.k + xf.px
+		Y := math.Floor((y+xf.oy)*xf.s)*xf.k + xf.py
+		vector.DrawFilledRect(dst, float32(X), float32(Y), tl(w, 1), tl(h, 1), c, false)
+		return
+	}
 	vector.DrawFilledRect(dst, float32(x), float32(y), float32(w), float32(h), c, false)
 }
 
@@ -244,11 +292,13 @@ type Bloom struct {
 	half, quarter, eighth *ebiten.Image
 }
 
-func NewBloom() *Bloom {
+func NewBloom() *Bloom { return NewBloomSize(ScreenW, ScreenH) }
+
+func NewBloomSize(w, h int) *Bloom {
 	return &Bloom{
-		half:    ebiten.NewImage(ScreenW/2, ScreenH/2),
-		quarter: ebiten.NewImage(ScreenW/4, ScreenH/4),
-		eighth:  ebiten.NewImage(ScreenW/8, ScreenH/8),
+		half:    ebiten.NewImage(w/2, h/2),
+		quarter: ebiten.NewImage(w/4, h/4),
+		eighth:  ebiten.NewImage(w/8, h/8),
 	}
 }
 

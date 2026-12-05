@@ -1,0 +1,605 @@
+#!/usr/bin/env python3
+"""Neon Bastion pixel-art generator.
+
+Every in-game sprite is drawn here at its true native resolution on an exact pixel
+grid, using one shared master palette (see PALETTE). The game renders the arena into
+a half-resolution buffer, so one sprite pixel is one buffer pixel (2x2 screen pixels).
+
+Run:  python3 tools/pixelart.py            (writes assets/sprites/*.png)
+      python3 tools/pixelart.py --sheet    (also writes build/sprite-sheet.png)
+"""
+import math
+import os
+import sys
+from PIL import Image, ImageDraw
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "assets", "sprites")
+
+# ---------------------------------------------------------------- palette
+# Hue-shifted ramps: shadows lean cool/violet, highlights lean warm.
+def hx(s):
+    s = s.lstrip("#")
+    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+
+PALETTE = {
+    "metal": [hx(c) for c in ["0b0c14", "161827", "23263a", "343850", "4b5068", "6a7088", "959bb0", "c8ccd8"]],
+    "cyan":  [hx(c) for c in ["0c2a3a", "12506a", "1a8aa8", "3cc8e6", "9cf2ff"]],
+    "red":   [hx(c) for c in ["2a0a1c", "5c1230", "a8203f", "ec3a52", "ff8a8a"]],
+    "gold":  [hx(c) for c in ["3a1e08", "7a400e", "c87a14", "f4b42c", "ffe68a"]],
+    "green": [hx(c) for c in ["0a2a1a", "146040", "22a860", "5ef08a", "c6ffd0"]],
+    "violet": [hx(c) for c in ["1e0f3a", "42207a", "7a40c8", "b07cff", "e2c8ff"]],
+    "orange": [hx(c) for c in ["3a1408", "8a3010", "e0601c", "ff9a40", "ffd2a0"]],
+    "blue":  [hx(c) for c in ["0a1840", "1a3c8a", "3a78e0", "7ab8ff", "d0e8ff"]],
+    "magenta": [hx(c) for c in ["2a0a2e", "5c1660", "a8289a", "ec4ad8", "ffa8f4"]],
+    "white": [hx("ffffff")],
+}
+OUTLINE = PALETTE["metal"][0]
+M = PALETTE["metal"]
+
+# ---------------------------------------------------------------- canvas
+
+class Canvas:
+    """A native-resolution sprite. Shapes are stacked as layers; render() shades
+    each layer with a top-left light, then adds accents and a 1px outline."""
+
+    def __init__(self, w, h=None):
+        self.w, self.h = w, h or w
+        self.layers = []   # (mask, base shade index into metal)
+        self.lights = []   # (mask, ramp, glow)
+        self.marks = []    # (mask, colour) flat detail pixels (seams, rivets)
+
+    def _mask(self):
+        return Image.new("L", (self.w, self.h), 0)
+
+    def _shape(self, kind, geom):
+        m = self._mask()
+        d = ImageDraw.Draw(m)
+        if kind == "poly":
+            d.polygon(geom, fill=255)
+        elif kind == "ellipse":
+            d.ellipse(geom, fill=255)
+        elif kind == "rect":
+            d.rectangle(geom, fill=255)
+        elif kind == "line":
+            d.line(geom, fill=255, width=1)
+        elif kind == "points":
+            for p in geom:
+                d.point(p, fill=255)
+        return m
+
+    def body(self, kind, geom, shade=4):
+        self.layers.append((self._shape(kind, geom), shade))
+
+    def light(self, kind, geom, ramp, glow=True):
+        self.lights.append((self._shape(kind, geom), PALETTE[ramp], glow))
+
+    def mark(self, kind, geom, col):
+        self.marks.append((self._shape(kind, geom), col))
+
+    # mirrored helpers -------------------------------------------------
+    def mx(self, x):
+        return self.w - 1 - x
+
+    def render(self, lift=0):
+        w, h = self.w, self.h
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        emi = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        px, ep = img.load(), emi.load()
+        solid = [[False] * w for _ in range(h)]
+        for m, shade in self.layers:
+            mp = m.load()
+            bb = m.getbbox() or (0, 0, w, h)
+            bcx, bcy = (bb[0] + bb[2] - 1) / 2, (bb[1] + bb[3] - 1) / 2
+            bhw, bhh = max(1, (bb[2] - bb[0]) / 2), max(1, (bb[3] - bb[1]) / 2)
+            big = (bb[2] - bb[0]) >= 9 and (bb[3] - bb[1]) >= 9
+
+            def inside(x, y):
+                return 0 <= x < w and 0 <= y < h and mp[x, y] >= 128
+            for y in range(h):
+                for x in range(w):
+                    if mp[x, y] < 128:
+                        continue
+                    s = shade + lift
+                    if big:
+                        # plane shading: the form turns toward a top-left light
+                        tdir = (x - bcx) / bhw + (y - bcy) / bhh
+                        if tdir < -0.75:
+                            s += 1
+                        elif tdir > 0.85:
+                            s -= 1
+                    if not inside(x, y - 1) or not inside(x - 1, y):
+                        s += 1            # lit edge (top-left light)
+                    if not inside(x, y + 1) or not inside(x + 1, y):
+                        s -= 1            # shadow edge
+                    if not inside(x + 1, y + 1) and inside(x, y + 1) and inside(x + 1, y):
+                        s -= 1            # inner bottom-right corner
+                    px[x, y] = M[max(1, min(7, s))] + (255,)
+                    solid[y][x] = True
+        for m, col in self.marks:
+            mp = m.load()
+            for y in range(h):
+                for x in range(w):
+                    if mp[x, y] >= 128 and solid[y][x]:
+                        px[x, y] = col + (255,)
+        for m, ramp, glow in self.lights:
+            mp = m.load()
+
+            def lin(x, y):
+                return 0 <= x < w and 0 <= y < h and mp[x, y] >= 128
+            for y in range(h):
+                for x in range(w):
+                    if mp[x, y] < 128:
+                        continue
+                    # distance to the shape edge picks the ramp step: hot core, saturated rim
+                    d = 0
+                    while d < 4 and all(lin(x + dx, y + dy) for dx, dy in ((d + 1, 0), (-d - 1, 0), (0, d + 1), (0, -d - 1))):
+                        d += 1
+                    idx = min(len(ramp) - 1, 2 + d)
+                    if len(ramp) == 1:
+                        idx = 0
+                    c = ramp[idx]
+                    px[x, y] = c + (255,)
+                    solid[y][x] = True
+                    if glow:
+                        ep[x, y] = c + (255,)
+            bb = m.getbbox()
+            if bb and (bb[2] - bb[0]) >= 5 and (bb[3] - bb[1]) >= 5:
+                # specular glint on larger lights
+                gx = bb[0] + max(1, (bb[2] - bb[0]) // 4)
+                gy = bb[1] + max(1, (bb[3] - bb[1]) // 4)
+                if mp[gx, gy] >= 128:
+                    px[gx, gy] = PALETTE["white"][0] + (255,)
+            if glow:
+                # hand-pixel halo: one ring of the dark saturated step on hull pixels around the light
+                for y in range(h):
+                    for x in range(w):
+                        if mp[x, y] >= 128 or not solid[y][x]:
+                            continue
+                        if any(lin(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                            px[x, y] = ramp[min(1, len(ramp) - 1)] + (255,)
+        # outline
+        out = img.copy()
+        op = out.load()
+        for y in range(h):
+            for x in range(w):
+                if solid[y][x]:
+                    continue
+                if any(0 <= x + dx < w and 0 <= y + dy < h and solid[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    op[x, y] = OUTLINE + (255,)
+        return out, emi
+
+
+def mirror_pts(c, pts):
+    return [(c.mx(x), y) for x, y in pts]
+
+
+def poly_sym(c, half, shade=4):
+    """half: points on the left side (x <= centre), listed top to bottom."""
+    pts = half + list(reversed(mirror_pts(c, half)))
+    c.body("poly", pts, shade)
+
+# ---------------------------------------------------------------- sprites
+# All sprites face UP (toward -y); the game rotates them on load (RotSprite).
+
+def grunt():
+    c = Canvas(20)
+    for (x, y) in [(2, 9), (14, 9)]:                 # side thruster pods
+        c.body("rect", (x, y - 3, x + 3, y + 4), 3)
+        c.light("rect", (x + 1, y - 2, x + 2, y - 1), "red")
+    c.body("ellipse", (3, 2, 16, 17), 4)             # hull
+    c.body("ellipse", (6, 5, 13, 14), 3)             # inner ring
+    c.light("ellipse", (7, 6, 12, 11), "red")        # eye
+    c.light("rect", (9, 0, 10, 3), "red")            # sensor fin
+    c.mark("points", [(5, 13), (14, 13), (9, 16), (10, 16)], M[2])
+    return c
+
+
+def runner():
+    c = Canvas(16)
+    poly_sym(c, [(7, 0), (5, 7), (0, 13), (3, 15), (6, 12)], 4)
+    c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
+    c.light("line", [(4, 9), (1, 13)], "green", False)
+    c.light("line", [(11, 9), (14, 13)], "green", False)
+    c.light("rect", (7, 12, 8, 15), "green")         # engine
+    c.light("rect", (7, 5, 8, 6), "green")
+    return c
+
+
+def tank():
+    c = Canvas(28)
+    c.body("rect", (1, 1, 26, 26), 3)
+    c.body("rect", (4, 4, 23, 23), 4)
+    c.body("rect", (8, 8, 19, 19), 3)
+    for i in range(4):                               # corner armour blocks
+        x = 2 if i % 2 == 0 else 20
+        y = 2 if i < 2 else 20
+        c.body("rect", (x, y, x + 5, y + 5), 5)
+    c.light("rect", (12, 1, 15, 3), "violet")
+    c.light("rect", (12, 24, 15, 26), "violet")
+    c.light("rect", (1, 12, 3, 15), "violet")
+    c.light("rect", (24, 12, 26, 15), "violet")
+    c.light("rect", (11, 11, 16, 16), "violet")
+    c.mark("line", [(8, 13), (19, 13)], M[2])
+    return c
+
+
+def gunner():
+    c = Canvas(20)
+    pts = [(10 + 9 * math.cos(math.radians(a)), 11 + 9 * math.sin(math.radians(a))) for a in range(-90, 270, 72)]
+    c.body("poly", pts, 4)
+    c.body("rect", (9, 0, 10, 8), 5)                 # barrel
+    c.body("ellipse", (5, 6, 14, 15), 3)
+    c.light("ellipse", (7, 8, 12, 13), "gold")
+    c.light("rect", (9, 0, 10, 1), "gold", False)
+    c.light("points", [(3, 15), (16, 15)], "gold")
+    return c
+
+
+def mite():
+    c = Canvas(14)
+    for s in (-1, 1):                                # three pairs of bent legs
+        for k, y in enumerate((4, 7, 10)):
+            x0 = 7 + s * 2
+            xm = 7 + s * 4
+            x1 = 7 + s * 6
+            c.body("line", [(x0, y), (xm, y - 1)], 3)
+            c.body("line", [(xm, y - 1), (x1, y + (k - 1))], 3)
+    c.body("ellipse", (4, 2, 9, 12), 4)
+    c.body("ellipse", (5, 0, 8, 4), 5)               # head
+    c.light("rect", (6, 1, 7, 2), "orange")
+    c.light("points", [(6, 7), (7, 8), (6, 9)], "orange", False)
+    return c
+
+
+def overlord():
+    c = Canvas(52)
+    cx = cy = 25.5
+    spikes = []
+    for i in range(8):
+        a = math.radians(i * 45 - 90)
+        b1 = math.radians(i * 45 - 90 - 12)
+        b2 = math.radians(i * 45 - 90 + 12)
+        spikes.append([(cx + 17 * math.cos(b1), cy + 17 * math.sin(b1)), (cx + 25 * math.cos(a), cy + 25 * math.sin(a)), (cx + 17 * math.cos(b2), cy + 17 * math.sin(b2))])
+    for s in spikes:
+        c.body("poly", s, 3)
+    oct_ = [(cx + 20 * math.cos(math.radians(i * 45 - 67.5)), cy + 20 * math.sin(math.radians(i * 45 - 67.5))) for i in range(8)]
+    c.body("poly", oct_, 4)
+    c.body("ellipse", (12, 12, 39, 39), 3)
+    c.body("ellipse", (16, 16, 35, 35), 5)
+    c.light("ellipse", (19, 19, 32, 32), "red")
+    for i in range(8):
+        a = math.radians(i * 45 - 90)
+        x, y = cx + 15 * math.cos(a), cy + 15 * math.sin(a)
+        c.light("rect", (round(x) - 1, round(y) - 1, round(x), round(y)), "red", False)
+    c.mark("points", [(int(cx + 22 * math.cos(math.radians(i * 45 - 67.5))), int(cy + 22 * math.sin(math.radians(i * 45 - 67.5)))) for i in range(8)], M[6])
+    return c
+
+
+def splitter():
+    c = Canvas(24)
+    pods = [(12, 6), (6, 16), (18, 16)]
+    c.body("poly", [(12, 9), (16, 15), (8, 15)], 3)
+    for x, y in pods:
+        c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 4)
+        c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 3)
+        c.light("ellipse", (x - 1, y - 1, x + 1, y + 1), "gold")
+    c.light("rect", (11, 12, 12, 13), "gold")
+    c.mark("line", [(9, 10), (8, 12)], M[1])
+    c.mark("line", [(14, 10), (15, 12)], M[1])
+    return c
+
+
+def bomber():
+    c = Canvas(18)
+    poly_sym(c, [(8, 0), (5, 8), (0, 13), (2, 16), (6, 14)], 4)
+    c.body("ellipse", (5, 7, 12, 14), 3)
+    c.light("ellipse", (6, 8, 11, 13), "red")
+    c.light("rect", (6, 15, 11, 15), "gold", False)
+    c.light("rect", (8, 1, 9, 3), "orange")
+    return c
+
+
+def phaser():
+    c = Canvas(20)
+    for ang in (45, 135, 225, 315):
+        a = math.radians(ang)
+        b = math.radians(ang + 25)
+        d = math.radians(ang - 25)
+        c.body("poly", [(10 + 4 * math.cos(d), 10 + 4 * math.sin(d)), (10 + 10 * math.cos(a), 10 + 10 * math.sin(a)), (10 + 4 * math.cos(b), 10 + 4 * math.sin(b))], 4)
+        c.light("points", [(round(10 + 8 * math.cos(a)), round(10 + 8 * math.sin(a)))], "violet")
+    c.body("poly", [(10, 0), (13, 6), (7, 6)], 5)
+    c.body("ellipse", (5, 5, 14, 14), 3)
+    c.light("poly", [(10, 6), (13, 10), (10, 13), (7, 10)], "violet")
+    return c
+
+
+def juggernaut():
+    c = Canvas(52)
+    c.body("rect", (2, 12, 11, 50), 2)               # treads
+    c.body("rect", (40, 12, 49, 50), 2)
+    for y in range(14, 50, 4):
+        c.mark("line", [(3, y), (10, y)], M[1])
+        c.mark("line", [(41, y), (48, y)], M[1])
+    poly_sym(c, [(25, 1), (12, 16), (12, 48)], 4)    # hull with wedge prow
+    c.body("poly", [(25, 4), (37, 16), (25, 22), (14, 16)], 5)
+    c.body("rect", (17, 26, 34, 44), 3)
+    c.light("ellipse", (21, 30, 30, 39), "orange")
+    c.light("rect", (15, 28, 15, 42), "orange", False)
+    c.light("rect", (36, 28, 36, 42), "orange", False)
+    c.light("poly", [(25, 2), (27, 7), (23, 7)], "gold")
+    c.light("rect", (19, 46, 22, 47), "orange")
+    c.light("rect", (29, 46, 32, 47), "orange")
+    return c
+
+
+def warden():
+    c = Canvas(52)
+    cx = cy = 25.5
+    hexp = [(cx + 24 * math.cos(math.radians(60 * i - 90)), cy + 24 * math.sin(math.radians(60 * i - 90))) for i in range(6)]
+    c.body("poly", hexp, 3)
+    for i in range(6):
+        a0, a1 = math.radians(60 * i - 90 + 5), math.radians(60 * i - 30 - 5)
+        p = [(cx + 10 * math.cos(a0), cy + 10 * math.sin(a0)), (cx + 21 * math.cos(a0), cy + 21 * math.sin(a0)),
+             (cx + 21 * math.cos(a1), cy + 21 * math.sin(a1)), (cx + 10 * math.cos(a1), cy + 10 * math.sin(a1))]
+        c.body("poly", p, 4 + i % 2)
+    for x, y in hexp:
+        c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 5)
+        c.light("rect", (round(x) - 1, round(y) - 1, round(x), round(y)), "blue")
+    c.body("ellipse", (15, 15, 36, 36), 2)
+    c.light("ellipse", (18, 18, 33, 33), "blue")
+    return c
+
+
+def tower_base():
+    c = Canvas(64)
+    cx = cy = 31.5
+    hexp = [(cx + 31 * math.cos(math.radians(60 * i - 90)), cy + 31 * math.sin(math.radians(60 * i - 90))) for i in range(6)]
+    c.body("poly", hexp, 2)
+    hex2 = [(cx + 26 * math.cos(math.radians(60 * i - 90)), cy + 26 * math.sin(math.radians(60 * i - 90))) for i in range(6)]
+    c.body("poly", hex2, 3)
+    for i in range(6):                               # armour panels
+        a0, a1 = math.radians(60 * i - 90 + 7), math.radians(60 * i - 30 - 7)
+        p = [(cx + 16 * math.cos(a0), cy + 16 * math.sin(a0)), (cx + 25 * math.cos(a0), cy + 25 * math.sin(a0)),
+             (cx + 25 * math.cos(a1), cy + 25 * math.sin(a1)), (cx + 16 * math.cos(a1), cy + 16 * math.sin(a1))]
+        c.body("poly", p, 4)
+    for i in range(6):                               # conduit lights between panels
+        a = math.radians(60 * i - 60)
+        x, y = cx + 21 * math.cos(a), cy + 21 * math.sin(a)
+        c.light("rect", (round(x) - 1, round(y) - 1, round(x), round(y)), "cyan")
+    for (x, y) in hexp:
+        c.mark("points", [(round(x + (cx - x) * 0.12), round(y + (cy - y) * 0.12))], M[6])
+    c.body("ellipse", (15, 15, 48, 48), 2)
+    return c
+
+
+def core():
+    c = Canvas(28)
+    c.body("poly", [(14, 1), (26, 14), (14, 26), (1, 14)], 3)
+    c.light("poly", [(14, 4), (23, 14), (14, 23), (4, 14)], "cyan")
+    c.light("rect", (13, 9, 14, 18), "white", False)
+    c.light("rect", (9, 13, 18, 14), "white", False)
+    return c
+
+
+def turret():
+    c = Canvas(44)
+    c.body("rect", (12, 2, 17, 26), 4)               # twin barrels
+    c.body("rect", (26, 2, 31, 26), 4)
+    c.body("rect", (11, 0, 18, 3), 5)                # muzzle brakes
+    c.body("rect", (25, 0, 32, 3), 5)
+    c.light("rect", (14, 5, 15, 22), "cyan", False)
+    c.light("rect", (28, 5, 29, 22), "cyan", False)
+    poly_sym(c, [(15, 18), (6, 26), (6, 36), (14, 42)], 4)  # turret body
+    c.body("ellipse", (12, 22, 31, 41), 3)
+    c.body("ellipse", (16, 26, 27, 37), 5)
+    c.light("ellipse", (19, 29, 24, 34), "cyan")
+    c.light("points", [(8, 31), (35, 31)], "cyan")
+    c.mark("line", [(10, 39), (14, 41)], M[2])
+    c.mark("line", [(33, 39), (29, 41)], M[2])
+    return c
+
+
+def plate():
+    c = Canvas(14, 8)
+    c.body("poly", [(1, 0), (12, 0), (13, 3), (11, 7), (2, 7), (0, 3)], 4)
+    c.light("rect", (5, 2, 8, 3), "cyan")
+    return c
+
+
+def coin():
+    c = Canvas(9)
+    c.body("ellipse", (0, 0, 8, 8), 3)
+    c.light("ellipse", (1, 1, 7, 7), "gold")
+    c.mark("rect", (4, 2, 4, 6), PALETTE["gold"][1])
+    return c
+
+
+def bolt():
+    c = Canvas(6, 12)
+    c.light("poly", [(2, 0), (3, 0), (5, 6), (3, 11), (2, 11), (0, 6)], "cyan")
+    return c
+
+
+def cache():
+    c = Canvas(16)
+    c.body("rect", (1, 2, 14, 14), 4)
+    c.body("rect", (3, 4, 12, 12), 3)
+    c.light("rect", (1, 7, 14, 8), "gold", False)
+    c.light("rect", (7, 4, 8, 12), "gold")
+    c.mark("points", [(2, 3), (13, 3), (2, 13), (13, 13)], M[7])
+    return c
+
+
+SPRITES = {
+    "grunt": grunt, "runner": runner, "tank": tank, "gunner": gunner, "mite": mite,
+    "boss": overlord, "splitter": splitter, "bomber": bomber, "phaser": phaser,
+    "juggernaut": juggernaut, "warden": warden,
+    "base": tower_base, "core": core, "turret": turret, "plate": plate,
+    "coin": coin, "bolt": bolt, "cache": cache,
+}
+# sprites that get a second idle frame (accent lights pulse a ramp step)
+ANIMATED = {"grunt", "runner", "tank", "gunner", "mite", "boss", "splitter", "bomber", "phaser", "juggernaut", "warden"}
+
+
+def dim_frame(c):
+    """Frame B: accents drop one ramp step (a 2-frame idle pulse)."""
+    for i, (m, ramp, glow) in enumerate(c.lights):
+        if len(ramp) > 2:
+            c.lights[i] = (m, ramp[:-1], glow)
+    return c
+
+
+# ---------------------------------------------------------------- floor
+
+def floor():
+    """Quiet hex-plate floor for the 420x336 arena buffer: low contrast so actors pop."""
+    W, H = 420, 336
+    img = Image.new("RGBA", (W, H), M[1] + (255,))
+    px = img.load()
+    R = 16                      # hex radius (pointy-top), in buffer pixels
+    hw = math.sqrt(3) * R
+    rows = int(H / (1.5 * R)) + 3
+    cols = int(W / hw) + 3
+    import random
+    rnd = random.Random(7)
+    centres = []
+    for r in range(-1, rows):
+        for q in range(-1, cols):
+            x = q * hw + (r % 2) * hw / 2
+            y = r * 1.5 * R
+            centres.append((x, y, rnd.random()))
+    # assign every pixel to its nearest hex centre (Voronoi == hex grid)
+    near = {}
+    for y in range(H):
+        for x in range(W):
+            best, bd, b2 = None, 1e9, 1e9
+            cyi = int(y / (1.5 * R)) + 1
+            for (cx, cy, v) in centres:
+                if abs(cy - y) > 2 * R or abs(cx - x) > 2 * R:
+                    continue
+                d = (cx - x) ** 2 + (cy - y) ** 2
+                if d < bd:
+                    b2, bd, best = bd, d, (cx, cy, v)
+                elif d < b2:
+                    b2 = d
+            edge = math.sqrt(b2) - math.sqrt(bd)
+            cx, cy, v = best
+            if edge < 1.2:
+                col = M[0]                       # seam
+            elif edge < 2.2:
+                # bevel: lit on the top-left side of each plate
+                col = M[2] if (x - cx) + (y - cy) < 0 else M[1]
+            else:
+                col = M[1] if v < 0.8 else M[2]   # a few slightly lighter plates
+            px[x, y] = col + (255,)
+    # sparse circuit marks in dim cyan so the floor has texture, not noise
+    cdim = PALETTE["cyan"][0]
+    for (cx, cy, v) in centres:
+        if v > 0.93 and 0 <= cx < W and 0 <= cy < H:
+            for k in range(-3, 4):
+                xx, yy = int(cx + k), int(cy)
+                if 0 <= xx < W and 0 <= yy < H:
+                    px[xx, yy] = cdim + (255,)
+    return img
+
+
+def explosion(size, seed):
+    """Six-frame explosion: flash -> fireball -> breakup -> smoke -> fade."""
+    import random
+    rnd = random.Random(seed)
+    frames = []
+    cx = cy = (size - 1) / 2
+    blobs = [(rnd.uniform(-0.3, 0.3) * size, rnd.uniform(-0.3, 0.3) * size, rnd.uniform(0.18, 0.3) * size) for _ in range(5)]
+    W = PALETTE["white"][0]
+    G, O, R, Mt = PALETTE["gold"], PALETTE["orange"], PALETTE["red"], PALETTE["metal"]
+    for f in range(6):
+        img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        px = img.load()
+        for y in range(size):
+            for x in range(size):
+                d = math.hypot(x - cx, y - cy) / (size / 2)
+                # union of blobs that drift outward as the frame advances
+                bd = 9
+                for (bx, by, br) in blobs:
+                    grow = [0.7, 0.95, 1.05, 1.0, 0.8, 0.6][f]
+                    ex = cx + bx * (1 + f * 0.15)
+                    ey = cy + by * (1 + f * 0.15) - f * size * 0.03
+                    bd = min(bd, math.hypot(x - ex, y - ey) / (br * grow))
+                col = None
+                if f == 0:
+                    if d < 0.35:
+                        col = W
+                    elif d < 0.5:
+                        col = G[4]
+                elif f == 1:
+                    if bd < 0.45:
+                        col = W
+                    elif bd < 0.75:
+                        col = G[4]
+                    elif bd < 1.0:
+                        col = G[3]
+                    elif d < 0.95 and abs(d - 0.85) < 0.06:
+                        col = O[3]
+                elif f == 2:
+                    if bd < 0.4:
+                        col = G[4]
+                    elif bd < 0.7:
+                        col = O[3]
+                    elif bd < 1.0:
+                        col = O[2]
+                elif f == 3:
+                    if bd < 0.35:
+                        col = O[3]
+                    elif bd < 0.65:
+                        col = R[3]
+                    elif bd < 0.95:
+                        col = Mt[3] if (x + y) % 2 == 0 else R[1]
+                elif f == 4:
+                    if bd < 0.3 and rnd.random() < 0.5:
+                        col = O[2]
+                    elif bd < 0.85:
+                        col = Mt[3]
+                    elif bd < 1.0:
+                        col = Mt[2]
+                else:
+                    if bd < 0.9 and (x + y) % 2 == 0:
+                        col = Mt[2]
+                if col:
+                    px[x, y] = col + (255,)
+        frames.append(img)
+    return frames
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    sheet_items = []
+    for name, fn in SPRITES.items():
+        lift = 1 if name in ANIMATED else 0   # enemies a step lighter so they pop off the floor
+        img, emi = fn().render(lift)
+        img.save(os.path.join(OUT, name + ".png"))
+        emi.save(os.path.join(OUT, name + "_e.png"))
+        sheet_items.append(img)
+        if name in ANIMATED:
+            b, eb = dim_frame(fn()).render(lift)
+            b.save(os.path.join(OUT, name + "_b.png"))
+            eb.save(os.path.join(OUT, name + "_be.png"))
+    floor().save(os.path.join(OUT, "floor.png"))
+    for tag, size, seed in (("s", 16, 3), ("l", 32, 5)):
+        for i, fr in enumerate(explosion(size, seed)):
+            fr.save(os.path.join(OUT, "boom_%s_%d.png" % (tag, i)))
+    if "--sheet" in sys.argv:
+        scale = 4
+        wsum = sum(i.width * scale + 8 for i in sheet_items)
+        hmax = max(i.height for i in sheet_items) * scale
+        sheet = Image.new("RGBA", (wsum, hmax + 8), M[1] + (255,))
+        x = 4
+        for i in sheet_items:
+            sheet.paste(i.resize((i.width * scale, i.height * scale), Image.NEAREST), (x, 4), i.resize((i.width * scale, i.height * scale), Image.NEAREST))
+            x += i.width * scale + 8
+        sheet.save(os.path.join(ROOT, "build", "sprite-sheet.png"))
+        sheet.save("/tmp/claude-0/-home-user/efb14e0d-def6-594a-bafa-87e958f2959a/scratchpad/sheet.png")
+
+
+if __name__ == "__main__":
+    main()

@@ -81,6 +81,8 @@ type Game struct {
 	lastWave  int
 	setPage   int // 0 settings, 1 controls
 	pad       Pad
+	pix       *PixelBuffers
+	booms     []Boom
 	wipeOpen  bool
 	wipeHold  float64
 	padMenu   bool
@@ -144,6 +146,15 @@ func (g *Game) updateMilestoneBanner() {
 	}
 }
 
+// Boom is a playing explosion animation (purely visual).
+type Boom struct {
+	Pos Vec
+	T   float64
+	Big bool
+}
+
+const boomFrame = 0.06
+
 // Orb is a purely visual cash pickup that flies from a kill into the cash counter.
 type Orb struct {
 	Pos, Vel Vec
@@ -162,12 +173,19 @@ func (g *Game) consumeEvents() {
 			g.grid.Impulse(ev.Pos, 22, 46)
 		case EvKill:
 			g.grid.Impulse(ev.Pos, 50+ev.Mag*4, 60+ev.Mag*3)
+			if len(g.booms) < 60 {
+				g.booms = append(g.booms, Boom{Pos: ev.Pos, Big: ev.Mag >= 14})
+			}
 		case EvBlast:
 			g.grid.Impulse(ev.Pos, 160*ev.Mag, 110*ev.Mag)
 		case EvPull:
 			g.grid.Impulse(ev.Pos, -14, 170)
 		case EvBossDie:
 			g.grid.Impulse(ev.Pos, 520*ev.Mag, 320)
+			for k := 0; k < 4; k++ {
+				a := rand.Float64() * 2 * math.Pi
+				g.booms = append(g.booms, Boom{Pos: ev.Pos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(24)), Big: true, T: -float64(k) * 0.08})
+			}
 			g.hitstop = 7
 			g.flash = 0.5
 		case EvHurt:
@@ -184,6 +202,15 @@ func (g *Game) consumeEvents() {
 }
 
 func (g *Game) updateVisuals() {
+	nb := 0
+	for _, b := range g.booms {
+		b.T += 1.0 / 60
+		if b.T < boomFrame*6 {
+			g.booms[nb] = b
+			nb++
+		}
+	}
+	g.booms = g.booms[:nb]
 	const fdt = 1.0 / 60
 	g.grid.Update()
 	n := 0
@@ -227,6 +254,7 @@ func (g *Game) updateVisuals() {
 func NewGame() *Game {
 	g := &Game{meta: loadMeta(), fx: ebiten.NewImage(ScreenW, ScreenH), spr: ebiten.NewImage(ScreenW, ScreenH), bloom: NewBloom(), ovl: makeOverlays(), buyN: 1, drag: -1}
 	g.snd = NewSound(true, true)
+	g.pix = newPixelBuffers()
 	for i := 0; i < 90; i++ {
 		g.bgStars = append(g.bgStars, Vec{rand.Float64() * ScreenW, rand.Float64() * ScreenH})
 	}
@@ -268,6 +296,7 @@ func (g *Game) startRun(resume bool) {
 	g.lastSaveW = g.w.wave
 	g.grid = NewFieldGrid()
 	g.orbs = nil
+	g.booms = nil
 	g.cashShown = g.w.cash
 	if g.meta.Speed > g.meta.MaxSpeed() {
 		g.meta.Speed = 1

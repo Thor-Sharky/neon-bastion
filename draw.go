@@ -150,27 +150,28 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	w := g.w
 	sx, sy := 0.0, 0.0
 	if w.shake > 0 && g.meta.Set.Shake {
-		sx = (math.Sin(g.t*91) + math.Sin(g.t*53)) * w.shake * 0.5
-		sy = (math.Cos(g.t*77) + math.Sin(g.t*61)) * w.shake * 0.5
+		sx = snapShake((math.Sin(g.t*91) + math.Sin(g.t*53)) * w.shake * 0.5)
+		sy = snapShake((math.Cos(g.t*77) + math.Sin(g.t*61)) * w.shake * 0.5)
 	}
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(sx, sy)
-	screen.DrawImage(arenaBG, op)
+	screen.Fill(colBG)
+	pb := g.pix
+	pb.lo.Clear()
+	pb.fx.Clear()
+	pb.glow.Clear()
+	AA = false
+
+	// ---- world, drawn on the half-resolution pixel grid ----
+	xf = worldXF()
 	if sprFloor != nil {
 		fo := &ebiten.DrawImageOptions{}
-		fo.GeoM.Translate(ArenaX+sx, ArenaY+sy)
-		// each tier tints the arena floor toward its own colour
 		tc := tierDefs[w.tier].Col
-		k := float32(0.14)
+		k := float32(0.18)
 		if w.tier == 0 {
 			k = 0
 		}
-		fo.ColorScale.Scale(0.5*(1-k)+k*float32(tc.R)/255*0.9, 0.5*(1-k)+k*float32(tc.G)/255*0.9, 0.58*(1-k)+k*float32(tc.B)/255*0.9, 1)
-		screen.DrawImage(sprFloor, fo)
+		fo.ColorScale.Scale(1-k+k*float32(tc.R)/255*1.4, 1-k+k*float32(tc.G)/255*1.4, 1-k+k*float32(tc.B)/255*1.4, 1)
+		pb.lo.DrawImage(sprFloor, fo)
 	}
-
-	g.fx.Clear()
-	AA = false
 	gc := colAccent
 	if w.tier > 0 {
 		gc = lerpC(colAccent, tierDefs[w.tier].Col, 0.55)
@@ -178,35 +179,42 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	if w.bossAlive() {
 		gc = lerpC(colAccent, colBad, 0.55+0.25*math.Sin(g.t*3))
 	}
-	g.grid.Draw(screen, g.fx, gc, Vec{}, g.t)
-	g.drawRangeField(screen, w)
-	g.spr.Clear()
-	g.drawWorld(g.fx, w)
-	AA = false
-	screen.DrawImage(g.spr, op)
-	screen.DrawImage(g.fx, op)
-	g.glow(g.fx, screen, 1.0)
+	g.grid.Draw(pb.lo, pb.fx, gc, Vec{}, g.t)
+	g.drawRangeField(pb.lo, w)
+	g.spr = pb.lo
+	g.drawWorld(pb.fx, w)
+	g.drawLock(pb.lo, w)
+	for _, e := range w.enemies {
+		g.drawEnemyHP(pb.lo, e)
+	}
+	g.drawThreats(pb.fx, w)
+	xf = xform{}
 
-	g.drawLock(screen, w)
-	g.drawThreats(screen, w)
+	// ---- composite: crisp 2x upscale, dithered effects, posterized low-res bloom ----
+	upscale(screen, pb.lo, nil, ArenaX+sx, ArenaY+sy, ebiten.BlendSourceOver)
+	upscale(screen, pb.fx, ditherShader, ArenaX+sx, ArenaY+sy, ebiten.BlendSourceOver)
+	if g.meta.Set.Glow {
+		pb.bloom.Apply(pb.fx, pb.glow, 0.7)
+		upscale(screen, pb.glow, posterShader, ArenaX+sx, ArenaY+sy, ebiten.BlendLighter)
+	}
+
+	// arena overlays on the same 2px grid
+	xf = screenXF(sx, sy)
+	g.drawStrikeWorld(screen)
+	xf = xform{}
 	for _, c := range w.caches {
-		mono(screen, "SUPPLY CACHE", 8, c.Pos.X, c.Pos.Y-cacheR-14, cacheCol, AlignC)
+		mono(screen, "SUPPLY CACHE", 8, snap2(c.Pos.X), snap2(c.Pos.Y-cacheR-14), cacheCol, AlignC)
 	}
 	if w.frenzyT > 0 {
 		mono(screen, fmt.Sprintf("FRENZY %.0fs", w.frenzyT), 16, ArenaW/2, ArenaY+112, alpha(colGold, 0.6+0.4*math.Sin(g.t*8)), AlignC)
 	}
-	for _, e := range w.enemies {
-		g.drawEnemyHP(screen, e)
-	}
 	for _, t := range w.texts {
 		a := math.Min(1, t.Life*2)
-		size := 12.0
+		size := 16.0
 		if t.Big {
-			size = 22
-		} else if t.Life > 0.45 {
-			size *= 1 + (t.Life-0.45)*4
+			size = 24
 		}
-		mono(screen, t.Text, size, t.Pos.X, t.Pos.Y, alpha(t.Col, a), AlignC)
+		mono(screen, t.Text, size, snap2(t.Pos.X+sx), snap2(t.Pos.Y+sy), alpha(t.Col, a), AlignC)
 	}
 	g.drawScreenFX(screen)
 	g.drawModuleHUD(screen)
@@ -242,6 +250,15 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 }
 
 func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
+	// scorch decals fade out in three hard steps; fresh ones still glow with embers
+	for _, d := range w.decals {
+		f := d.Life / d.Max
+		step := math.Ceil(f*3) / 3
+		circle(g.spr, d.Pos.X, d.Pos.Y, d.Size, alpha(colBG, 0.55*step))
+		if f > 0.85 {
+			circle(fx, d.Pos.X, d.Pos.Y, d.Size*0.35, alpha(d.Col, (f-0.85)*6))
+		}
+	}
 	// singularity
 	if w.holeT > 0 {
 		p := w.holePos
@@ -257,13 +274,10 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		g.drawEnemySprite(g.spr, fx, e)
 	}
 	for _, c := range w.caches {
-		bob := math.Sin(g.t*4+c.Age) * 3
-		p := c.Pos.Add(Vec{0, bob})
-		glowDot(fx, p.X, p.Y, 40, cacheCol, 0.35)
-		strokePoly(fx, regPoly(p.X, p.Y, cacheR, g.t*1.5, 4), 2, cacheCol, true)
-		strokePoly(fx, regPoly(p.X, p.Y, cacheR+6+2*math.Sin(g.t*6), -g.t, 4), 1, alpha(cacheCol, 0.5), true)
-		fillPoly(g.spr, regPoly(p.X, p.Y, cacheR-6, g.t*1.5, 4), color.RGBA{40, 30, 8, 255})
-		drawSprite(g.spr, sprCoin, p.X, p.Y, 22, 0, plainCS(), ebiten.BlendSourceOver)
+		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
+		strokePoly(fx, regPoly(p.X, p.Y, cacheR+4, g.t*1.5, 4), 2, alpha(cacheCol, 0.9), true)
+		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, false, plainCS(), ebiten.BlendSourceOver)
+		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, false, 0.7)
 	}
 	g.drawTowerEvolved(fx, w)
 	for _, p := range w.projs {
@@ -282,10 +296,40 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 				line(fx, p.Trail[0], p.Pos, 4, alpha(p.Col, 0.2))
 				d := p.Pos.Sub(p.Trail[0])
 				if sprBolt != nil && d.Len() > 0.5 {
-					drawSprite(g.spr, sprBolt, p.Pos.X, p.Pos.Y, 24, math.Atan2(d.Y, d.X)+math.Pi/2, plainCS(), ebiten.BlendSourceOver)
+					ba := math.Atan2(d.Y, d.X) + math.Pi/2
+					if p.Col == colOrange {
+						drawSpr(fx, sprBolt, p.Pos.X, p.Pos.Y, 0, ba, false, tintCS(colOrange, 1), ebiten.BlendSourceOver)
+					} else {
+						drawSpr(fx, sprBolt, p.Pos.X, p.Pos.Y, 0, ba, false, plainCS(), ebiten.BlendSourceOver)
+					}
 				}
 			}
 			glowDot(fx, p.Pos.X, p.Pos.Y, 9, p.Col, 0.6)
+		}
+	}
+	for _, b := range g.booms {
+		if b.T < 0 {
+			continue
+		}
+		f := int(b.T / boomFrame)
+		if f > 5 {
+			continue
+		}
+		k := 0
+		if b.Big {
+			k = 1
+		}
+		img := sprBoom[k][f]
+		if img == nil {
+			continue
+		}
+		sz := float64(img.Bounds().Dx())
+		op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest}
+		op.GeoM.Translate(math.Floor((b.Pos.X+xf.ox)*xf.s-sz/2), math.Floor((b.Pos.Y+xf.oy)*xf.s-sz/2))
+		if f <= 2 {
+			fx.DrawImage(img, op) // hot frames glow
+		} else {
+			g.spr.DrawImage(img, op)
 		}
 	}
 	for _, b := range w.beams {
@@ -375,7 +419,7 @@ func (g *Game) drawEnemyHP(dst *ebiten.Image, e *Enemy) {
 	y := e.Pos.Y - e.Size - 9
 	f := math.Max(0, e.HP/e.MaxHP)
 	rect(dst, x-1, y-1, bw+2, 5, color.RGBA{0, 0, 0, 200})
-	rect(dst, x, y, bw*f, 3, lerpC(colBad, colGood, f))
+	rect(dst, x, y, bw*f, 3, pal(lerpC(colBad, colGood, f)))
 }
 
 func (g *Game) drawModuleHUD(dst *ebiten.Image) {
@@ -459,7 +503,7 @@ func (g *Game) drawTopBar(screen *ebiten.Image) {
 	r := R{6, 5, 230, 38}
 	plate(screen, r, "HULL", colGood)
 	f := w.hp / w.maxHP()
-	on := lerpC(colBad, colGood, f)
+	on := pal(lerpC(colBad, colGood, f))
 	segBar(screen, r.X+12, r.Y+20, 72, 11, 8, f, on, color.RGBA{30, 20, 30, 255})
 	mono(screen, fmtNum(w.hp)+"/"+fmtNum(w.maxHP()), 12, r.X+r.W-10, r.Y+25, on, AlignR)
 	if w.shield > 0 {
@@ -759,13 +803,15 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 		circle(g.fx, s.X, s.Y, 1.2, alpha(colAccent, tw))
 	}
 	cx, cy := ScreenW/2.0, 140.0
-	ringC(g.fx, cx, cy, 78+3*math.Sin(g.t*2), 2, alpha(colCore, 0.6))
-	arc(g.fx, cx, cy, 90, g.t*0.6, g.t*0.6+1.6, 2, alpha(colMag, 0.7))
-	arc(g.fx, cx, cy, 90, g.t*0.6+math.Pi, g.t*0.6+math.Pi+1.6, 2, alpha(colMag, 0.7))
-	drawShadow(screen, sprBase, cx, cy, 140, 0)
-	drawSprite(screen, sprBase, cx, cy, 140, 0, plainCS(), ebiten.BlendSourceOver)
-	drawSprite(screen, sprCore, cx, cy, 60, g.t*0.5, plainCS(), ebiten.BlendSourceOver)
-	drawSprite(screen, sprTurret, cx, cy, 98, g.t*0.7, plainCS(), ebiten.BlendSourceOver)
+	xf = xform{on: true, s: 0.5, k: 2}
+	ringC(g.fx, cx, cy, 80+2*math.Round(math.Sin(g.t*2)), 2, colCore)
+	arc(g.fx, cx, cy, 92, g.t*0.6, g.t*0.6+1.6, 2, colMag)
+	arc(g.fx, cx, cy, 92, g.t*0.6+math.Pi, g.t*0.6+math.Pi+1.6, 2, colMag)
+	xf = xform{}
+	drawSprShadow(screen, sprBase, cx, cy, 128, 0)
+	drawSpr(screen, sprBase, cx, cy, 128, 0, false, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(screen, sprCore, cx, cy, 56, g.t*0.5, false, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(screen, sprTurret, cx, cy, 88, g.t*0.7, false, plainCS(), ebiten.BlendSourceOver)
 	drawTextOutlined(g.fx, "NEON BASTION", 66, true, cx, 256, colAccent, AlignC)
 	screen.DrawImage(g.fx, nil)
 	g.glow(g.fx, screen, 1.2)
@@ -940,7 +986,9 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 			ix, iy := r.X+40, r.Y+46
 			fillPoly(screen, regPoly(ix, iy, 30, -math.Pi/2, 6), color.RGBA{8, 12, 28, 255})
 			strokePoly(screen, regPoly(ix, iy, 30, -math.Pi/2, 6), 2, alpha(ic, 0.7), true)
+			xf = xform{on: true, s: 0.5, k: 2}
 			modIcon(g.fx, d.ID, ix, iy, ic, g.t*0.9)
+			xf = xform{}
 			nameCol := colDim
 			if l > 0 || afford {
 				nameCol = colText
