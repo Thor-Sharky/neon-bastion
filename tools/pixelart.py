@@ -374,16 +374,16 @@ def overlord(f=0):
 def splitter(f=0):
     c = Canvas(24)
     cx, cy = 12, 12
-    # the three pods orbit 30 degrees per frame: 4 frames make a seamless 120-degree turn
-    # each pod also breathes in and out on its own phase
-    pods = [(round(cx + (6 + [0, 1, 0, -1][(f + i) % 4]) * math.cos(math.radians(-90 + 120 * i + 30 * f))),
-             round(cy + (6 + [0, 1, 0, -1][(f + i) % 4]) * math.sin(math.radians(-90 + 120 * i + 30 * f)))) for i in range(3)]
+    # the three pods orbit 15 degrees per frame: 8 frames make a seamless 120-degree turn,
+    # and each pod breathes in and out on its own phase
+    pods = [(round(cx + (6 + [0, 1, 1, 0, 0, -1, -1, 0][(f + 2 * i) % 8]) * math.cos(math.radians(-90 + 120 * i + 15 * f))),
+             round(cy + (6 + [0, 1, 1, 0, 0, -1, -1, 0][(f + 2 * i) % 8]) * math.sin(math.radians(-90 + 120 * i + 15 * f)))) for i in range(3)]
     c.body("ellipse", (cx - 4, cy - 4, cx + 4, cy + 4), 3)
     for i, (x, y) in enumerate(pods):
         c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 5)
         c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 4)
         c.mark("points", [(x - 3, y - 3), (x - 2, y - 4), (x - 4, y - 2)], M[7])   # top-left specular rim
-        hot = i == f % 3                                # pods pulse in sequence
+        hot = i == (f * 3 // 8) % 3                     # pods pulse in sequence
         c.lights.append((c._shape("ellipse", (x - 1, y - 1, x + 1, y + 1)), PALETTE["gold"] if hot else PALETTE["gold"][:-2], True))
     c.light("rect", (11, 11, 12, 12), "gold")
     return c
@@ -403,7 +403,7 @@ def bomber(f=0):
 
 def phaser(f=0):
     c = Canvas(20)
-    for ang in (45 + f * 22.5, 135 + f * 22.5, 225 + f * 22.5, 315 + f * 22.5):   # arms spin
+    for ang in (45 + f * 11.25, 135 + f * 11.25, 225 + f * 11.25, 315 + f * 11.25):   # arms spin: 8 in-betweens per quarter turn
         a = math.radians(ang)
         b = math.radians(ang + 25)
         d = math.radians(ang - 25)
@@ -414,7 +414,7 @@ def phaser(f=0):
     # the crystal core turns: diamond, wide, square, tall
     shapes = [[(10, 6), (13, 10), (10, 13), (7, 10)], [(9, 7), (13, 9), (11, 13), (7, 11)],
               [(8, 7), (12, 7), (12, 12), (8, 12)], [(11, 7), (13, 11), (9, 13), (7, 9)]]
-    c.light("poly", shapes[f], "violet")
+    c.light("poly", shapes[(f // 2) % 4], "violet")
     return c
 
 
@@ -552,7 +552,8 @@ SPRITES = {
 }
 # sprites that get a second idle frame (accent lights pulse a ramp step)
 FRAMES = 4
-FRAMES_OF = {"grunt": 6, "runner": 6, "bomber": 6}   # lead units get longer cycles
+FRAMES_OF = {"grunt": 6, "runner": 6, "bomber": 6,   # lead units get longer cycles
+             "splitter": 8, "phaser": 8}               # spinners get in-between frames
 
 # Hand-placed pixel fixes, applied to every frame after rendering. Each entry replaces a
 # row with a hand-cleaned version (same legend as the debug dump: digits are metal ramp

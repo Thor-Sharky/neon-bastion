@@ -322,8 +322,10 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			switch {
 			case f > 0.75:
 				c = lerpC(c, colWhite, 0.65)
-			case f < 0.22 && warm:
-				c = color.RGBA{0x8a, 0x30, 0x10, 255} // cools to ember brown, not enemy red
+			case f >= 0.45 && warm:
+				c = color.RGBA{0xff, 0x9a, 0x40, 255} // kill sparks burn orange, never enemy red
+			case f < 0.45 && warm:
+				c = color.RGBA{0x70, 0x70, 0x86, 255} // cools to grey ash: warm specks read as enemies
 			case f < 0.22:
 				c = scaleC(c, 0.7)
 			}

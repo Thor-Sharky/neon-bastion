@@ -79,6 +79,8 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 			// a 7x7 pixel shuriken that turns in 90-degree steps: reads as a spinning blade,
 			// never as a pointer, and stays on the art-pixel grid
 			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(OrbitR))
+			q := TowerPos.Add(Vec{math.Cos(a - 0.12), math.Sin(a - 0.12)}.Mul(OrbitR))
+			rect(g.spr, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, color.RGBA{0x3c, 0xc8, 0xe6, 255}) // smear pixel trailing on the orbit
 			drawBladePix(g.spr, p.X, p.Y, int(g.t*12)%4)
 		}
 	}
@@ -93,6 +95,11 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		rc := tierCols[pt]
 		if w.odT > 0 {
 			rc = colOrange // overdrive recolours the power ring instead of adding more arcs
+		}
+		for _, e := range w.enemies {
+			if e.Boss && e.Tele > 0 {
+				rc = scaleC(rc, 0.5) // the boss charge owns the eye while it winds up
+			}
 		}
 		for s := 0; s < segs; s++ {
 			a := t*0.5 + float64(s)*2*math.Pi/float64(segs)
@@ -224,7 +231,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			n := int(2 * math.Pi * rr / 14)
 			for i := 0; i < n; i++ {
 				a := float64(i)/float64(n)*2*math.Pi + g.t
-				rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-2, snap2(e.Pos.Y+math.Sin(a)*rr)-2, 4, 4, color.RGBA{0xff, 0xd2, 0xa0, 255}) // orange-white: red stays for enemies and the reticle
+				rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-2, snap2(e.Pos.Y+math.Sin(a)*rr)-2, 4, 4, chargeCol(g.t, i)) // pulsing white/hot-red: its own hue, never overdrive orange
 			}
 		}
 		if e.Barrier > 0 {
@@ -477,11 +484,11 @@ var bladePix = [7]string{
 // drawBladePix draws the orbital blade, rotated by rot quarter turns, one art pixel per cell.
 func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 	ice := color.RGBA{0xd0, 0xe8, 0xff, 255}
-	edge := color.RGBA{0x7a, 0xb8, 0xff, 255}
+	edge := color.RGBA{0x3c, 0xc8, 0xe6, 255} // cyan hook tips: the tower's colour
 	x0, y0 := snap2(x)-7, snap2(y)-7
 	for r := 0; r < 7; r++ {
 		for c := 0; c < 7; c++ {
-			ch := bladePix[r][c]
+			ch := bladePixV2[r][c] // pinwheel: hooked arms read as a spinning blade
 			if ch == '.' {
 				continue
 			}
@@ -499,4 +506,22 @@ func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 			rect(dst, x0+float64(cc)*2, y0+float64(rr)*2, 2, 2, col)
 		}
 	}
+}
+
+// chargeCol makes the boss charge telegraph pulse white and hot red, a pair no buff uses.
+func chargeCol(t float64, i int) color.RGBA {
+	if (int(t*8)+i)%2 == 0 {
+		return colWhite
+	}
+	return color.RGBA{0xff, 0x8a, 0x8a, 255}
+}
+
+var bladePixV2 = [7]string{
+	"...oo..",
+	"...#...",
+	"o..#...",
+	"###*###",
+	"...#..o",
+	"...#...",
+	"..oo...",
 }

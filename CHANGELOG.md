@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.28
+
+**Twenty-eighth independent review pass** (scored v4.2.27 at 81.1/100). Fixes:
+- The boss charge telegraph pulses white and hot red, a pair no buff uses. Overdrive arcs dim while a charge winds up.
+- Kill sparks burn orange, then cool to grey ash, so warm specks never pass for small enemies.
+- Orbital blades are hooked pinwheels with cyan tips and a smear pixel trailing on the orbit, so they read as spinning blades and not "+" marks.
+- The splitter and phaser spins get in-between frames: 8 frames each (15 degrees and 11.25 degrees per frame, still seamless loops).
+
 ## v4.2.27
 
 **Twenty-seventh independent review pass** (scored v4.2.26 at 73.8/100). Fixes:
