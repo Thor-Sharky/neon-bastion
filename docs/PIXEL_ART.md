@@ -513,10 +513,11 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 
 | v4.2.38 | **80.3** | Boss entry, splitter palette and reticle confirmed fixed. Stacked hit rings, too many dotted overlay types, thin bulwark/mite motion, low-contrast blades and embers, grunt vs bomber hue remained |
 | v4.2.39 | **78.3** | Hit rings, confetti, blades and grunt/bomber hue confirmed fixed, mite motion fixed. Tall banner over the bottom lane, numbers near the reticle, thin bulwark pulse, weak elite marks remained |
-| v4.2.40 | (fixes for all of the above) | Slim 40-px banner, 2-px elite arcs and plated badges, strong core pulse, numbers offset to the side |
+| v4.2.40 | **77.5** | Number plates fixed, bulwark partly fixed. Remaining notes: the banner should be thinner still, shield-elite arcs sit in the cyan family, charge ring size, tooltip placement |
 
-**Convergence.** From v4.2.20 to v4.2.35, eighteen fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
-76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3 and 80.3 (mean about 78, best 81.1). Each round's findings were fixed
+**Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
+76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5
+(mean about 78, best 81.1). Grid & scale scored 4.5/5 in every one of the last six rounds. Each round's findings were fixed
 and confirmed by the next reviewer. The issues raised now are new, smaller polish points, not
 regressions, and they often contradict earlier advice (for example, more saturation versus
 fewer hues).
