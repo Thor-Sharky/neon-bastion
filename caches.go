@@ -87,4 +87,4 @@ func (w *World) CollectCache(p Vec) int {
 	return -1
 }
 
-var cacheCol = color.RGBA{255, 210, 80, 255}
+var cacheCol = color.RGBA{0x5e, 0xf0, 0x8a, 255} // supply green: off the warm combat band

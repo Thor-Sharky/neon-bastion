@@ -483,7 +483,7 @@ var bladePix = [7]string{
 
 // drawBladePix draws the orbital blade, rotated by rot quarter turns, one art pixel per cell.
 func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
-	ice := color.RGBA{0xd0, 0xe8, 0xff, 255}
+	ice := color.RGBA{0x9e, 0x9c, 0xa8, 255}  // steel body: not another white/cyan star
 	edge := color.RGBA{0x3c, 0xc8, 0xe6, 255} // cyan hook tips: the tower's colour
 	x0, y0 := snap2(x)-9, snap2(y)-9
 	for r := 0; r < 9; r++ {

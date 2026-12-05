@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.30
+
+**Thirtieth independent review pass** (scored v4.2.29 at 78.3/100). Fixes:
+- No more "ELITE DOWN" popup. It collided with damage numbers in the hottest spot, and the burst and pay-out already say it.
+- Orbital blades have a steel body with cyan hook tips, so they no longer join the white and cyan "stars".
+- Splitter cores are cyan, and supply caches are supply green, moving both off the warm band that belongs to bombers and explosions.
+- Effect rings vanish before they fade into ghostly grey circles.
+
 ## v4.2.29
 
 **Twenty-ninth independent review pass** (scored v4.2.28 at 79.5/100). Fixes:

@@ -317,6 +317,9 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			continue
 		}
 		if p.Ring {
+			if f < 0.35 {
+				continue // drop the ring before it fades into a ghostly grey circle
+			}
 			rr := p.Size * (1 - f*f*0.7)
 			ringC(g.spr, p.Pos.X, p.Pos.Y, rr, 3*f+0.5, alpha(p.Col, f*0.9))
 		} else {

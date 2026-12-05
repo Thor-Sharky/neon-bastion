@@ -1855,7 +1855,8 @@ func (w *World) kill(e *Enemy) {
 		w.depth--
 	}
 	if e.Elite {
-		w.addText(e.Pos.Add(Vec{0, -24}), "ELITE DOWN", affixCols[e.Affix], false)
+		// (no "ELITE DOWN" popup: it collided with damage numbers in the hottest spot;
+		// the elite's burst and cash pay-out already say it)
 	}
 	if e.Boss {
 		c := math.Floor((2 + float64(w.wave)/10) * tierDefs[w.tier].CoreMul)

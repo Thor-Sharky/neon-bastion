@@ -384,8 +384,8 @@ def splitter(f=0):
         c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 4)
         c.mark("points", [(x - 3, y - 3), (x - 2, y - 4), (x - 4, y - 2)], M[7])   # top-left specular rim
         hot = i == (f * 3 // 8) % 3                     # pods pulse in sequence
-        c.lights.append((c._shape("ellipse", (x - 1, y - 1, x + 1, y + 1)), PALETTE["gold"] if hot else PALETTE["gold"][:-2], True))
-    c.light("rect", (11, 11, 12, 12), "gold")
+        c.lights.append((c._shape("ellipse", (x - 1, y - 1, x + 1, y + 1)), PALETTE["cyan"] if hot else PALETTE["cyan"][:-2], True))
+    c.light("rect", (11, 11, 12, 12), "cyan")           # cool cores: the warm band belongs to bombers
     return c
 
 def bomber(f=0):
@@ -537,8 +537,8 @@ def cache():
     c = Canvas(16)
     c.body("rect", (1, 2, 14, 14), 4)
     c.body("rect", (3, 4, 12, 12), 3)
-    c.light("rect", (1, 7, 14, 8), "gold", False)
-    c.light("rect", (7, 4, 8, 12), "gold")
+    c.light("rect", (1, 7, 14, 8), "green", False)
+    c.light("rect", (7, 4, 8, 12), "green")
     c.mark("points", [(2, 3), (13, 3), (2, 13), (13, 13)], M[7])
     return c
 

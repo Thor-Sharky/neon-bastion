@@ -499,7 +499,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.27 | **81.1** | Reticle and overdrive arcs fixed, aim cursor mostly fixed, boss arrival improved. Remaining notes: charge ring shares orange with the overdrive arcs, ember debris looks like small units, shurikens read as "+" marks, low-amplitude in-betweens |
 
 | v4.2.28 | **79.5** | Charge ring hue and spin in-betweens fixed, warm debris mostly fixed. Tooltip over the tower, orange overload, small blades, phaser core swaps, pink debris remained |
-| v4.2.29 | (fixes for all of the above) | Tooltip avoids the tower, yellow-white overdrive, 9x9 pinwheel blades, grey single-pixel debris, fixed phaser core, 2-px mite stride |
+| v4.2.29 | **78.3** | Tooltip over the tower and phaser core fixed, orange and debris mostly fixed. "ELITE DOWN" over numbers, star-like blades, crowded warm band, a ghost ring remained |
+| v4.2.30 | (fixes for all of the above) | "ELITE DOWN" popup removed, steel blades, cyan splitter cores, green caches, rings dropped before they ghost |
 
 **Where it ended.** From v4.2.13 on, the score moved up into a 72.6-81 band. The last two rounds
 scored 73.8 and 81.1. What remains is polish: one more distinct hue for the boss charge,
