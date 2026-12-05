@@ -51,6 +51,7 @@ type Enemy struct {
 	Hit     float64
 	HitCD   float64 // hit flash cooldown so constant fire never whites a unit out
 	badge   bool    // draw this elite's affix badge in the late pass
+	pips    bool    // draw this elite's corner pips in the late pass
 	SlowF   float64
 	SlowT   float64
 	OrbT    float64

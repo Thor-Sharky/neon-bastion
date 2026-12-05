@@ -1384,6 +1384,18 @@ func iconGear(dst *ebiten.Image, cx, cy float64, c color.RGBA, t float64) {
 // owner's top-right, or top-left when a neighbour already occupies that corner.
 func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 	for _, e := range w.enemies {
+		if e.Dead || !e.Elite || !e.pips {
+			continue
+		}
+		hw := spriteRadius(e) / 0.9 // drawn half-width
+		for k := 0; k < 4; k++ {
+			sx, sy := float64(k%2*2-1), float64(k/2*2-1)
+			px, py := snap2(e.Pos.X+sx*(hw+2)), snap2(e.Pos.Y+sy*(hw+2)) // just outside the corners
+			rect(dst, px-4, py-4, 8, 8, color.RGBA{0x0b, 0x0a, 0x16, 255})
+			rect(dst, px-2, py-2, 4, 4, affixCols[e.Affix])
+		}
+	}
+	for _, e := range w.enemies {
 		if e.Dead || !e.Elite || !e.badge {
 			continue
 		}

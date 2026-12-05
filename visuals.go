@@ -222,7 +222,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			// a band as wide as the boss: a faint fill always, bright edges that flash
 			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)
 			end := e.Pos.Add(dir.Mul(L))
-			line(dst, e.Pos, end, e.Size*1.8, alpha(colBad, 0.38)) // saturated warning red, drawn under units
+			line(dst, e.Pos, end, e.Size*1.8, alpha(colBad, 0.24)) // warning red, light enough that units inside stay readable
 			if on {
 				line(dst, e.Pos.Add(perp), end.Add(perp), 4, colWhite)
 				line(dst, e.Pos.Sub(perp), end.Sub(perp), 4, colWhite)
@@ -243,7 +243,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 	}
 	// elites: affix-coloured double ring and crown pips
 	if e.Elite {
-		ac := affixCols[e.Affix]
+		_ = affixCols[e.Affix] // marks are coloured in the late badge pass
 		_ = e.Size // marks size themselves from the drawn footprint (spriteRadius)
 		// two short bracket arcs (not a full ring) so packs of elites don't tangle
 		brk := []float64{math.Pi * 0.65, math.Pi * 1.65}
@@ -270,15 +270,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 				break
 			}
 		}
-		if brk != nil {
-			// four diagonal 2x2 pips in the affix colour: unlike overdrive arcs or the reticle
-			for k := 0; k < 4; k++ {
-				a := math.Pi/4 + float64(k)*math.Pi/2
-				pr := spriteRadius(e) + 2 // hugging the hull's corners, so they frame the unit
-				rect(dst, snap2(e.Pos.X+math.Cos(a)*pr)-4, snap2(e.Pos.Y+math.Sin(a)*pr)-4, 8, 8, color.RGBA{0x0b, 0x0a, 0x16, 255}) // dark rim
-				rect(dst, snap2(e.Pos.X+math.Cos(a)*pr)-2, snap2(e.Pos.Y+math.Sin(a)*pr)-2, 4, 4, ac)
-			}
-		}
+		e.pips = brk != nil // pips draw in the late pass, so a square hull can't cover them
 		// (crown pips removed: per-unit coloured triplets read as confetti in packs)
 		if e.Shield > 0 && (!follower || e == g.w.lock) {
 			f := e.Shield / e.MaxShield
@@ -434,8 +426,7 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		// frost: four orbiting ice pips (no full ring, so packs stay untangled)
 		for k := 0; k < 4; k++ {
 			a := g.t + float64(k)*math.Pi/2
-			rect(dst, e.Pos.X+math.Cos(a)*r-2, e.Pos.Y+math.Sin(a)*r-2, 4, 4, modDefs[2].Col)
-			rect(dst, e.Pos.X+math.Cos(a)*r-1, e.Pos.Y+math.Sin(a)*r-1, 2, 2, colWhite)
+			rect(dst, snap2(e.Pos.X+math.Cos(a)*r)-2, snap2(e.Pos.Y+math.Sin(a)*r)-2, 4, 4, modDefs[2].Col) // frost pip
 		}
 	}
 	ea := 0.55

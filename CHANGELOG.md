@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.58
+
+**Fifty-eighth independent review pass** (scored v4.2.57 at 80/100). Fixes:
+- Fixed elite corner pips being hidden under square hulls: they now draw in the late badge pass, just outside the sprite's corners, with a dark rim.
+- Frost pips are plain cyan with no white centre, so they no longer read as stray specks.
+- The charge-lane fill is lighter, so units inside it keep their contrast.
+
 ## v4.2.57
 
 **Fifty-seventh independent review pass** (scored v4.2.56 at 80/100). Fixes:
