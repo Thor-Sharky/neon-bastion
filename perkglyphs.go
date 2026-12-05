@@ -75,6 +75,7 @@ func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) 
 		return
 	}
 	x0, y0 := snap2(x-3.5*cell), snap2(y-3.5*cell)
+	rect(dst, x0-cell, y0-cell, 9*cell, 9*cell, color.RGBA{0x0b, 0x0a, 0x16, 255}) // dark plate: the badge never reads as debris
 	for j, row := range affixPix[aff] {
 		for i, ch := range row {
 			switch ch {

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.40
+
+**Fortieth independent review pass** (scored v4.2.39 at 78.3/100). Fixes:
+- The boss warning is one slim 40 px line (title plus hint) with hazard ticks only on its edges.
+- Elite bracket arcs are 2 art px thick, and affix badges sit on a dark plate so they never read as debris.
+- The bulwark and gunner core pulse is much stronger.
+- Damage numbers spawn up and to the side, clear of the reticle corners.
+
 ## v4.2.39
 
 **Thirty-ninth independent review pass** (scored v4.2.38 at 80.3/100). Fixes:

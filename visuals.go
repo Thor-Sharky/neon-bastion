@@ -268,7 +268,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			}
 		}
 		for _, a0 := range brk {
-			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 2, ac)
+			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 4, ac) // 2 art px: reads as a mark, not a hairline
 		}
 		// (crown pips removed: per-unit coloured triplets read as confetti in packs)
 		if e.Shield > 0 && (!follower || e == g.w.lock) {
@@ -432,7 +432,7 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	}
 	ea := 0.55
 	if !e.Boss && (e.Kind == ETank || e.Kind == EGunner) {
-		ea = []float64{0.4, 0.75}[(int(g.t*3+e.Spin)%2+2)%2] // two-value core pulse
+		ea = []float64{0.25, 1.0}[(int(g.t*3+e.Spin)%2+2)%2] // strong two-value core pulse
 	}
 	drawSprE(glow, s, px, py, 0, rot, alt, float32(ea))
 	if e.Hit > 0.04 {

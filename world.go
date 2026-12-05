@@ -1748,7 +1748,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 		if crit {
 			c = color.RGBA{255, 230, 80, 255}
 		}
-		p := e.Pos.Add(Vec{0, -e.Size - 18}) // above the reticle, not on the target
+		p := e.Pos.Add(Vec{e.Size + 14, -e.Size - 14}) // up and to the side: clear of the reticle corners
 		merged := false
 		for i := range w.texts {
 			t := &w.texts[i]

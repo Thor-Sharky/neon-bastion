@@ -517,11 +517,11 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 					y = ScreenH - 200 // the boss enters at the top: keep its entry clear
 				}
 			}
-			rect(dst, 0, y, bw, 62, color.RGBA{40, 6, 10, 110}) // see-through: the boss enters under it
-			hatch(dst, 0, y, bw, 6, 14, bc)
-			hatch(dst, 0, y+56, bw, 6, 14, bc)
-			glitchText(dst, "WARNING // "+bossNames[bt]+" INBOUND", 24, ArenaW/2, y+22, g.t, bc)
-			mono(dst, strings.ToUpper(bossHint[bt]), 16, ArenaW/2, y+44, colText, AlignC)
+			// one slim 40px line: title plus hint, hazard ticks only on its edges
+			rect(dst, 0, y, bw, 40, color.RGBA{40, 6, 10, 110})
+			hatch(dst, 0, y, bw, 4, 14, bc)
+			hatch(dst, 0, y+36, bw, 4, 14, bc)
+			mono(dst, "WARNING // "+bossNames[bt]+" INBOUND  -  "+strings.ToUpper(bossHint[bt]), 16, ArenaW/2, y+20, bc, AlignC)
 		} else {
 			bw := 380.0
 			x := ArenaW/2 - bw/2
