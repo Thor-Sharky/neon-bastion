@@ -655,6 +655,20 @@ def floor():
                 xx, yy = int(cx + k), int(cy)
                 if 0 <= xx < W and 0 <= yy < H:
                     px[xx, yy] = cdim + (255,)
+    # depth: a dithered dark vignette on the outer plates and a faint light pool around
+    # the tower, both in palette steps on the art grid
+    tx, ty = W // 2, H // 2
+    for y in range(H):
+        for x in range(W):
+            if px[x, y][:3] != M[1]:
+                continue
+            d = min(x, y, W - 1 - x, H - 1 - y)
+            if d < 10 or (d < 22 and (x + y) % 2 == 0):
+                px[x, y] = M[0] + (255,)
+                continue
+            r = math.hypot(x - tx, y - ty)
+            if 36 < r < 64 and x % 2 == 0 and y % 2 == 0:
+                px[x, y] = M[2] + (255,)
     return img
 
 

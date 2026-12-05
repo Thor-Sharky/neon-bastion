@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.36
+
+**Thirty-sixth independent review pass** (scored v4.2.35 at 79.5/100). Fixes:
+- The floor has depth: a dithered dark vignette on the outer plates and a faint light pool around the tower, baked in palette steps on the art grid.
+- Orbital blades have a steel hub instead of a white one. The bright centre read as a "+".
+- Damage plates are lighter and nudge off neighbouring units.
+- Explosions end on the hard flash frames. The two soft smoke frames read as mud.
+
 ## v4.2.35
 
 **Thirty-fifth independent review pass** (scored v4.2.34 at 71.8/100). Fixes:

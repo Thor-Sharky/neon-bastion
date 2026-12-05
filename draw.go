@@ -227,7 +227,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 			}
 			if !t.Big {
 				bw := snap2(monoW(t.Text, size) + 8)
-				rect(screen, x-bw/2, y-10, bw, 20, alpha(colBG, 0.85)) // backing plate: never merges with crates or rings
+				rect(screen, x-bw/2, y-8, bw, 16, alpha(colBG, 0.6)) // light backing: legible without erasing neighbours
 				for _, o := range [][2]float64{{-2, 0}, {2, 0}, {0, -2}, {0, 2}} {
 					mono(screen, t.Text, size, x+o[0], y+o[1], colBG, AlignC) // 1 art px outline
 				}
@@ -295,7 +295,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			continue
 		}
 		f := int(b.T / boomFrame)
-		if f > 5 {
+		if f > 3 { // frames 4-5 were soft smoke puffs that read as mud: end on the hard flash
 			continue
 		}
 		k := 0

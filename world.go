@@ -1768,6 +1768,19 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 			}
 			p.Y -= 18
 		}
+		for k := 0; k < 3 && !merged; k++ {
+			clear := true
+			for _, o := range w.enemies {
+				if o != e && !o.Dead && math.Abs(o.Pos.X-p.X) < o.Size+18 && math.Abs(o.Pos.Y-p.Y) < o.Size+8 {
+					clear = false // keep plates off neighbouring units
+					break
+				}
+			}
+			if clear {
+				break
+			}
+			p.Y -= 16
+		}
 		if !merged && !w.underTower(p) && d >= 1 {
 			w.texts = append(w.texts, FloatText{Pos: p, Text: fmtNum(d), Life: 0.6, Col: c, Crit: crit, Val: d})
 		}

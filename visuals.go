@@ -499,7 +499,7 @@ func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 			case 'o':
 				col = edge
 			case '*':
-				col = colWhite
+				col = color.RGBA{0x70, 0x70, 0x86, 255} // steel hub: a white centre read as a "+"
 			case 'k':
 				col = color.RGBA{0x17, 0x14, 0x2a, 255} // dark rim
 			}
