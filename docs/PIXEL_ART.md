@@ -487,6 +487,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.15 | **72.7** | Overdrive ring stack, crates and draft labels confirmed fixed. Hollow phaser and warp rings, chevron shards, near-closed shield gauge, tooltip over its unit, 1x panel and hub labels remained |
 | v4.2.16 | **73.1** | Readability scored 4/5 for the first time. Micro labels, tooltip placement and shards confirmed fixed. Arbitrary-angle rotation shredding clusters, spawn ticks matching the strike cursor, a leftover radar ring, floating badges, muddy debris remained |
 | v4.2.17 | (fixes for all of the above) | 8-direction facings, runner weave, white spawn pips, radar blips removed, anchored badges, wider shield gap, brighter sparks |
+| v4.2.18 | (animation) | 6-frame cycles for grunt, runner and bomber, with pincer reach and hull lurch, wing flare, and a full-spine fuse |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:

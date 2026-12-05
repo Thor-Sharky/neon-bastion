@@ -258,22 +258,23 @@ def ramp_for(name, f):
 def grunt(f=0):
     """Crab drone: a pointed hull with two pincers that snap open and shut as it walks."""
     c = Canvas(20)
-    o = [0, 1, 2, 1][f % 4]                               # pincer opening per frame
+    o = [0, 1, 2, 2, 1, 0][f % 6]                         # pincer opening per frame
+    ly = [0, 0, 1, 1, 1, 0][f % 6]                        # hull lurches 1px as the claws reach
     for side in (0, 1):
         X = (lambda x: x) if side == 0 else c.mx
         c.body("poly", [(X(6), 11), (X(3), 8), (X(3 - o), 3 - o // 2), (X(5 - o // 2), 2 + o), (X(5), 7), (X(7), 8)], 3)
-    c.body("poly", [(10, 2), (14, 7), (14, 14), (10, 17), (9, 17), (5, 14), (5, 7), (9, 2)], 4)
-    c.body("poly", [(10, 6), (12, 9), (12, 12), (10, 14), (9, 14), (7, 12), (7, 9), (9, 6)], 3, flat=True)
-    c.lights.append((c._shape("ellipse", (8, 8, 11, 11), ), ramp_for("red", f), True))
-    fl = [1, 2, 1, 2][f % 4]
+    c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
+    c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
+    c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))
+    fl = [1, 2, 1, 2, 1, 2][f % 6]
     c.light("rect", (9, 18, 10, 17 + fl), "orange", False)  # exhaust flicker
     return c
 
 
 def runner(f=0):
     c = Canvas(16, 20)
-    flex = [0, 1, 2, 1][f]                               # wings flex in flight
-    poly_sym(c, [(7, 0), (5, 7), (0, 13 - flex), (3, 15 - flex), (6, 12)], 4)
+    flex = [0, 1, 2, 3, 2, 1][f % 6]                     # wings flare and fold in flight
+    poly_sym(c, [(7, 0), (5, 7), (0 + (flex == 0), 13 - flex), (3, 15 - flex), (6, 12)], 4)
     c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
     c.light("line", [(4, 9), (1, 13)], "green", False)
     c.light("line", [(11, 9), (14, 13)], "green", False)
@@ -381,13 +382,13 @@ def splitter(f=0):
 
 def bomber(f=0):
     c = Canvas(18, 20)
-    flex = [0, 1, 2, 1][f]                               # wings flex as it dives
+    flex = [0, 1, 2, 3, 2, 1][f % 6]                     # wings flex as it dives
     poly_sym(c, [(8, 0), (5, 8), (0, 13 - flex), (2, 16 - flex), (6, 14)], 4)
     c.body("ellipse", (5, 7, 12, 14), 3)
     # the core keeps its shape every frame and pulses in value only
     c.lights.append((c._shape("ellipse", (6, 8, 11, 13)), ramp_for("red", f), True))
     c.light("rect", (6, 15, 11, 15), "gold", False)
-    sy = [1, 3, 5, 7][f]                                 # fuse spark runs down the spine
+    sy = [1, 2, 3, 5, 6, 7][f % 6]                       # fuse spark runs down the spine
     c.light("rect", (8, sy, 9, sy + 1), "gold")
     return c
 
@@ -538,6 +539,7 @@ SPRITES = {
 }
 # sprites that get a second idle frame (accent lights pulse a ramp step)
 FRAMES = 4
+FRAMES_OF = {"grunt": 6, "runner": 6, "bomber": 6}   # lead units get longer cycles
 
 # Hand-placed pixel fixes, applied to every frame after rendering. Each entry replaces a
 # row with a hand-cleaned version (same legend as the debug dump: digits are metal ramp
@@ -710,7 +712,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     sheet_items = []
     # engine flames drawn per frame below the sprite's exhaust (x0, x1, y), length cycles
-    flames = {"runner": ((7, 8, 16), [2, 3, 1, 3]), "bomber": ((7, 10, 16), [1, 3, 2, 4])}
+    flames = {"runner": ((7, 8, 16), [2, 3, 4, 3, 1, 2]), "bomber": ((7, 10, 16), [1, 3, 2, 4, 3, 2])}
     for name, fn in SPRITES.items():
         lift = 1 if name in ANIMATED else 0
         if name not in ANIMATED:
@@ -719,7 +721,7 @@ def main():
             emi.save(os.path.join(OUT, name + "_e.png"))
             sheet_items.append(img)
             continue
-        for f in range(FRAMES):
+        for f in range(FRAMES_OF.get(name, FRAMES)):
             c = fn(f)
             if name in flames:
                 (x0, x1, y0), lens = flames[name]

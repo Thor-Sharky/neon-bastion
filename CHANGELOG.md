@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.18
+
+**Longer animation cycles for the lead enemies.**
+- Grunts, runners and bombers have 6-frame cycles instead of 4.
+- Grunt pincers reach open and snap shut while the hull lurches 1 px.
+- Runner wings flare and fold.
+- The bomber's fuse spark runs the full spine as its wings flex.
+- Engine flames follow longer length cycles.
+
 ## v4.2.17
 
 **Eighteenth independent review pass** (scored v4.2.16 at 73.1/100). Fixes:
