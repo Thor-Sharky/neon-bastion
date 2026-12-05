@@ -509,10 +509,10 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.35 | **79.5** | Pack merging, cache shape and scorch holes fixed, blades mostly fixed. Remaining notes: number plates over neighbours, soft smoke puffs, a flat floor without vignette, faint "+" read of blades at 1x |
 
 | v4.2.36 | **75.3** | Smoke puffs fixed, floor depth partly fixed. Found 24px headings at 3x (off the 2px grid), the tooltip on odd coordinates, muddy grunts, blades at 1x |
-| v4.2.37 | (fixes for all of the above) | 4x (32px) headings everywhere, grid-snapped tooltip, magenta-red hull ramp |
+| v4.2.37 | **80.3** | Reviewer measured run lengths and edge parity: all headings, tooltip and arena on the 2px grid. Grid & scale scored 4.5/5. Remaining notes repeat earlier trade-offs (boss entry under the banner, tank/mite frame depth, splitter vs tower palette, red shared by grunts and the reticle) |
 
-**Convergence.** From v4.2.20 to v4.2.35, sixteen fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
-76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8 and 79.5 (mean about 78, best 81.1). Each round's findings were fixed
+**Convergence.** From v4.2.20 to v4.2.35, eighteen fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
+76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3 and 80.3 (mean about 78, best 81.1). Each round's findings were fixed
 and confirmed by the next reviewer. The issues raised now are new, smaller polish points, not
 regressions, and they often contradict earlier advice (for example, more saturation versus
 fewer hues).
