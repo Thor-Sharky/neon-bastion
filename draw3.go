@@ -206,18 +206,14 @@ func (g *Game) drawPerkChips(dst *ebiten.Image) {
 			drawPerkGlyph(dst, id, gx, r.Y+r.H/2, 2, pc)
 		} else if d := perkDef(id); len(d.Req) > 0 {
 			// module overclocks and fusions show their module icon(s), like the draft card
-			for k, m := range d.Req {
-				off := 0.0
-				if len(d.Req) == 2 {
-					off = float64(k*2-1) * 7
+			// chips are too small for two icons: show the first module, plus a fusion pip
+			for _, md := range modDefs {
+				if md.ID == d.Req[0] {
+					miniModIcon(dst, md.ID, r.X+r.W/2, r.Y+r.H/2, md.Col, g.t)
 				}
-				for _, md := range modDefs {
-					if md.ID == m {
-						xf = xform{on: true, s: 0.25, k: 2}
-						modIcon(dst, md.ID, r.X+r.W/2+off, r.Y+r.H/2, md.Col, g.t)
-						xf = xform{}
-					}
-				}
+			}
+			if len(d.Req) == 2 {
+				rect(dst, r.X+r.W-8, r.Y+4, 4, 4, pc)
 			}
 			if n > 1 {
 				mono(dst, itoa(n), 8, r.X+r.W-6, r.Y+r.H-8, colText, AlignR)
@@ -646,8 +642,11 @@ func (g *Game) drawArenaHUD(screen *ebiten.Image) {
 	g.drawODButton(g.hud)
 	g.drawFrames(g.hud)
 	g.drawStrike(g.hud)
-	g.drawPerkChips(g.hud)
-	if !g.hoverEnemy() {
+	bossBanner := g.w.waveFlash > 0 && g.w.isBossWave(g.w.wave)
+	if !bossBanner {
+		g.drawPerkChips(g.hud)
+	}
+	if !g.hoverEnemy() && !bossBanner {
 		g.drawTip(g.hud)
 	}
 	if g.scene == SceneGame {

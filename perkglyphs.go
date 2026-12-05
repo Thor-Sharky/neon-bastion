@@ -59,3 +59,39 @@ func drawPerkGlyph(dst *ebiten.Image, id string, cx, cy, cell float64, c color.R
 	}
 	return true
 }
+
+// affixPix are 7x7 badges for elite affixes (fast, regen, shield, split), drawn one art
+// pixel per cell beside the unit instead of letter tags.
+var affixPix = [][7]string{
+	{},
+	{"#..#...", ".#..#..", "..#..#.", "...#..#", "..#..#.", ".#..#..", "#..#..."},
+	{"..###..", "..#o#..", "###o###", "#ooooo#", "###o###", "..#o#..", "..###.."},
+	{"#######", "#ooooo#", "#ooooo#", "#ooooo#", ".#ooo#.", "..#o#..", "...#..."},
+	{"###.###", "#o#.#o#", "###.###", ".......", "###.###", "#o#.#o#", "###.###"},
+}
+
+func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) {
+	if aff <= 0 || aff >= len(affixPix) {
+		return
+	}
+	x0, y0 := snap2(x-3.5*cell), snap2(y-3.5*cell)
+	for j, row := range affixPix[aff] {
+		for i, ch := range row {
+			switch ch {
+			case '#':
+				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, c)
+			case 'o':
+				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, colWhite)
+			}
+		}
+	}
+}
+
+// miniModIcon draws a module icon at quarter scale centred on (cx, cy), still on the
+// 2px screen grid.
+func miniModIcon(dst *ebiten.Image, id string, cx, cy float64, c color.RGBA, t float64) {
+	cx, cy = snap2(cx), snap2(cy)
+	xf = xform{on: true, ox: -cx, oy: -cy, s: 0.25, k: 2, px: cx, py: cy}
+	modIcon(dst, id, cx, cy, c, t)
+	xf = xform{}
+}

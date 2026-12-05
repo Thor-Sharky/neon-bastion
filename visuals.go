@@ -241,7 +241,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			f := e.Shield / e.MaxShield
 			arc(dst, e.Pos.X, e.Pos.Y, r+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 3, affixCols[AffShield])
 		}
-		mono(dst, affixGlyph[e.Affix], 8, e.Pos.X+r+2, e.Pos.Y-r, ac, AlignC)
+		drawAffixPix(dst, e.Affix, e.Pos.X+r+4, e.Pos.Y-r, 2, ac)
 	}
 	if e.Kind == EPhaser && e.Phase < 0.6 && !e.Boss {
 		ringC(dst, e.Pos.X, e.Pos.Y, e.Size*(1.5+e.Phase*2), 1.5, alpha(def.Col, 0.8))
@@ -368,7 +368,11 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 			rect(dst, e.Pos.X+math.Cos(a)*r-1, e.Pos.Y+math.Sin(a)*r-1, 2, 2, colWhite)
 		}
 	}
-	drawSprE(glow, s, px, py, 0, rot, alt, 0.55)
+	ea := 0.55
+	if !e.Boss && (e.Kind == ETank || e.Kind == EGunner) {
+		ea = []float64{0.4, 0.75}[(int(g.t*3+e.Spin)%2+2)%2] // two-value core pulse
+	}
+	drawSprE(glow, s, px, py, 0, rot, alt, float32(ea))
 	if e.Hit > 0.04 {
 		// short partial flash: the outline and core still read through it
 		drawSprWhite(dst, s, px, py, 0, rot, alt, 0.6)

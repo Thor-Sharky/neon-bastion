@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.2.6
+
+**Seventh independent review pass** (scored v4.2.5 at 71/100). Fixes:
+- Elite affix tags (">>", "+", "SH", "x2") are now 7x7 pixel badges: chevrons, cross, shield and split.
+- The module dials in the bottom-left show quarter-scale module icons instead of two-letter codes. Module and fusion overclock chips show their module icon, with a fusion pip.
+- Particle sparks are chunky art-pixel squares that cool from white through the colour to dark red, then dissolve through the dither band.
+- Floating numbers are spaced by their real text width, so neighbouring hits never print as one string.
+- While the boss warning banner is up, overclock chips and tutorial tips stay hidden.
+- Bulwark and gunner cores pulse between two brightness values.
+
 ## v4.2.5
 
 **Sixth independent review pass** (scored v4.2.4 at 68.8/100). Fixes:

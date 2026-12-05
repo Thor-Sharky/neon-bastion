@@ -349,7 +349,23 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			rr := p.Size * (1 - f*f*0.7)
 			ringC(fx, p.Pos.X, p.Pos.Y, rr, 3*f+0.5, alpha(p.Col, f*0.9))
 		} else {
-			glowDot(fx, p.Pos.X, p.Pos.Y, (p.Size*f+0.6)*2.2, p.Col, float32(math.Min(1, f*1.6)))
+			// chunky art-pixel sparks that cool through a ramp and dissolve via the dither band
+			c := p.Col
+			warm := c.R > 180 && c.B < 120
+			switch {
+			case f > 0.75:
+				c = lerpC(c, colWhite, 0.65)
+			case f < 0.4 && warm:
+				c = color.RGBA{0xa8, 0x20, 0x3f, 255}
+			case f < 0.4:
+				c = scaleC(c, 0.6)
+			}
+			a := 1.0
+			if f < 0.22 {
+				a = 0.4 // falls in the 50% checker band: a dithered fade-out
+			}
+			sz := math.Max(2, math.Round(p.Size*f*1.4/2)*2)
+			rect(fx, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, alpha(c, a))
 		}
 	}
 }
@@ -442,7 +458,7 @@ func (g *Game) drawModuleHUD(dst *ebiten.Image) {
 			frac := 1 - cur/max
 			dial(dst, x, y, 15, frac, md.Col, cur <= 0.05, g.t)
 		}
-		mono(dst, strings.ToUpper(md.ID[:2]), 10, x, y, colText, AlignC)
+		miniModIcon(dst, md.ID, x, y, md.Col, g.t)
 		x += 48
 	}
 }

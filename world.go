@@ -1927,7 +1927,7 @@ func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 		for k := 0; k < 3; k++ {
 			hit := false
 			for _, t := range w.texts {
-				if !t.Big && t.Life > 0.12 && math.Abs(t.Pos.X-p.X) < 44 && math.Abs(t.Pos.Y-p.Y) < 16 {
+				if !t.Big && t.Life > 0.12 && math.Abs(t.Pos.X-p.X) < (monoW(t.Text, 16)+monoW(s, 16))/2+6 && math.Abs(t.Pos.Y-p.Y) < 18 {
 					hit = true
 					break
 				}
