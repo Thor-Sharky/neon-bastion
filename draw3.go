@@ -629,13 +629,13 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		n := 36 // dots around the impact edge
 		for i := 0; i < n; i++ {
 			a := float64(i) / float64(n) * 2 * math.Pi
-			rect(dst, snap2(p.X+math.Cos(a)*strikeR)-1, snap2(p.Y+math.Sin(a)*strikeR)-1, 2, 2, colCore)
+			rect(dst, snap2(p.X+math.Cos(a)*strikeR)-1, snap2(p.Y+math.Sin(a)*strikeR)-1, 2, 2, colMag)
 		}
-		ringC(dst, p.X, p.Y, strikeR*(0.3+0.7*k), 2, colCore)
+		ringC(dst, p.X, p.Y, strikeR*(0.3+0.7*k), 2, colMag)
 		rect(dst, snap2(p.X)-8, snap2(p.Y)-1, 16, 2, colWhite)
 		rect(dst, snap2(p.X)-1, snap2(p.Y)-8, 2, 16, colWhite)
 		if k < 0.5 { // the beam only drops in the last moment
-			line(dst, Vec{p.X, p.Y - 160}, p, 4, alpha(colCore, 0.6))
+			line(dst, Vec{p.X, p.Y - 160}, p, 4, alpha(colMag, 0.6))
 		}
 	}
 	// aiming reticle at the cursor
@@ -643,7 +643,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		x, y := snap(g.mx), snap(g.my)
 		// four corner ticks only: a cursor, not a ring that reads as a target
 		for _, s := range [][2]float64{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
-			rect(dst, x+s[0]*(strikeR-8)-2, y+s[1]*(strikeR-8)-2, 4+math.Abs(s[0])*8, 4+math.Abs(s[1])*8, alpha(colCore, 0.8))
+			rect(dst, x+s[0]*(strikeR-8)-2, y+s[1]*(strikeR-8)-2, 4+math.Abs(s[0])*8, 4+math.Abs(s[1])*8, alpha(colWhite, 0.8))
 		}
 	}
 }
@@ -655,6 +655,7 @@ var hudZones = []R{
 	{0, ArenaY, 330, 80},                    // overclock chips
 	{150, ScreenH - 136, 540, 44},           // tutorial tip bar
 	{340, ArenaY + 24, 460, 62},             // milestone toast
+	{ArenaW - 470, ArenaY, 470, 26},         // next-goal line
 }
 
 func (g *Game) drawArenaHUD(screen *ebiten.Image) {
@@ -670,6 +671,7 @@ func (g *Game) drawArenaHUD(screen *ebiten.Image) {
 	if !bossBanner {
 		g.drawPerkChips(g.hud)
 	}
+	g.drawGoal(g.hud)
 	if !g.hoverEnemy() && !bossBanner {
 		g.drawTip(g.hud)
 	}

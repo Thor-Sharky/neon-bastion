@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.24
+
+**Twenty-fourth independent review pass** (scored v4.2.23 at 78.3/100). Fixes:
+- In an elite pack, only the first elite draws brackets, shield gauge and badge, unless another member is the current target.
+- Orbital strikes use magenta (impact ring) and white (aim ticks), so cyan belongs to the tower. The range edge drops to a low teal.
+- Orbital blades are crescent arcs along the orbit with a white leading edge, so they no longer look like pointers.
+- The next-goal line hides when a unit is near it, like the other arena widgets.
+
 ## v4.2.23
 
 **Twenty-third independent review pass** (scored v4.2.22 at 74/100). Fixes:

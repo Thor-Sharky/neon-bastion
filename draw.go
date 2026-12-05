@@ -234,7 +234,6 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 		}
 	}
 	g.drawArenaHUD(screen)
-	g.drawGoal(screen)
 	g.drawBanners(screen)
 	g.drawEnemyTip(screen)
 	g.drawTopBar(screen)

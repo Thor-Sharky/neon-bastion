@@ -78,10 +78,10 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(OrbitR))
 			tr := TowerPos.Add(Vec{math.Cos(a - 0.22), math.Sin(a - 0.22)}.Mul(OrbitR))
 			_ = tr
-			// solid blade with a white core: hollow arrowheads read as mouse cursors
-			pts := regPoly(p.X, p.Y, 9, a*3, 3)
-			fillPoly(g.spr, pts, oc)
-			rect(g.spr, snap2(p.X)-1, snap2(p.Y)-1, 2, 2, colWhite)
+			// crescent blade: a thick arc along the orbit with a white leading edge, so it
+			// reads as a spinning blade rather than a pointer
+			arc(g.spr, TowerPos.X, TowerPos.Y, OrbitR, a-0.22, a, 4, oc)
+			rect(g.spr, snap2(p.X)-2, snap2(p.Y)-2, 4, 4, colWhite)
 		}
 	}
 	// shield: a hex lattice outline while charged
@@ -171,9 +171,9 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 	for i := 0; i < n; i++ {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
 		for _, d := range []float64{-2 / r, 2 / r} { // 3-pixel dashes: a deliberate pattern, not dust
-			rect(dst, math.Round((TowerPos.X+math.Cos(a+d)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a+d)*r)/2)*2-1, 2, 2, color.RGBA{0x1a, 0x8a, 0xa8, 255})
+			rect(dst, math.Round((TowerPos.X+math.Cos(a+d)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a+d)*r)/2)*2-1, 2, 2, color.RGBA{0x12, 0x50, 0x6a, 255})
 		}
-		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x1a, 0x8a, 0xa8, 255})
+		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x12, 0x50, 0x6a, 255})
 	}
 	// (radar blips removed: they lingered as empty rings around blinking phasers)
 }
@@ -251,6 +251,16 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		if e.Shield > 0 {
 			brk = nil // the shield gauge already rings this unit
 		}
+		follower := false
+		for _, o := range g.w.enemies {
+			if o == e {
+				break
+			}
+			if o.Elite && !o.Dead && o.Pos.Dist(e.Pos) < (o.Size+e.Size)*2.4 {
+				follower = true // the pack's first elite speaks for the cluster
+				break
+			}
+		}
 		for _, a0 := range brk {
 			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 2, ac)
 		}
@@ -258,7 +268,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			a := -math.Pi/2 + float64(k-1)*0.35
 			circle(dst, e.Pos.X+math.Cos(a)*(r+5), e.Pos.Y+math.Sin(a)*(r+5), 2.5, ac)
 		}
-		if e.Shield > 0 {
+		if e.Shield > 0 && (!follower || e == g.w.lock) {
 			f := e.Shield / e.MaxShield
 			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.55, -math.Pi*0.55+1.1*math.Pi*f, 2, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
 		}
@@ -272,7 +282,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 				break
 			}
 		}
-		if lead {
+		if lead && !follower {
 			drawAffixPix(dst, e.Affix, e.Pos.X+e.Size+6, e.Pos.Y-e.Size-4, 2, ac)
 		}
 	}
