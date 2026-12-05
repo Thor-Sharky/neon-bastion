@@ -1,5 +1,27 @@
 # Changelog
 
+## v4.2.1
+
+**Second independent review pass.** The reviewer's score rose from 54.6 to 72/100. These are
+the fixes for what it still found.
+
+### Readability
+- **Floating text:** callouts now draw above cash orbs and explosions, and pop out instead of
+  fading through dark, muddy colours. Crit numbers are bigger.
+- **Tooltips** stay clear of the milestone toast, and toasts pop in and out cleanly.
+- **Enemy status rings** (elite, shield) draw *under* the sprites, so bodies stay readable in
+  clusters.
+- **Boss warning banner** is slimmer, sits at the arena's top edge and covers less of the field.
+- **Floor:** the bevels are one step quieter.
+
+### Art
+- **Bomber:** its wings flex as it dives, and its exhaust flame pulses harder, so the
+  animation is motion, not just colour.
+
+### UI
+- **Locked modules:** their icons are easier to see in the Command Hub.
+- **Run report:** the Overclock list uses the larger pixel body font in two columns.
+
 ## v4.2.0
 
 **Independent review pass.** A fresh reviewer that hadn't seen the art scored it 54.6/100 and

@@ -256,7 +256,10 @@ func (g *Game) drawMilestoneBanner(dst *ebiten.Image) {
 		return
 	}
 	m := g.mileQueue[0]
-	a := math.Min(1, g.mileT*2) * math.Min(1, (3.2-g.mileT)*5)
+	a := 1.0
+	if g.mileT < 0.12 || g.mileT > 3.1 {
+		return // hard pop in/out: no muddy half-faded text
+	}
 	cx := ArenaW / 2
 	if g.scene != SceneGame {
 		cx = ScreenW / 2
@@ -344,16 +347,16 @@ func (g *Game) drawResults(dst *ebiten.Image) {
 			continue
 		}
 		ids[id] = true
-		cx := rx + float64(k%3)*148
-		cy := r.Y + 66 + float64(k/3)*20
+		cx := rx + float64(k%2)*222
+		cy := r.Y + 66 + float64(k/2)*19
 		if k >= 18 {
 			break
 		}
-		label := strings.ToUpper(perkDef(id).Name)
+		label := perkDef(id).Name
 		if n := w.perks[id]; n > 1 {
 			label += " x" + itoa(n)
 		}
-		mono(dst, label, 8, cx, cy, perkCol(id), AlignL)
+		drawTextOutlined(dst, label, 16, false, cx, cy, perkCol(id), AlignL)
 		k++
 	}
 	if len(w.perkLog) == 0 {
@@ -488,6 +491,9 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	h := 34 + float64(len(lines))*18
 	if y+h > ScreenH {
 		y = g.my - h - 8
+	}
+	if g.mileT > 0 && len(g.mileQueue) > 0 && y+h > ScreenH-172 {
+		y = ScreenH - 172 - h // stay clear of the milestone toast
 	}
 	c := enemyDefs[e.Kind].Col
 	if e.Boss {

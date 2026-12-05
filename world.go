@@ -116,6 +116,7 @@ type FloatText struct {
 	Life float64
 	Col  color.RGBA
 	Big  bool
+	Crit bool
 }
 
 type Beam struct {
@@ -1731,7 +1732,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 		if crit {
 			c = color.RGBA{255, 230, 80, 255}
 		}
-		w.texts = append(w.texts, FloatText{Pos: e.Pos.Add(Vec{w.rng.Float64()*16 - 8, -e.Size}), Text: fmtNum(d), Life: 0.6, Col: c, Big: false})
+		w.texts = append(w.texts, FloatText{Pos: e.Pos.Add(Vec{w.rng.Float64()*16 - 8, -e.Size}), Text: fmtNum(d), Life: 0.6, Col: c, Crit: crit})
 	}
 	if crit && src == SrcTower && w.perk("critarc") > 0 {
 		w.arc(e, 2, d*0.5*w.perkF("critarc"), SrcPerk, colGold)

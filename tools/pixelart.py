@@ -359,7 +359,8 @@ def splitter(f=0):
 
 def bomber(f=0):
     c = Canvas(18, 20)
-    poly_sym(c, [(8, 0), (5, 8), (0, 13), (2, 16), (6, 14)], 4)
+    flex = [0, 1, 2, 1][f]                               # wings flex as it dives
+    poly_sym(c, [(8, 0), (5, 8), (0, 13 - flex), (2, 16 - flex), (6, 14)], 4)
     c.body("ellipse", (5, 7, 12, 14), 3)
     c.lights.append((c._shape("ellipse", (6, 8, 11, 13)), PALETTE["red"] if f % 2 == 0 else PALETTE["orange"], True))
     c.light("rect", (6, 15, 11, 15), "gold", False)
@@ -604,7 +605,7 @@ def floor():
                 col = M[0]                       # seam
             elif edge < 2.2:
                 # bevel: lit on the top-left side of each plate
-                col = M[2] if (x - cx) + (y - cy) < 0 else M[0]
+                col = M[1] if (x - cx) + (y - cy) < 0 else M[0]   # bevel one step quieter
             else:
                 col = M[1]                       # plates one step below every actor's hull
             px[x, y] = col + (255,)
@@ -690,7 +691,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     sheet_items = []
     # engine flames drawn per frame below the sprite's exhaust (x0, x1, y), length cycles
-    flames = {"runner": ((7, 8, 16), [2, 3, 1, 3]), "bomber": ((7, 10, 16), [1, 2, 1, 2])}
+    flames = {"runner": ((7, 8, 16), [2, 3, 1, 3]), "bomber": ((7, 10, 16), [1, 3, 2, 4])}
     for name, fn in SPRITES.items():
         lift = 1 if name in ANIMATED else 0
         if name not in ANIMATED:

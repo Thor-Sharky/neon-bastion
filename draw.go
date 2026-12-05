@@ -201,15 +201,18 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	if w.frenzyT > 0 {
 		mono(screen, fmt.Sprintf("FRENZY %.0fs", w.frenzyT), 16, ArenaW/2, ArenaY+112, alpha(colGold, 0.6+0.4*math.Sin(g.t*8)), AlignC)
 	}
+	g.drawScreenFX(screen)
 	for _, t := range w.texts {
-		a := math.Min(1, t.Life*2)
+		// hard pop-out instead of fading through dark palette steps
+		if t.Life < 0.12 {
+			continue
+		}
 		size := 16.0
-		if t.Big {
+		if t.Big || t.Crit {
 			size = 24
 		}
-		mono(screen, t.Text, size, snap2(t.Pos.X+sx), snap2(t.Pos.Y+sy), alpha(t.Col, a), AlignC)
+		mono(screen, t.Text, size, snap2(t.Pos.X+sx), snap2(t.Pos.Y+sy), t.Col, AlignC)
 	}
-	g.drawScreenFX(screen)
 	g.drawModuleHUD(screen)
 	g.drawODButton(screen)
 	g.drawFrames(screen)
@@ -263,7 +266,9 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		ringC(fx, p.X, p.Y, 22, 3, modDefs[7].Col)
 	}
 	for _, e := range w.enemies {
-		g.drawEnemyFX(fx, e)
+		g.drawEnemyFX(g.spr, e) // status rings sit under the bodies
+	}
+	for _, e := range w.enemies {
 		g.drawEnemySprite(g.spr, fx, e)
 	}
 	for _, c := range w.caches {
@@ -448,11 +453,12 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			bt := w.bossTypeFor(w.wave)
 			bc := bossCols[bt]
 			bw := ArenaW * slide
-			rect(dst, 0, y, bw, 78, alpha(color.RGBA{40, 6, 10, 255}, 0.85*a))
-			hatch(dst, 0, y, bw, 10, 14, alpha(bc, a))
-			hatch(dst, 0, y+68, bw, 10, 14, alpha(bc, a))
-			glitchText(dst, "WARNING // "+bossNames[bt]+" INBOUND", 24, ArenaW/2, y+32, g.t, alpha(bc, a))
-			mono(dst, bossHint[bt], 8, ArenaW/2, y+56, alpha(colText, a), AlignC)
+			y = ArenaY + 30
+			rect(dst, 0, y, bw, 50, color.RGBA{40, 6, 10, 235})
+			hatch(dst, 0, y, bw, 6, 14, bc)
+			hatch(dst, 0, y+44, bw, 6, 14, bc)
+			glitchText(dst, "WARNING // "+bossNames[bt]+" INBOUND", 24, ArenaW/2, y+20, g.t, bc)
+			mono(dst, bossHint[bt], 8, ArenaW/2, y+37, colText, AlignC)
 		} else {
 			bw := 380.0
 			x := ArenaW/2 - bw/2
@@ -975,7 +981,7 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 			g.card(screen, r, d.Col, afford, maxed, false)
 			ic := d.Col
 			if l == 0 {
-				ic = scaleC(d.Col, 0.4)
+				ic = scaleC(d.Col, 0.62)
 			}
 			ix, iy := r.X+40, r.Y+46
 			fillPoly(screen, regPoly(ix, iy, 30, -math.Pi/2, 6), color.RGBA{8, 12, 28, 255})
