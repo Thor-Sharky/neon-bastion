@@ -481,11 +481,11 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.9 | **73.8** | Overdrive fire, text piles and HUD mush confirmed fixed. Kill bursts read as burning units, the red family spanning grunt/bomber/mite, dim body text remained |
 | v4.2.10 | **72.6** | Enemy family colours and body text confirmed fixed. Elite indicator stacking, mushy grunt sprite, over-bright bulwark, HUD ghosts at 12% remained |
 | v4.2.11 | **69.5** | HUD ghosts and draft text fixed, grunt and bulwark mostly fixed. Indicator clusters on targeted elites, purple overload, undimmed panel during drafts remained |
-| v4.2.12 | (fixes for all of the above) | Reticle replaces elite brackets on the target, blue phaser hull, panel dimmed under the draft |
+| v4.2.12 | **71.1** | Draft panel dimming and target reticle confirmed fixed, purple overload improved. Dense elite packs, boss-arrival stacking, hand-animation depth and 1x micro labels remained |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:
-67, 68.8, 71, 71.8, 72.6, 69, 73.8, 72.6, 69.5 (mean about 71, spread about ±3, which is
+67, 68.8, 71, 71.8, 72.6, 69, 73.8, 72.6, 69.5, then 71.1 for v4.2.12 (mean about 71, spread about ±3, which is
 reviewer-to-reviewer noise). Two kinds of objection are left:
 
 1. **Staged worst-case stills.** The screenshot script stacks Overdrive, a boss arrival, a
