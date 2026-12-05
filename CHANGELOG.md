@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.26
+
+**Twenty-sixth independent review pass** (scored v4.2.25 at 76/100). Fixes:
+- Orbital blades are 7x7 pixel shurikens that turn in 90-degree steps on the art grid. Drawn arcs came out as blobs and needles.
+- The Juggernaut's wind-up ring is orange-white, so red stays for enemies and the target reticle.
+- The strike-aim cursor is four pale-magenta L brackets, a shape no other marker uses.
+
 ## v4.2.25
 
 **Twenty-fifth independent review pass** (scored v4.2.24 at 77.5/100). Fixes:

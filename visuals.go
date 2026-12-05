@@ -76,9 +76,10 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
 			// pale-ice crescent along the orbit: a thick leading edge tapering into a
 			// darker tail, so it reads as a spinning blade, not a pointer or needle
-			ice := color.RGBA{0xd0, 0xe8, 0xff, 255}
-			arc(g.spr, TowerPos.X, TowerPos.Y, OrbitR, a-0.34, a-0.14, 2, color.RGBA{0x7a, 0xb8, 0xff, 255})
-			arc(g.spr, TowerPos.X, TowerPos.Y, OrbitR, a-0.16, a, 6, ice)
+			// a 7x7 pixel shuriken that turns in 90-degree steps: reads as a spinning blade,
+			// never as a pointer, and stays on the art-pixel grid
+			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(OrbitR))
+			drawBladePix(g.spr, p.X, p.Y, int(g.t*12)%4)
 		}
 	}
 	// shield: a hex lattice outline while charged
@@ -218,7 +219,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			n := int(2 * math.Pi * rr / 14)
 			for i := 0; i < n; i++ {
 				a := float64(i)/float64(n)*2*math.Pi + g.t
-				rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-2, snap2(e.Pos.Y+math.Sin(a)*rr)-2, 4, 4, color.RGBA{0xec, 0x3a, 0x52, 255})
+				rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-2, snap2(e.Pos.Y+math.Sin(a)*rr)-2, 4, 4, color.RGBA{0xff, 0xd2, 0xa0, 255}) // orange-white: red stays for enemies and the reticle
 			}
 		}
 		if e.Barrier > 0 {
@@ -456,4 +457,41 @@ func (g *Game) drawLock(dst *ebiten.Image, w *World) {
 		rect(dst, cx-1, math.Min(cy, cy-s[1]*l), 3, l, c)
 	}
 	rect(dst, x-1, y-1, 3, 3, alpha(c, 0.8))
+}
+
+var bladePix = [7]string{
+	"...#...",
+	"...##..",
+	"o..#...",
+	"ooo*ooo",
+	"...#..o",
+	"..##...",
+	"...#...",
+}
+
+// drawBladePix draws the orbital blade, rotated by rot quarter turns, one art pixel per cell.
+func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
+	ice := color.RGBA{0xd0, 0xe8, 0xff, 255}
+	edge := color.RGBA{0x7a, 0xb8, 0xff, 255}
+	x0, y0 := snap2(x)-7, snap2(y)-7
+	for r := 0; r < 7; r++ {
+		for c := 0; c < 7; c++ {
+			ch := bladePix[r][c]
+			if ch == '.' {
+				continue
+			}
+			cc, rr := c, r
+			for k := 0; k < rot; k++ {
+				cc, rr = 6-rr, cc
+			}
+			col := ice
+			switch ch {
+			case 'o':
+				col = edge
+			case '*':
+				col = colWhite
+			}
+			rect(dst, x0+float64(cc)*2, y0+float64(rr)*2, 2, 2, col)
+		}
+	}
 }

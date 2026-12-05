@@ -641,9 +641,13 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 	// aiming reticle at the cursor
 	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused {
 		x, y := snap(g.mx), snap(g.my)
-		// four corner ticks only: a cursor, not a ring that reads as a target
-		for _, s := range [][2]float64{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
-			rect(dst, x+s[0]*(strikeR-8)-2, y+s[1]*(strikeR-8)-2, 4+math.Abs(s[0])*8, 4+math.Abs(s[1])*8, alpha(colWhite, 0.8))
+		// four pale-magenta L brackets: the strike's colour, a cursor shape no marker uses
+		pm := color.RGBA{0xff, 0xa8, 0xf4, 255}
+		d := float64(strikeR) * 0.7
+		for _, q := range [][2]float64{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
+			cx, cy := snap2(x+q[0]*d), snap2(y+q[1]*d)
+			rect(dst, cx-math.Max(0, q[0])*8, cy-1, 8, 2, pm)
+			rect(dst, cx-1, cy-math.Max(0, q[1])*8, 2, 8, pm)
 		}
 	}
 }
