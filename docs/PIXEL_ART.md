@@ -491,7 +491,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.19 | **72.6** | Crit size, tooltip/HUD overlap and splitter form confirmed fixed. Diagonal grunt noise, cyan overload, numbers on the reticle, flat bulwark and Juggernaut remained |
 | v4.2.20 | **81** | Diagonal grunts and numbers on the reticle fixed, bulwark mostly fixed. Ring stack around the tower, bursts over units, the diagonal Juggernaut, cluster markers, low animation amplitude remained |
 | v4.2.21 | **77.5** | Diagonal Juggernaut fixed, tower ring stack mostly fixed. Cluster clutter, flash frames over units, range dots reading as dust, the power ring at full hull remained |
-| v4.2.22 | (fixes for all of the above) | Dashed range edge, every burst frame under units, power ring only in overdrive |
+| v4.2.22 | **74** | Tower ring at full hull fixed, range edge mostly fixed. Overdrive sparks over packs, cluster markers, thin animation, cursor-like blades, HUD hide margin remained |
+| v4.2.23 | (fixes for all of the above) | All effects under living units, solid blades with a white core, wider HUD hide margin |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:

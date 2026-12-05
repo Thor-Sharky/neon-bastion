@@ -303,6 +303,39 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		op.GeoM.Translate(math.Floor((b.Pos.X+xf.ox)*xf.s-sz/2), math.Floor((b.Pos.Y+xf.oy)*xf.s-sz/2))
 		g.spr.DrawImage(img, op) // every frame on the sprite layer, under the living units
 	}
+	// sparks and rings sit under living units too: effects never hide a target
+	for _, p := range w.parts {
+		f := p.Life / p.Max
+		if p.Shard {
+			if f > 0.25 {
+				sz := math.Max(2, math.Round(p.Size*f/2)*2)
+				rect(g.spr, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, lerpC(p.Col, colWhite, f*0.5))
+			}
+			continue
+		}
+		if p.Ring {
+			rr := p.Size * (1 - f*f*0.7)
+			ringC(g.spr, p.Pos.X, p.Pos.Y, rr, 3*f+0.5, alpha(p.Col, f*0.9))
+		} else {
+			// chunky art-pixel sparks that cool through a ramp and dissolve via the dither band
+			c := p.Col
+			warm := c.R > 180 && c.B < 120
+			switch {
+			case f > 0.75:
+				c = lerpC(c, colWhite, 0.65)
+			case f < 0.22 && warm:
+				c = color.RGBA{0x8a, 0x30, 0x10, 255} // cools to ember brown, not enemy red
+			case f < 0.22:
+				c = scaleC(c, 0.7)
+			}
+			a := 1.0
+			if f < 0.22 {
+				a = 0.4 // falls in the 50% checker band: a dithered fade-out
+			}
+			sz := math.Max(2, math.Round(p.Size*f*1.4/2)*2)
+			rect(g.spr, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, alpha(c, a))
+		}
+	}
 	// pickups sit under enemies so a crate never hides a unit
 	for _, c := range w.caches {
 		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
@@ -349,38 +382,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		strokePoly(fx, b.Pts, float32(b.W*2.5*f), alpha(b.Col, 0.3*f), false)
 		strokePoly(fx, b.Pts, float32(b.W*f+0.5), alpha(b.Col, f), false)
 	}
-	for _, p := range w.parts {
-		f := p.Life / p.Max
-		if p.Shard {
-			if f > 0.25 {
-				sz := math.Max(2, math.Round(p.Size*f/2)*2)
-				rect(fx, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, lerpC(p.Col, colWhite, f*0.5))
-			}
-			continue
-		}
-		if p.Ring {
-			rr := p.Size * (1 - f*f*0.7)
-			ringC(fx, p.Pos.X, p.Pos.Y, rr, 3*f+0.5, alpha(p.Col, f*0.9))
-		} else {
-			// chunky art-pixel sparks that cool through a ramp and dissolve via the dither band
-			c := p.Col
-			warm := c.R > 180 && c.B < 120
-			switch {
-			case f > 0.75:
-				c = lerpC(c, colWhite, 0.65)
-			case f < 0.22 && warm:
-				c = color.RGBA{0x8a, 0x30, 0x10, 255} // cools to ember brown, not enemy red
-			case f < 0.22:
-				c = scaleC(c, 0.7)
-			}
-			a := 1.0
-			if f < 0.22 {
-				a = 0.4 // falls in the 50% checker band: a dithered fade-out
-			}
-			sz := math.Max(2, math.Round(p.Size*f*1.4/2)*2)
-			rect(fx, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, alpha(c, a))
-		}
-	}
+
 }
 
 func (g *Game) drawEnemy(dst *ebiten.Image, e *Enemy) {

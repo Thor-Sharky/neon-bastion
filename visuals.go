@@ -77,10 +77,11 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
 			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(OrbitR))
 			tr := TowerPos.Add(Vec{math.Cos(a - 0.22), math.Sin(a - 0.22)}.Mul(OrbitR))
-			line(dst, tr, p, 2, alpha(oc, 0.5))
-			pts := regPoly(p.X, p.Y, 10, a*3, 3)
-			fillPoly(g.spr, pts, scaleC(oc, 0.3))
-			strokePoly(g.spr, pts, 2, oc, true)
+			_ = tr
+			// solid blade with a white core: hollow arrowheads read as mouse cursors
+			pts := regPoly(p.X, p.Y, 9, a*3, 3)
+			fillPoly(g.spr, pts, oc)
+			rect(g.spr, snap2(p.X)-1, snap2(p.Y)-1, 2, 2, colWhite)
 		}
 	}
 	// shield: a hex lattice outline while charged

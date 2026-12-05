@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.23
+
+**Twenty-third independent review pass** (scored v4.2.22 at 74/100). Fixes:
+- Sparks, shards and effect rings draw on the sprite layer under living units, so overdrive and kill effects never bury a pack.
+- Orbital blades are solid with a white core, no trail line. The hollow arrowheads looked like mouse cursors.
+- Arena HUD widgets hide with a wider margin around units near their edges.
+
 ## v4.2.22
 
 **Twenty-second independent review pass** (scored v4.2.21 at 77.5/100). Fixes:
