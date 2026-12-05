@@ -381,7 +381,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	for _, c := range w.caches {
 		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
 		pr := cacheR + 4 + 2*math.Round(math.Sin(g.t*4)) // pulses in size; always a diamond
-		strokePoly(g.spr, regPoly(p.X, p.Y, pr, -math.Pi/2, 4), 2, cacheCol, true) // under units
+		strokePoly(g.spr, regPoly(p.X, p.Y, pr, -math.Pi/2, 4), 4, cacheCol, true) // 2 art px, under units
 		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
 		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, 0, 0.7)
 	}
@@ -1393,10 +1393,25 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		if s := sprEnemy[e.Kind]; s != nil {
 			hw = math.Max(hw, float64(s.w))
 		}
-		x, y := e.Pos.X+hw+16, e.Pos.Y-hw-8 // clear of the top-right pip
-		for _, o := range w.enemies {
-			if o != e && !o.Dead && o.Pos.Dist(Vec{x, y}) < spriteRadius(o)+8 {
-				x = e.Pos.X - hw - 8 // the top-right is taken: use the free top-left corner
+		// try the four corners and take the first one clear of other units and caches
+		corners := [][2]float64{{hw + 16, -hw - 8}, {-hw - 16, -hw - 8}, {hw + 16, hw + 8}, {-hw - 16, hw + 8}}
+		x, y := e.Pos.X+corners[0][0], e.Pos.Y+corners[0][1]
+		for _, c := range corners {
+			cx, cy := e.Pos.X+c[0], e.Pos.Y+c[1]
+			clear := true
+			for _, o := range w.enemies {
+				if o != e && !o.Dead && o.Pos.Dist(Vec{cx, cy}) < spriteRadius(o)+10 {
+					clear = false
+					break
+				}
+			}
+			for _, k := range w.caches {
+				if k.Pos.Dist(Vec{cx, cy}) < cacheR+16 {
+					clear = false
+				}
+			}
+			if clear {
+				x, y = cx, cy
 				break
 			}
 		}

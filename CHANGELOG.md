@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.54
+
+**Fifty-fourth independent review pass** (scored v4.2.53 at 78.3/100). Fixes:
+- Elite badges try all four corners and take the first clear of other units and supply caches, so a badge never hides a unit or a crate.
+- The bolt glyph is a proper lightning bolt with a diagonal break and a point. It read as an "S".
+- The supply-cache frame is 2 art px thick so it survives combat noise.
+- The Juggernaut's charge lane is a warning-red wash under the units instead of a lavender band that read as a selection highlight.
+
 ## v4.2.53
 
 **Fifty-third independent review pass** (scored v4.2.52 at 77/100). Fixes:

@@ -65,7 +65,7 @@ func drawPerkGlyph(dst *ebiten.Image, id string, cx, cy, cell float64, c color.R
 // pixel per cell beside the unit instead of letter tags.
 var affixPix = [][7]string{
 	{},
-	{"...##..", "..##...", ".##....", "######.", "....##.", "...##..", "..##..."}, // lightning bolt
+	{"....##.", "...##..", "..##...", ".#####.", "...##..", "..##...", ".#....."}, // lightning bolt with a point
 	{".##.##.", "#######", "#######", "#######", ".#####.", "..###..", "...#..."}, // heart: regen (a cross matched the cache)
 	{"#######", "##...##", "##...##", "##...##", ".##.##.", "..###..", "...#..."}, // shield outline, 2px walls
 	{"##...##", "##...##", ".......", ".......", ".......", "##...##", "##...##"}, // split: four cells

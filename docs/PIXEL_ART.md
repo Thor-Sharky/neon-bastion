@@ -526,7 +526,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.50 | **80.3** | Shield badge and badge layering confirmed fixed. Pips masked by the shield arc, units over the boss, the draft stripe, a faint strike ring remained |
 | v4.2.51 | **80.3** | Pips, boss layering and draft stripe confirmed fixed. Strike ring dimmed during charges, regen badge matching the cache, grey shield marks remained |
 | v4.2.52 | **77** | Strike ring confirmed fixed, shield mostly fixed. Muddy callout colour over units, olive/grey health bars, near-white shield, the runtime-rotated turret remained |
-| v4.2.53 | (fixes for all of the above) | Full-colour callouts, stepped green/amber/red health bars, saturated ice-blue shield |
+| v4.2.53 | **78.3** | Callout colour, health bars and shield colour confirmed fixed. Badges covering units and the cache, an "S"-like bolt, a fragile cache frame, a lavender charge lane remained |
+| v4.2.54 | (fixes for all of the above) | Four-corner badge placement clear of units and caches, pointed bolt glyph, 2-px cache frame, red charge lane |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5
