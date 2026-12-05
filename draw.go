@@ -239,7 +239,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 				}
 				if under {
 					// a unit is underneath: just the text, no plate, so the unit stays visible
-					mono(screen, t.Text, size, x, y, alpha(t.Col, 0.7), AlignC)
+					mono(screen, t.Text, size, x, y, t.Col, AlignC) // full colour, no plate
 					continue
 				}
 				rect(screen, x-bw/2, y-14, bw, 28, colBG) // solid backing strip
@@ -501,7 +501,13 @@ func (g *Game) drawEnemyHP(dst *ebiten.Image, e *Enemy) {
 	y := e.Pos.Y - e.Size - 9
 	f := math.Max(0, e.HP/e.MaxHP)
 	rect(dst, x-1, y-1, bw+2, 5, color.RGBA{0, 0, 0, 200})
-	rect(dst, x, y, bw*f, 3, pal(lerpC(colBad, colGood, f)))
+	hc := colGood // stepped, saturated health colours: a lerp landed on muddy olive and grey
+	if f < 0.3 {
+		hc = colBad
+	} else if f < 0.6 {
+		hc = colGold
+	}
+	rect(dst, x, y, bw*f, 3, hc)
 }
 
 func (g *Game) drawModuleHUD(dst *ebiten.Image) {

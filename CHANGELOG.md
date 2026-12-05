@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.53
+
+**Fifty-third independent review pass** (scored v4.2.52 at 77/100). Fixes:
+- Callouts keep full colour when a unit is under them; they were dimming to khaki.
+- Enemy health bars use stepped, saturated colours (green, amber, red). The smooth blend landed on muddy olive and grey that read as "disabled".
+- The shield affix is a saturated ice-blue, apart from the white reticle and spawn pips.
+
 ## v4.2.52
 
 **Fifty-second independent review pass** (scored v4.2.51 at 80.3/100). Fixes:
