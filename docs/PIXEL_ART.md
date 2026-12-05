@@ -505,7 +505,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.31 | **81** | Strike vs charge and rim light confirmed fixed. Merging grunt packs, the flat bulwark face, weak runner bank, title moire remained |
 | v4.2.32 | **78** | Pack merging and title moire mostly fixed. Mixed-size debris, splitters reading as friendly steel/cyan hardware, a loud hull ring, the see-through tooltip remained |
 | v4.2.33 | **80.5** | Debris, hull ring and tooltip confirmed fixed. A medkit-looking splitter, uneven range dashes, cache outline over units, banner tint over units remained |
-| v4.2.34 | (fixes for all of the above) | Rust splitter with slit eyes, cache outline under units, fainter banner, evenly dotted range edge |
+| v4.2.34 | **71.8** | Medkit splitter and range dashes fixed (a harsher reviewer). Crosshair-like blades, pink-on-pink packs, a rotating cache marker, hole-like scorch discs, flickering mite legs remained |
+| v4.2.35 | (fixes for all of the above) | Solid rimmed shuriken blades, teal splitters, fixed pulsing cache diamond, ash-ring scorches, 2-px mite legs |
 
 **Convergence.** From v4.2.20 to v4.2.30, eleven fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3 and 78.3 (mean about 78, spread ±3.5). Each round's findings were fixed

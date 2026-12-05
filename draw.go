@@ -267,7 +267,14 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	for _, d := range w.decals {
 		f := d.Life / d.Max
 		step := math.Ceil(f*3) / 3
-		circle(g.spr, d.Pos.X, d.Pos.Y, d.Size, alpha(colBG, 0.55*step))
+		if step > 0.34 {
+			// a sparse ring of ash pixels: a filled dark disc read as a hole in the floor
+			n := 8
+			for k := 0; k < n; k++ {
+				a := float64(k) * 2 * math.Pi / float64(n)
+				rect(g.spr, snap2(d.Pos.X+math.Cos(a)*d.Size)-1, snap2(d.Pos.Y+math.Sin(a)*d.Size)-1, 2, 2, color.RGBA{0x26, 0x21, 0x3e, 255})
+			}
+		}
 		if f > 0.85 {
 			circle(fx, d.Pos.X, d.Pos.Y, d.Size*0.35, alpha(d.Col, (f-0.85)*6))
 		}
@@ -352,7 +359,8 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	// pickups sit under enemies so a crate never hides a unit
 	for _, c := range w.caches {
 		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
-		strokePoly(g.spr, regPoly(p.X, p.Y, cacheR+4, g.t*1.5, 4), 2, cacheCol, true) // under units
+		pr := cacheR + 4 + 2*math.Round(math.Sin(g.t*4)) // pulses in size; always a diamond
+		strokePoly(g.spr, regPoly(p.X, p.Y, pr, -math.Pi/2, 4), 2, cacheCol, true) // under units
 		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
 		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, 0, 0.7)
 	}

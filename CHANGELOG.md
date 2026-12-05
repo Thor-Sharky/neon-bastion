@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.35
+
+**Thirty-fifth independent review pass** (scored v4.2.34 at 71.8/100). Fixes:
+- Orbital blades are solid 9x9 shurikens with 2 px arms, a white hub, cyan tips and a dark rim.
+- Splitters are teal pods with red slit eyes, apart from the mauve grunts they often overlap.
+- The supply-cache marker is always a diamond that pulses in size. It no longer rotates through square and bracket shapes.
+- Scorch marks are sparse rings of ash pixels instead of dark discs that read as holes in the floor.
+- Mite legs are 2 px thick, so their stride no longer flickers as noise.
+
 ## v4.2.34
 
 **Thirty-fourth independent review pass** (scored v4.2.33 at 80.5/100). Fixes:

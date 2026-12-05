@@ -500,6 +500,8 @@ func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 				col = edge
 			case '*':
 				col = colWhite
+			case 'k':
+				col = color.RGBA{0x17, 0x14, 0x2a, 255} // dark rim
 			}
 			rect(dst, x0+float64(cc)*2, y0+float64(rr)*2, 2, 2, col)
 		}
@@ -515,13 +517,13 @@ func chargeCol(t float64, i int) color.RGBA {
 }
 
 var bladePixV2 = [9]string{
-	"....oo...",
-	"....#....",
-	"o...#....",
-	"o..###...",
-	"####*####",
-	"...###..o",
-	"....#...o",
-	"....#....",
-	"...oo....",
+	"..kooo...",
+	"..k##k...",
+	"ok.##....",
+	"o###*##k.",
+	"k##***##k",
+	".k##*###o",
+	"....##.ko",
+	"...k##k..",
+	"...oook..",
 }

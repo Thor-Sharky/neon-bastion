@@ -40,7 +40,7 @@ PALETTE = {
 }
 HULL = {"grunt": "rust", "bomber": "orange", "mite": "magenta",
         "tank": "plum", "phaser": "blue",
-        "runner": "slate", "splitter": "rust"}
+        "runner": "slate", "splitter": "slate"}   # teal pods with red slit eyes: apart from grunt mauve
 
 
 def tint_hull(name, img):
@@ -346,6 +346,7 @@ def mite(f=0):
             xm = 7 + s * 4
             x1 = 7 + s * 6
             c.body("line", [(x0, y), (xm, y - 1 + dy)], 4)
+            c.body("line", [(x0, y + 1), (xm, y + dy)], 4)      # 2px-thick legs: single pixels flickered as noise
             c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 4)
     c.body("ellipse", (4, 2, 9, 12), 5)
     c.body("ellipse", (5, 0, 8, 4), 6)
