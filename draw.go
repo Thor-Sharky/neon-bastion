@@ -512,6 +512,11 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			bc := bossCols[bt]
 			bw := ArenaW * math.Min(slide, (w.waveFlash-1.0)*5) // slides out after ~1.2s
 			y = ArenaY + 30
+			for _, e := range w.enemies {
+				if e.Boss && e.Pos.Y < ArenaY+200 {
+					y = ScreenH - 200 // the boss enters at the top: keep its entry clear
+				}
+			}
 			rect(dst, 0, y, bw, 62, color.RGBA{40, 6, 10, 110}) // see-through: the boss enters under it
 			hatch(dst, 0, y, bw, 6, 14, bc)
 			hatch(dst, 0, y+56, bw, 6, 14, bc)

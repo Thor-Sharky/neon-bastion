@@ -511,6 +511,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.36 | **75.3** | Smoke puffs fixed, floor depth partly fixed. Found 24px headings at 3x (off the 2px grid), the tooltip on odd coordinates, muddy grunts, blades at 1x |
 | v4.2.37 | **80.3** | Reviewer measured run lengths and edge parity: all headings, tooltip and arena on the 2px grid. Grid & scale scored 4.5/5. Remaining notes repeat earlier trade-offs (boss entry under the banner, tank/mite frame depth, splitter vs tower palette, red shared by grunts and the reticle) |
 
+| v4.2.38 | (fixes for the v4.2.37 notes) | Banner moves clear of the boss entry, 8-frame bulwark and mite, olive splitter and runner hulls, white reticle with a red tick |
+
 **Convergence.** From v4.2.20 to v4.2.35, eighteen fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3 and 80.3 (mean about 78, best 81.1). Each round's findings were fixed
 and confirmed by the next reviewer. The issues raised now are new, smaller polish points, not

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.38
+
+**Thirty-eighth independent review pass** (scored v4.2.37 at 80.3/100). Fixes:
+- The boss warning banner drops to the bottom of the arena while the boss enters through the top, so its arrival is never hidden.
+- The bulwark and the mite get 8-frame cycles: tread links scroll and armour lights chase over 8 steps, and the mite walks with alternating tripods over a 2 px stride.
+- Splitters and runners use a sickly olive hull, away from the tower's steel and teal.
+- The target reticle is white with a red inner tick, so it stays visible against red-cored grunts.
+
 ## v4.2.37
 
 **Thirty-seventh independent review pass** (scored v4.2.36 at 75.3/100). Fixes:

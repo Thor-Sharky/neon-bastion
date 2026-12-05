@@ -36,7 +36,7 @@ PALETTE = {
     # tinted hull ramps (steps 3-7; 0-2 are shared with metal) so enemy families read apart
     "rust":  [hx(c) for c in ["4a1e3a", "7a2e52", "b04a6e", "dc7c96", "f6c0cc"]],
     "plum":  [hx(c) for c in ["30244e", "4a3c72", "665896", "8a7cbc", "b8a8e0"]],
-    "slate": [hx(c) for c in ["2a3a4c", "40586c", "60808e", "90aab0", "cce0dc"]],
+    "slate": [hx(c) for c in ["2c3a2a", "425840", "66805a", "9ab282", "d2e2b2"]],
 }
 HULL = {"grunt": "rust", "bomber": "orange", "mite": "magenta",
         "tank": "plum", "phaser": "blue",
@@ -296,8 +296,8 @@ def tank(f=0):
     c = Canvas(28)
     c.body("rect", (0, 2, 2, 25), 2)                    # side treads, fully exposed
     c.body("rect", (25, 2, 27, 25), 2)
-    for y in range(2 + f, 26, 4):
-        c.mark("line", [(0, y), (2, y)], M[5])          # tread links scroll 1px per frame
+    for y in range(2 + f, 26, 8):
+        c.mark("line", [(0, y), (2, y)], M[5])          # tread links scroll 1px per frame (8-frame loop)
         c.mark("line", [(25, y), (27, y)], M[5])
     c.body("rect", (3, 1, 24, 26), 3)
     c.body("rect", (5, 4, 22, 23), 4)
@@ -308,7 +308,7 @@ def tank(f=0):
         c.body("rect", (x, y, x + 5, y + 5), 5)
     sides = [(12, 1, 15, 3), (22, 12, 24, 15), (12, 24, 15, 26), (3, 12, 5, 15)]
     for i, r in enumerate(sides):                       # lights chase clockwise
-        c.lights.append((c._shape("rect", r), PALETTE["violet"] if i == f else PALETTE["violet"][:-2], i == f))
+        c.lights.append((c._shape("rect", r), PALETTE["violet"] if i == f // 2 else PALETTE["violet"][:-2], i == f // 2))
     c.mark("line", [(10, 10), (17, 10)], PALETTE["violet"][1])   # core glow spills onto the socket rim
     c.mark("line", [(10, 10), (10, 17)], PALETTE["violet"][1])
     c.lights.append((c._shape("rect", (11, 11, 16, 16)), ramp_for("violet", f), True))
@@ -316,7 +316,7 @@ def tank(f=0):
     c.mark("line", [(5, 5), (5, 22)], M[6])
     c.mark("line", [(6, 23), (22, 23)], M[2])           # deep lower and right bevel
     c.mark("line", [(22, 5), (22, 22)], M[2])
-    k = 10 + 6 * f                                      # a glint sweeps diagonally across the armour
+    k = 10 + 3 * f                                      # a glint sweeps diagonally across the armour
     pts = [(x, k - x) for x in range(5, 23) if 4 <= k - x <= 23 and not (9 <= x <= 18 and 8 <= k - x <= 19)]
     if pts:
         c.mark("points", pts, M[6])
@@ -341,7 +341,7 @@ def mite(f=0):
         for k, y in enumerate((4, 7, 10)):
             # tripod gait: legs 0 and 2 of one side move with leg 1 of the other
             phase = (k + (0 if s < 0 else 1)) % 2
-            dy = [0, -2, 0, 2][(f + 2 * phase) % 4]           # alternating leg pairs, 2px stride
+            dy = [0, -1, -2, -1, 0, 1, 2, 1][(f + 4 * phase) % 8]   # alternating tripods, 2px stride over 8 frames
             x0 = 7 + s * 2
             xm = 7 + s * 4
             x1 = 7 + s * 6
@@ -560,7 +560,8 @@ SPRITES = {
 # sprites that get a second idle frame (accent lights pulse a ramp step)
 FRAMES = 4
 FRAMES_OF = {"grunt": 6, "runner": 6, "bomber": 6,   # lead units get longer cycles
-             "splitter": 8, "phaser": 8}               # spinners get in-between frames
+             "splitter": 8, "phaser": 8,               # spinners get in-between frames
+             "tank": 8, "mite": 8}                     # heavy treads and legs too
 
 # Hand-placed pixel fixes, applied to every frame after rendering. Each entry replaces a
 # row with a hand-cleaned version (same legend as the debug dump: digits are metal ramp

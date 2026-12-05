@@ -457,7 +457,7 @@ func (g *Game) drawLock(dst *ebiten.Image, w *World) {
 	if e == nil || e.Dead {
 		return
 	}
-	c := colBad
+	c := colWhite // white brackets: grunts share the old red
 	r := snap2(e.Size*1.15 + 4 + 2*math.Round(math.Sin(g.t*8))) // hugs the hitbox: one unit, never a pack
 	l := math.Max(6, r*0.5)
 	x, y := snap(e.Pos.X), snap(e.Pos.Y)
@@ -466,7 +466,7 @@ func (g *Game) drawLock(dst *ebiten.Image, w *World) {
 		rect(dst, math.Min(cx, cx-s[0]*l), cy-1, l, 3, c)
 		rect(dst, cx-1, math.Min(cy, cy-s[1]*l), 3, l, c)
 	}
-	rect(dst, x-1, y-1, 3, 3, alpha(c, 0.8))
+	rect(dst, x-1, y-1, 3, 3, colBad) // red inner tick
 }
 
 var bladePix = [7]string{
