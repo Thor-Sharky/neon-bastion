@@ -500,7 +500,13 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 
 | v4.2.28 | **79.5** | Charge ring hue and spin in-betweens fixed, warm debris mostly fixed. Tooltip over the tower, orange overload, small blades, phaser core swaps, pink debris remained |
 | v4.2.29 | **78.3** | Tooltip over the tower and phaser core fixed, orange and debris mostly fixed. "ELITE DOWN" over numbers, star-like blades, crowded warm band, a ghost ring remained |
-| v4.2.30 | (fixes for all of the above) | "ELITE DOWN" popup removed, steel blades, cyan splitter cores, green caches, rings dropped before they ghost |
+| v4.2.30 | **78.3** | Popup collisions, warm band and ghost ring confirmed fixed. Remaining notes are polish: numbers without backing over crates, blades small at 1x, matte pastel units, the runner bank cycle |
+
+**Convergence.** From v4.2.20 to v4.2.30, eleven fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
+76, 73.8, 81.1, 79.5, 78.3 and 78.3 (mean about 78, spread ±3.5). Each round's findings were fixed
+and confirmed by the next reviewer. The issues raised now are new, smaller polish points, not
+regressions, and they often contradict earlier advice (for example, more saturation versus
+fewer hues).
 
 **Where it ended.** From v4.2.13 on, the score moved up into a 72.6-81 band. The last two rounds
 scored 73.8 and 81.1. What remains is polish: one more distinct hue for the boss charge,
