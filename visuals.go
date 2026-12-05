@@ -320,8 +320,14 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	if e.Blink > 0 && math.Mod(g.t*30, 2) < 1 {
 		return // phaser blink flicker
 	}
+	// hovering units bob one art pixel in time with their animation (the shadow stays put)
+	py := e.Pos.Y
+	switch {
+	case e.Kind == EGrunt || e.Kind == EGunner || e.Kind == EPhaser || (e.Boss && e.BossType != BossJuggernaut):
+		py -= []float64{0, 2, 2, 0}[((alt%4)+4)%4]
+	}
 	drawSprShadow(dst, s, e.Pos.X, e.Pos.Y, 0, rot)
-	drawSpr(dst, s, e.Pos.X, e.Pos.Y, 0, rot, alt, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(dst, s, e.Pos.X, py, 0, rot, alt, plainCS(), ebiten.BlendSourceOver)
 	if e.SlowT > 0 && e.SlowF < 1 {
 		// frost: a palette-cyan ring with four ice pips instead of an off-palette tint
 		r := float64(s.w) + 4
@@ -331,9 +337,9 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 			rect(dst, e.Pos.X+math.Cos(a)*r-1, e.Pos.Y+math.Sin(a)*r-1, 2, 2, colWhite)
 		}
 	}
-	drawSprE(glow, s, e.Pos.X, e.Pos.Y, 0, rot, alt, 0.55)
+	drawSprE(glow, s, e.Pos.X, py, 0, rot, alt, 0.55)
 	if e.Hit > 0.05 {
-		drawSprWhite(dst, s, e.Pos.X, e.Pos.Y, 0, rot, alt, 1)
+		drawSprWhite(dst, s, e.Pos.X, py, 0, rot, alt, 1)
 	}
 }
 

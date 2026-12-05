@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.1.1
+
+### Visual fixes
+- Hovering units (grunt, gunner, phaser, Overlord, Warden) now bob one art pixel in time with
+  their animation while their shadow stays put, so they read as floating instead of sliding.
+
 ## v4.1.0
 
 **Animation & Type**: the follow-up to the pixel remake.
