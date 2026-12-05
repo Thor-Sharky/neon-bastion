@@ -89,9 +89,12 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		strokePoly(dst, regPoly(x, y, R+10, t*0.2, 6), 2, alpha(modDefs[5].Col, 0.35+0.45*f), true)
 	}
 	// one segmented power ring: segments grow with the tower's power tier
-	if pt > 0 {
+	if pt > 0 || w.odT > 0 {
 		segs := 2 + pt*2
 		rc := tierCols[pt]
+		if w.odT > 0 {
+			rc = colOrange // overdrive recolours the power ring instead of adding more arcs
+		}
 		for s := 0; s < segs; s++ {
 			a := t*0.5 + float64(s)*2*math.Pi/float64(segs)
 			arc(dst, x, y, R+20, a, a+math.Pi/float64(segs)*0.8, 2, alpha(rc, 0.8))
@@ -151,12 +154,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	if w.shockT > 0 {
 		ringC(dst, x, y, 60, 4, alpha(modDefs[4].Col, w.shockT*1.5))
 	}
-	if w.odT > 0 {
-		for k := 0; k < 3; k++ {
-			a := -t*2 + float64(k)*2*math.Pi/3
-			arc(dst, x, y, R+14, a, a+0.8, 3, colOrange)
-		}
-	}
+
 }
 
 // radar sweep and soft field inside the tower's range
@@ -217,7 +215,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 				if on {
 					a := e.Pos.Add(dir.Mul(s))
 					b := e.Pos.Add(dir.Mul(math.Min(L, s+12)))
-					line(dst, a, b, 4, alpha(colBad, 0.8))
+					line(dst, a, b, 4, colWhite) // white lane: no explosion or enemy uses it
 				}
 			}
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
@@ -252,6 +250,9 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 				break
 			}
 		}
+		if e.Shield > 0 {
+			brk = nil // the shield gauge already rings this unit
+		}
 		for _, a0 := range brk {
 			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 2, ac)
 		}
@@ -263,7 +264,19 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			f := e.Shield / e.MaxShield
 			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, affixCols[AffShield]) // shield gauge shares the bracket radius
 		}
-		drawAffixPix(dst, e.Affix, e.Pos.X+r+4, e.Pos.Y-r, 2, ac)
+		lead := true
+		for _, o := range g.w.enemies {
+			if o == e {
+				break
+			}
+			if o.Elite && !o.Dead && o.Affix == e.Affix && o.Pos.Dist(e.Pos) < (o.Size+e.Size)*1.6 {
+				lead = false // one badge per same-affix cluster
+				break
+			}
+		}
+		if lead {
+			drawAffixPix(dst, e.Affix, e.Pos.X+r+4, e.Pos.Y-r, 2, ac)
+		}
 	}
 	if e.Kind == EPhaser && e.Phase < 0.6 && !e.Boss {
 		ringC(dst, e.Pos.X, e.Pos.Y, e.Size*(1.5+e.Phase*2), 1.5, alpha(def.Col, 0.8))

@@ -240,7 +240,7 @@ func (g *Game) drawPerkChips(dst *ebiten.Image) {
 		holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 245}, perkCol(hov))
 		mono(dst, strings.ToUpper(d.Name), 16, x+14, y+14, colText, AlignL)
 		for k, l := range lines {
-			drawTextOutlined(dst, l, 14, false, x+14, y+34+float64(k)*18, colDim, AlignL)
+			drawTextOutlined(dst, l, 16, false, x+14, y+34+float64(k)*18, colDim, AlignL)
 		}
 	}
 }
@@ -402,7 +402,7 @@ func (g *Game) drawResults(dst *ebiten.Image) {
 		if n := w.perks[id]; n > 1 {
 			label += " x" + itoa(n)
 		}
-		drawTextOutlined(dst, label, 16, false, cx, cy, perkCol(id), AlignL)
+		mono(dst, strings.ToUpper(label), 16, cx, cy, perkCol(id), AlignL) // same caps pixel font as the stats
 		k++
 	}
 	if len(w.perkLog) == 0 {
@@ -528,7 +528,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	lines = append(lines, fmt.Sprintf("Hull %s / %s", fmtNum(math.Max(0, e.HP)), fmtNum(e.MaxHP)))
 	tw := monoW(title, 16)
 	for _, l := range lines {
-		tw = math.Max(tw, textW(l, 14, false))
+		tw = math.Max(tw, textW(l, 16, false))
 	}
 	x, y := g.mx+16, g.my+12
 	if g.mx < TowerPos.X || x+tw+28 > ArenaW {
@@ -549,7 +549,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 245}, c)
 	mono(dst, title, 16, x+14, y+14, colText, AlignL)
 	for k, l := range lines {
-		drawTextOutlined(dst, l, 14, false, x+14, y+34+float64(k)*18, colDim, AlignL)
+		drawTextOutlined(dst, l, 16, false, x+14, y+34+float64(k)*18, colDim, AlignL)
 	}
 }
 
@@ -620,7 +620,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 	// aiming reticle at the cursor
 	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused {
 		x, y := snap(g.mx), snap(g.my)
-		ringC(dst, x, y, strikeR, 1, alpha(colCore, 0.35))
+		// four corner ticks only: a cursor, not a ring that reads as a target
 		for _, s := range [][2]float64{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
 			rect(dst, x+s[0]*(strikeR-8)-2, y+s[1]*(strikeR-8)-2, 4+math.Abs(s[0])*8, 4+math.Abs(s[1])*8, alpha(colCore, 0.8))
 		}

@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.2.14
+
+**Fifteenth independent review pass** (scored v4.2.13 at about 76/100, the best so far). Fixes:
+- Overdrive recolours the tower's power ring orange instead of adding three more arcs around the tower.
+- The Juggernaut's charge lane is white, so it never blends into red kill debris.
+- The strike aiming cursor is four corner ticks without a ring, so it no longer reads as an empty target.
+- A shielded elite's shield gauge replaces its brackets. Same-affix clusters share one badge.
+- Enemy tooltip body text uses the 2x pixel font (Tiny5 16). The run report's overclock list uses the same caps font as its stats.
+- Callouts wait while the boss warning is on screen, then show one at a time.
+
 ## v4.2.13
 
 **Fourteenth independent review pass** (scored v4.2.12 at 71.1/100). Fixes:

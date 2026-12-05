@@ -208,8 +208,8 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 			if t.Life < 0.12 || t.Big != (pass == 1) {
 				continue
 			}
-			if t.Big && w.waveFlash > 0 && w.isBossWave(w.wave) && !w.newestCallout(t) {
-				continue // one callout beside the boss warning
+			if t.Big && w.isBossWave(w.wave) && (w.waveFlash > 1.0 || (w.waveFlash > 0 && !w.newestCallout(t))) {
+				continue // callouts wait while the boss warning is on screen, then one at a time
 			}
 			if !t.Big && w.underCallout(t.Pos) {
 				continue // the announcement band wins; no half-hidden numbers behind it
