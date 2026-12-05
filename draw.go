@@ -919,7 +919,7 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 			continue
 		}
 		tw := 0.4 + 0.6*math.Abs(math.Sin(g.t+float64(i)))
-		rect(g.fx, snap2(s.X)-1, snap2(s.Y)-1, 2, 2, alpha(colAccent, tw)) // 2x2: on the 2px grid
+		rect(g.fx, snap2(s.X), snap2(s.Y), 2, 2, alpha(colAccent, tw)) // 2x2 on even pixels: on the 2px grid
 	}
 	cx, cy := ScreenW/2.0, 140.0
 	xf = xform{on: true, s: 0.5, k: 2}
@@ -1394,7 +1394,7 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 			hw = math.Max(hw, float64(s.w))
 		}
 		// try the four corners and take the first one clear of other units and caches
-		corners := [][2]float64{{hw + 16, -hw - 8}, {-hw - 16, -hw - 8}, {hw + 16, hw + 8}, {-hw - 16, hw + 8}}
+		corners := [][2]float64{{hw + 18, -hw - 16}, {-hw - 18, -hw - 16}, {hw + 18, hw + 10}, {-hw - 18, hw + 10}} // clear of the hull bar and reticle
 		x, y := e.Pos.X+corners[0][0], e.Pos.Y+corners[0][1]
 		for _, c := range corners {
 			cx, cy := e.Pos.X+c[0], e.Pos.Y+c[1]

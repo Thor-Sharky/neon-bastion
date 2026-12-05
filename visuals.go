@@ -217,7 +217,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		if e.Tele > 0 {
 			// juggernaut: flashing charge lane toward the hull
 			dir := TowerPos.Sub(e.Pos).Norm()
-			L := TowerPos.Dist(e.Pos) - TowerR
+			L := TowerPos.Dist(e.Pos) - TowerR - 24 // stops short of the hull and blades
 			on := math.Mod(g.t*10, 1) < 0.6
 			// a band as wide as the boss: a faint fill always, bright edges that flash
 			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)

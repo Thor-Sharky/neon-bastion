@@ -528,7 +528,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.52 | **77** | Strike ring confirmed fixed, shield mostly fixed. Muddy callout colour over units, olive/grey health bars, near-white shield, the runtime-rotated turret remained |
 | v4.2.53 | **78.3** | Callout colour, health bars and shield colour confirmed fixed. Badges covering units and the cache, an "S"-like bolt, a fragile cache frame, a lavender charge lane remained |
 | v4.2.54 | **78** | Badge placement and cache fixed, bolt mostly fixed. Floating pips, a wine-coloured lane, 1-px title stars, a washed-out splitter remained |
-| v4.2.55 | (fixes for all of the above) | Pips hugging the hull, saturated red lane, 2x2 title stars, acid-green splitter and runner |
+| v4.2.55 | **80.3** | Red lane and green splitter confirmed fixed, pips and stars mostly fixed. Stars on odd pixels, a keyhole shield glyph, the badge over the hull bar, the lane over the tower remained |
+| v4.2.56 | (fixes for all of the above) | Even-pixel stars, V-pointed shield glyph, badge clear of bar and reticle, lane stopping short of the tower |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5

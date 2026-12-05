@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.56
+
+**Fifty-sixth independent review pass** (scored v4.2.55 at 80.3/100). Fixes:
+- Title-screen stars start on even pixels, exactly on the 2px grid.
+- The shield glyph has a flat top, straight sides and a V point. The rounded blob read as a keyhole.
+- Badge corners sit clear of the unit's health bar and the target reticle.
+- The Juggernaut's charge lane stops short of the tower's hull and blades.
+
 ## v4.2.55
 
 **Fifty-fifth independent review pass** (scored v4.2.54 at 78.3/100). Fixes:
