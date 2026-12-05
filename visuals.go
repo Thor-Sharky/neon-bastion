@@ -259,9 +259,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 				break
 			}
 		}
-		if e.Shield > 0 {
-			brk = nil // the shield gauge already rings this unit
-		}
+		// (shielded elites keep their pips too: the gauge alone read as stray white dots)
 		follower := false
 		for _, o := range g.w.enemies {
 			if o == e {

@@ -177,6 +177,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.spr = pb.lo
 	g.drawWorld(pb.fx, w)
 	g.drawLock(pb.lo, w)
+	g.drawBadges(pb.lo, w)
 	for _, e := range w.enemies {
 		g.drawEnemyHP(pb.lo, e)
 	}
@@ -390,17 +391,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	for _, e := range w.enemies {
 		g.drawEnemySprite(g.spr, fx, e)
 	}
-	// elite badges last: always on top of every sprite, always at the unit's top-right
-	for _, e := range w.enemies {
-		if e.Dead || !e.Elite || !e.badge {
-			continue
-		}
-		hw := e.Size
-		if s := sprEnemy[e.Kind]; s != nil {
-			hw = math.Max(hw, float64(s.w))
-		}
-		drawAffixPix(g.spr, e.Affix, e.Pos.X+hw+8, e.Pos.Y-hw-2, 2, affixCols[e.Affix])
-	}
+
 	g.drawTowerEvolved(fx, w)
 	for _, p := range w.projs {
 		switch p.Kind {
@@ -1376,4 +1367,26 @@ func iconGear(dst *ebiten.Image, cx, cy float64, c color.RGBA, t float64) {
 		line(dst, Vec{cx, cy}.Add(d.Mul(6)), Vec{cx, cy}.Add(d.Mul(11)), 4, c)
 	}
 	ringC(dst, cx, cy, 7, 2.5, c)
+}
+
+// drawBadges puts each elite's affix badge above every sprite and the reticle, at the
+// owner's top-right, or top-left when a neighbour already occupies that corner.
+func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
+	for _, e := range w.enemies {
+		if e.Dead || !e.Elite || !e.badge {
+			continue
+		}
+		hw := e.Size
+		if s := sprEnemy[e.Kind]; s != nil {
+			hw = math.Max(hw, float64(s.w))
+		}
+		x, y := e.Pos.X+hw+8, e.Pos.Y-hw-2
+		for _, o := range w.enemies {
+			if o != e && !o.Dead && o.Pos.Dist(Vec{x, y}) < spriteRadius(o)+8 {
+				x = e.Pos.X - hw - 8 // the top-right is taken: use the free top-left corner
+				break
+			}
+		}
+		drawAffixPix(dst, e.Affix, x, y, 2, affixCols[e.Affix])
+	}
 }

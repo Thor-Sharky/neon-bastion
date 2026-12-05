@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.50
+
+**Fiftieth independent review pass** (scored v4.2.49 at 78.3/100). Fixes:
+- The regen, shield and split glyphs are bold dark strokes on a larger diamond plate. Filled glyphs left the badges looking hollow.
+- Badges draw above the target reticle and flip to the owner's top-left when a neighbour occupies the top-right.
+- Shielded elites keep their diagonal pips alongside the shield gauge.
+
 ## v4.2.49
 
 **Forty-ninth independent review pass** (scored v4.2.48 at 79.3/100). Fixes:

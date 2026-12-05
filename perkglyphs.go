@@ -66,9 +66,9 @@ func drawPerkGlyph(dst *ebiten.Image, id string, cx, cy, cell float64, c color.R
 var affixPix = [][7]string{
 	{},
 	{"...##..", "..##...", ".##....", "######.", "....##.", "...##..", "..##..."}, // lightning bolt
-	{"..###..", "..#o#..", "###o###", "#ooooo#", "###o###", "..#o#..", "..###.."},
-	{"#######", "#ooooo#", "#ooooo#", "#ooooo#", ".#ooo#.", "..#o#..", "...#..."},
-	{"###.###", "#o#.#o#", "###.###", ".......", "###.###", "#o#.#o#", "###.###"},
+	{"..###..", "..###..", "#######", "#######", "#######", "..###..", "..###.."}, // bold 3px cross
+	{"#######", "##...##", "##...##", "##...##", ".##.##.", "..###..", "...#..."}, // shield outline, 2px walls
+	{"##...##", "##...##", ".......", ".......", ".......", "##...##", "##...##"}, // split: four cells
 }
 
 func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) {
@@ -80,8 +80,8 @@ func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) 
 	// not as a white speech bubble
 	dark := color.RGBA{0x0b, 0x0a, 0x16, 255}
 	cx, cy := x0+3.5*cell, y0+3.5*cell
-	fillPoly(dst, regPoly(cx, cy, 7.5*cell, -math.Pi/2, 4), dark) // diamond plate: never a chat bubble
-	fillPoly(dst, regPoly(cx, cy, 6.5*cell, -math.Pi/2, 4), c)
+	fillPoly(dst, regPoly(cx, cy, 10*cell, -math.Pi/2, 4), dark) // diamond plate: never a chat bubble
+	fillPoly(dst, regPoly(cx, cy, 9*cell, -math.Pi/2, 4), c)  // big enough that the glyph sits on colour
 	for j, row := range affixPix[aff] {
 		for i, ch := range row {
 			if ch == '#' || ch == 'o' {
