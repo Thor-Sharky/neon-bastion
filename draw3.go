@@ -560,7 +560,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	if e.Boss {
 		c = bossCols[e.BossType]
 	}
-	holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 245}, c)
+	holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // fully opaque: no ghosts behind it
 	mono(dst, title, 16, x+14, y+14, colText, AlignL)
 	for k, l := range lines {
 		drawTextOutlined(dst, l, 16, false, x+14, y+34+float64(k)*18, colDim, AlignL)

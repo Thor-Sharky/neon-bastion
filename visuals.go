@@ -157,7 +157,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	// hull integrity arc (state shown on the tower itself)
 	// hull arc only once the tower is damaged: at full health the top bar says it all
 	if f := w.hp / w.maxHP(); f < 0.999 {
-		arc(dst, x, y, R+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, alpha(pal(lerpC(colBad, colGood, f)), 0.85))
+		arc(dst, x, y, R+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, scaleC(pal(lerpC(colBad, colGood, f)), 0.7)) // quieter than the threats
 	}
 	if w.shockT > 0 {
 		ringC(dst, x, y, 60, 4, alpha(modDefs[4].Col, w.shockT*1.5))

@@ -503,7 +503,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.30 | **78.3** | Popup collisions, warm band and ghost ring confirmed fixed. Remaining notes are polish: numbers without backing over crates, blades small at 1x, matte pastel units, the runner bank cycle |
 
 | v4.2.31 | **81** | Strike vs charge and rim light confirmed fixed. Merging grunt packs, the flat bulwark face, weak runner bank, title moire remained |
-| v4.2.32 | (fixes for all of the above) | 1-px dark rims separating packed units, 3-px runner bank, title grid without horizon moire |
+| v4.2.32 | **78** | Pack merging and title moire mostly fixed. Mixed-size debris, splitters reading as friendly steel/cyan hardware, a loud hull ring, the see-through tooltip remained |
+| v4.2.33 | (fixes for all of the above) | Red splitter cores, 1-2 px debris, quieter hull arc, opaque tooltip |
 
 **Convergence.** From v4.2.20 to v4.2.30, eleven fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3 and 78.3 (mean about 78, spread ±3.5). Each round's findings were fixed

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.33
+
+**Thirty-third independent review pass** (scored v4.2.32 at 78/100). Fixes:
+- Splitter cores are hostile red. With cyan cores, the steel pods read as the tower's own hardware.
+- Debris pieces are capped at 1-2 art px, so kills no longer look like static.
+- The tower's damaged-hull arc is quieter than the threats around it.
+- Enemy tooltips are fully opaque, so nothing ghosts through them.
+
 ## v4.2.32
 
 **Thirty-second independent review pass** (scored v4.2.31 at 81/100, tying the best). Fixes:
