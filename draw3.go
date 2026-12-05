@@ -306,7 +306,7 @@ func (g *Game) drawResults(dst *ebiten.Image) {
 	}
 	for i, s := range stats {
 		y := r.Y + 126 + float64(i)*22
-		mono(dst, s[0], 8, r.X+40, y, colDim, AlignL)
+		mono(dst, s[0], 8, r.X+40, y, lerpC(colDim, colText, 0.5), AlignL)
 		mono(dst, s[1], 8, r.X+460, y, colText, AlignR)
 	}
 	if w.wave >= best && w.wave > 1 {

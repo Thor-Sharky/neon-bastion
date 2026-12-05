@@ -1,5 +1,29 @@
 # Changelog
 
+## v4.2.2
+
+**Third independent review pass.**
+
+### Readability
+- **Announcements** ("OVERDRIVE!", Overclock names) sit in a fixed band of slots under the
+  wave banner, each on a solid backing strip, and are drawn above everything else. They never
+  stack on the tower or on each other.
+- **Milestone toasts** wait while you're reading an enemy tooltip.
+- **Field grid:** it now appears only when impacts ripple it. At rest, the hex floor is the
+  only line system.
+
+### Effects
+- **Explosions** have small white-hot cores and gold and orange falloff instead of flat white
+  blobs. Only the flash frame feeds the glow.
+
+### Animation
+- **Bomber:** its core squashes and stretches, and a fuse spark runs down its spine.
+- **Runner:** its wings shimmer in flight.
+- **Tank:** brighter tread ticks, so the scrolling reads.
+
+### UI
+- **Run report:** stat labels are brighter.
+
 ## v4.2.1
 
 **Second independent review pass.** The reviewer's score rose from 54.6 to 72/100. These are

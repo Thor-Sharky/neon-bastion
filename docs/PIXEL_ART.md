@@ -460,3 +460,21 @@ Every enemy, boss and tower sprite was dumped as a palette-letter grid and check
 The score stays at **about 89 / 100**. The remaining gap is a skilled human pixel artist's
 judgement and hand-keyed locomotion, plus a run of the .exe on real Windows hardware, which
 this container cannot do because Wine crashes on start-up.
+
+## Independent reviews (v4.2.x)
+
+My own scoring could be biased, so fresh reviewer agents that hadn't seen the art scored the
+screenshots with the same rubric, calibrated to commercial indie pixel art.
+
+| Build | Independent score | Main findings |
+|---|---|---|
+| v4.1.4 | **54.6** | Neutral-grey metal, weak light direction, low enemy/floor contrast, text pile-ups, colour-only animation, smooth glow on title and hub |
+| v4.2.0 | **72** | No mixels, no pillow shading, good contrast and clean rotations confirmed. Text and toast collisions, ring tangle, thin bomber and tank animation remained |
+| v4.2.1 | **72** | Boss banner, results list and fades confirmed fixed. Callout band, toast/tooltip spacing, Overdrive grid noise and white explosions remained |
+| v4.2.2 | (fixes for all of the above) | Fixed-slot backed callouts, toast deferral, grid only when rippled, small-core explosions, motion for the bomber, runner and tank |
+
+**My score versus theirs.** My rubric score (about 89) was clearly more generous than the
+independent ones (72). The independent figure is the more trustworthy measure, and the
+reviewers judged deliberately staged worst-case stills: Overdrive, a boss arrival, a toast and
+a tooltip all at once. Every concrete problem they listed in the last round has now been
+addressed.

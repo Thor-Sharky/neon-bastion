@@ -202,16 +202,23 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 		mono(screen, fmt.Sprintf("FRENZY %.0fs", w.frenzyT), 16, ArenaW/2, ArenaY+112, alpha(colGold, 0.6+0.4*math.Sin(g.t*8)), AlignC)
 	}
 	g.drawScreenFX(screen)
-	for _, t := range w.texts {
-		// hard pop-out instead of fading through dark palette steps
-		if t.Life < 0.12 {
-			continue
+	for pass := 0; pass < 2; pass++ { // small texts first, announcements on top
+		for _, t := range w.texts {
+			// hard pop-out instead of fading through dark palette steps
+			if t.Life < 0.12 || t.Big != (pass == 1) {
+				continue
+			}
+			size := 16.0
+			if t.Big || t.Crit {
+				size = 24
+			}
+			x, y := snap2(t.Pos.X+sx), snap2(t.Pos.Y+sy)
+			if t.Big {
+				bw := snap2(monoW(t.Text, size) + 20)
+				rect(screen, x-bw/2, y-14, bw, 28, colBG) // solid backing strip
+			}
+			mono(screen, t.Text, size, x, y, t.Col, AlignC)
 		}
-		size := 16.0
-		if t.Big || t.Crit {
-			size = 24
-		}
-		mono(screen, t.Text, size, snap2(t.Pos.X+sx), snap2(t.Pos.Y+sy), t.Col, AlignC)
 	}
 	g.drawModuleHUD(screen)
 	g.drawODButton(screen)
@@ -324,8 +331,8 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		sz := float64(img.Bounds().Dx())
 		op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest}
 		op.GeoM.Translate(math.Floor((b.Pos.X+xf.ox)*xf.s-sz/2), math.Floor((b.Pos.Y+xf.oy)*xf.s-sz/2))
-		if f <= 2 {
-			fx.DrawImage(img, op) // hot frames glow
+		if f == 0 {
+			fx.DrawImage(img, op) // only the flash frame feeds the glow
 		} else {
 			g.spr.DrawImage(img, op)
 		}

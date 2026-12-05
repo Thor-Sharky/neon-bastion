@@ -1935,12 +1935,19 @@ func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 				w.texts[oi].Life = 0.01
 			}
 		}
-		// stack announcements so they never overlap
+		// announcements live in a fixed band under the wave banner, one slot each,
+		// so they never sit on the tower or on top of combat
+		used := map[int]bool{}
 		for _, t := range w.texts {
-			if t.Big && math.Abs(t.Pos.Y-p.Y) < 26 && math.Abs(t.Pos.X-p.X) < 200 {
-				p.Y = t.Pos.Y - 28
+			if t.Big && t.Life > 0.12 {
+				used[int(math.Round((t.Pos.Y-(ArenaY+140))/30))] = true
 			}
 		}
+		slot := 0
+		for used[slot] {
+			slot++
+		}
+		p = Vec{ArenaW / 2, ArenaY + 140 + float64(slot)*30}
 	}
 	w.texts = append(w.texts, FloatText{Pos: p, Text: s, Life: l, Col: c, Big: big})
 }
@@ -1968,7 +1975,7 @@ func (w *World) updateFX() {
 			continue
 		}
 		if t.Big {
-			t.Pos.Y -= 12 * dt
+			// announcements hold their slot
 		} else {
 			t.Pos.Y -= 45 * dt
 		}

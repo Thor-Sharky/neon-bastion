@@ -133,6 +133,9 @@ func (g *Game) updateMilestoneBanner() {
 	if g.scene == SceneGame && g.w != nil && g.w.drafting {
 		return
 	}
+	if g.scene == SceneGame && g.w != nil && g.mileT <= 0 && g.hoverEnemy() {
+		return // don't pop a toast over an open tooltip
+	}
 	if g.mileT > 0 {
 		g.mileT -= 1.0 / 60
 		if g.mileT <= 0 && len(g.mileQueue) > 0 {
@@ -914,4 +917,17 @@ func main() {
 	if err := ebiten.RunGame(g); err != nil && err != ebiten.Termination {
 		log.Fatal(err)
 	}
+}
+
+// hoverEnemy reports whether the cursor is over an enemy (an enemy tooltip is open).
+func (g *Game) hoverEnemy() bool {
+	if g.w == nil || g.mx > ArenaW || g.my < ArenaY {
+		return false
+	}
+	for _, e := range g.w.enemies {
+		if !e.Dead && e.Pos.Dist(Vec{g.mx, g.my}) < e.Size+8 {
+			return true
+		}
+	}
+	return false
 }
