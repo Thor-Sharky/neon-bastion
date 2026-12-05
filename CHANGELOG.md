@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.43
+
+**Forty-third independent review pass** (scored v4.2.42 at 80.3/100). Fixes:
+- Overlapping small enemies get a soft push apart, so packs stay readable. The balance bot is unchanged.
+- The boss warning no longer lingers under modals such as the run report.
+- Enemy tooltips show shield values for shielded units.
+- The incoming-strike ring is 2 art px thick. Damage-number plates are firmer.
+
 ## v4.2.42
 
 **Forty-second independent review pass** (scored v4.2.41 at 79.5/100). Fixes:

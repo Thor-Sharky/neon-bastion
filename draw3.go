@@ -526,6 +526,9 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		lines = append(lines, "ELITE: "+affixHint[e.Affix]+" - pays 4x cash")
 	}
 	lines = append(lines, fmt.Sprintf("Hull %s / %s", fmtNum(math.Max(0, e.HP)), fmtNum(e.MaxHP)))
+	if e.MaxShield > 0 {
+		lines = append(lines, fmt.Sprintf("Shield %s / %s", fmtNum(math.Max(0, e.Shield)), fmtNum(e.MaxShield)))
+	}
 	tw := monoW(title, 16)
 	for _, l := range lines {
 		tw = math.Max(tw, textW(l, 16, false))
@@ -653,7 +656,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 			a := float64(i) / float64(n) * 2 * math.Pi
 			rect(dst, snap2(p.X+math.Cos(a)*strikeR)-1, snap2(p.Y+math.Sin(a)*strikeR)-1, 2, 2, mc)
 		}
-		ringC(dst, p.X, p.Y, strikeR*(0.3+0.7*k), 2, mc)
+		ringC(dst, p.X, p.Y, strikeR*(0.3+0.7*k), 4, mc) // 2 art px
 		rect(dst, snap2(p.X)-8, snap2(p.Y)-1, 16, 2, colWhite)
 		rect(dst, snap2(p.X)-1, snap2(p.Y)-8, 2, 16, colWhite)
 		if k < 0.5 { // the beam only drops in the last moment

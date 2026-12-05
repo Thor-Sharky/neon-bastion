@@ -931,6 +931,7 @@ func (w *World) Step() {
 	w.updateFrame()
 	w.updateCaches()
 	w.updateEnemies()
+	w.separateEnemies()
 	w.updateTower()
 	w.updateModules()
 	w.updateProjs()
@@ -1098,6 +1099,34 @@ func (w *World) ActivateOD() bool {
 }
 
 // ---------- Enemies ----------
+
+// separateEnemies nudges overlapping small units apart so packs stay readable: a soft
+// push of a few px per second that never changes who reaches the tower first.
+func (w *World) separateEnemies() {
+	n := len(w.enemies)
+	if n > 160 {
+		return
+	}
+	for i := 0; i < n; i++ {
+		a := w.enemies[i]
+		if a.Dead || a.Boss {
+			continue
+		}
+		for j := i + 1; j < n; j++ {
+			b := w.enemies[j]
+			if b.Dead || b.Boss {
+				continue
+			}
+			d := a.Pos.Sub(b.Pos)
+			min := (a.Size + b.Size) * 0.8
+			if l := d.Len(); l > 0.01 && l < min {
+				push := d.Mul((min - l) / l * 0.15)
+				a.Pos = a.Pos.Add(push)
+				b.Pos = b.Pos.Sub(push)
+			}
+		}
+	}
+}
 
 func (w *World) updateEnemies() {
 	frostR, frostF := 0.0, 1.0
