@@ -120,7 +120,7 @@ const (
 
 var affixNames = []string{"", "HASTED", "REGENERATING", "SHIELDED", "SPLITTING"}
 var affixGlyph = []string{"", ">>", "+", "SH", "x2"}
-var affixCols = []color.RGBA{{}, {255, 230, 80, 255}, {90, 255, 140, 255}, {214, 208, 200, 255}, {255, 150, 60, 255}} // shield: pale silver, outside the cyan family
+var affixCols = []color.RGBA{{}, {255, 230, 80, 255}, {90, 255, 140, 255}, {208, 232, 255, 255}, {255, 150, 60, 255}} // shield: ice-blue white, crisp but off the cyan of the tower
 
 // Boss archetypes rotate through boss waves in a per-run shuffled order.
 const (

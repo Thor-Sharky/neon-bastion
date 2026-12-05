@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.52
+
+**Fifty-second independent review pass** (scored v4.2.51 at 80.3/100). Fixes:
+- The incoming-strike ring stays at full brightness during boss charges. A lethal telegraph should never be the dimmest thing on screen.
+- The regen badge shows a heart. A cross on green matched the supply cache.
+- Shield elites use crisp ice-blue white, and their gauge is a solid 2 art px arc. Pale grey read as a disabled state.
+
 ## v4.2.51
 
 **Fifty-first independent review pass** (scored v4.2.50 at 80.3/100). Fixes:

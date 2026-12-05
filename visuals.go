@@ -280,7 +280,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		// (crown pips removed: per-unit coloured triplets read as confetti in packs)
 		if e.Shield > 0 && (!follower || e == g.w.lock) {
 			f := e.Shield / e.MaxShield
-			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.55, -math.Pi*0.55+1.1*math.Pi*f, 2, scaleC(affixCols[AffShield], 0.7)) // open gauge (max 270°) so it never reads as a target ring
+			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.55, -math.Pi*0.55+1.1*math.Pi*f, 4, scaleC(affixCols[AffShield], 0.8)) // solid 2 art px // open gauge (max 270°) so it never reads as a target ring
 		}
 		lead := true
 		for _, o := range g.w.enemies {

@@ -665,9 +665,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		// incoming strike: a dotted impact edge, a shrinking inner ring and a centre cross
 		n := 36 // dots around the impact edge
 		mc := color.RGBA{0xec, 0x4a, 0xd8, 255} // constant bright magenta
-		if charging {
-			mc = scaleC(colMag, 0.5) // the boss charge owns the eye while it winds up
-		}
+		_ = charging // a lethal telegraph stays at full brightness, even during a boss charge
 		for i := 0; i < n; i++ {
 			a := float64(i) / float64(n) * 2 * math.Pi
 			rect(dst, snap2(p.X+math.Cos(a)*strikeR)-1, snap2(p.Y+math.Sin(a)*strikeR)-1, 2, 2, mc)
