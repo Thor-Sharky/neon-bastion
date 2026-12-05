@@ -7,7 +7,7 @@ import "image/color"
 // at start-up so the whole game shares one set of hues.
 var masterPalette = func() []color.RGBA {
 	hexes := []string{
-		"0b0c14", "161827", "23263a", "343850", "4b5068", "6a7088", "959bb0", "c8ccd8", // metal
+		"0b0a16", "17142a", "26213e", "373452", "4f4e6a", "707086", "9e9ca8", "d6d0c8", // metal
 		"0c2a3a", "12506a", "1a8aa8", "3cc8e6", "9cf2ff", // cyan
 		"2a0a1c", "5c1230", "a8203f", "ec3a52", "ff8a8a", // red
 		"3a1e08", "7a400e", "c87a14", "f4b42c", "ffe68a", // gold

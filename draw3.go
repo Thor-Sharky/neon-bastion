@@ -236,7 +236,7 @@ func (g *Game) drawGoal(dst *ebiten.Image) {
 }
 
 func (g *Game) drawTip(dst *ebiten.Image) {
-	if g.tipT <= 0 || g.tipMsg == "" {
+	if g.tipT <= 0 || g.tipMsg == "" || (g.mileT > 0 && len(g.mileQueue) > 0) {
 		return
 	}
 	a := math.Min(1, g.tipT*2) * math.Min(1, (7-g.tipT)*4)
@@ -262,7 +262,10 @@ func (g *Game) drawMilestoneBanner(dst *ebiten.Image) {
 		cx = ScreenW / 2
 	}
 	bw := 470.0
-	x, y := cx-bw/2, ArenaY+150.0
+	x, y := cx-bw/2, ScreenH-166.0
+	if g.scene != SceneGame {
+		y = ArenaY + 150
+	}
 	holoPanel(dst, x, y, bw, 74, 12, alpha(color.RGBA{10, 26, 30, 255}, 0.95*a), alpha(colGood, a))
 	mono(dst, "MILESTONE REACHED", 8, x+18, y+14, alpha(colGood, a), AlignL)
 	mono(dst, strings.ToUpper(m.Name), 16, x+18, y+36, alpha(colText, a), AlignL)

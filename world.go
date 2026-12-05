@@ -1,9 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"image/color"
 	"math"
 	"math/rand"
+	"strings"
 )
 
 const (
@@ -1894,6 +1896,50 @@ func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 	l := 0.9
 	if big {
 		l = 2.0
+	}
+	// merge repeats ("ELITE DOWN" x3) instead of stacking them on top of each other
+	for i := range w.texts {
+		t := &w.texts[i]
+		base := t.Text
+		if k := strings.LastIndex(base, " x"); k > 0 {
+			base = base[:k]
+		}
+		if base == s && t.Big == big && t.Pos.Dist(p) < 140 && t.Life > l*0.3 {
+			n := 2
+			if k := strings.LastIndex(t.Text, " x"); k > 0 {
+				fmt.Sscanf(t.Text[k+2:], "%d", &n)
+				n++
+			}
+			t.Text = fmt.Sprintf("%s x%d", s, n)
+			t.Life = l
+			return
+		}
+	}
+	if big {
+		nb := 0
+		for _, t := range w.texts {
+			if t.Big {
+				nb++
+			}
+		}
+		if nb >= 2 {
+			// keep at most two announcements: retire the oldest
+			oi, ol := -1, 9.0
+			for i, t := range w.texts {
+				if t.Big && t.Life < ol {
+					oi, ol = i, t.Life
+				}
+			}
+			if oi >= 0 {
+				w.texts[oi].Life = 0.01
+			}
+		}
+		// stack announcements so they never overlap
+		for _, t := range w.texts {
+			if t.Big && math.Abs(t.Pos.Y-p.Y) < 26 && math.Abs(t.Pos.X-p.X) < 200 {
+				p.Y = t.Pos.Y - 28
+			}
+		}
 	}
 	w.texts = append(w.texts, FloatText{Pos: p, Text: s, Life: l, Col: c, Big: big})
 }

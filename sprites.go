@@ -132,6 +132,7 @@ func rotSprite(src *image.RGBA) []*ebiten.Image {
 				dst.SetRGBA(x, y, big.RGBAAt(bx, by))
 			}
 		}
+		cleanOrphans(dst)
 		out[k] = ebiten.NewImageFromImage(dst)
 	}
 	return out
@@ -349,4 +350,22 @@ func glowDot(dst *ebiten.Image, x, y, r float64, c color.RGBA, a float32) {
 	op.GeoM.Translate(x, y)
 	op.ColorScale = tintCS(c, a)
 	dst.DrawImage(glowTex, op)
+}
+
+// cleanOrphans is the RotSprite touch-up pass: a pixel whose four neighbours all
+// share one other colour is rotation noise, so it takes that colour (or is cleared
+// when the neighbours are empty).
+func cleanOrphans(img *image.RGBA) {
+	b := img.Bounds()
+	src := image.NewRGBA(b)
+	copy(src.Pix, img.Pix)
+	for y := b.Min.Y + 1; y < b.Max.Y-1; y++ {
+		for x := b.Min.X + 1; x < b.Max.X-1; x++ {
+			c := src.RGBAAt(x, y)
+			n := [4]color.RGBA{src.RGBAAt(x+1, y), src.RGBAAt(x-1, y), src.RGBAAt(x, y+1), src.RGBAAt(x, y-1)}
+			if n[0] == n[1] && n[1] == n[2] && n[2] == n[3] && n[0] != c {
+				img.SetRGBA(x, y, n[0])
+			}
+		}
+	}
 }

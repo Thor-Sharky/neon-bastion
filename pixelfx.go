@@ -57,8 +57,15 @@ func Fragment(dst vec4, src vec2, color vec4) vec4 {
 	if c.a > 0.92 {
 		return vec4(snapPal(c.rgb/c.a), 1)
 	}
-	t := bayer4(floor(src)) * 0.6 + 0.04
-	if c.a < t {
+	if c.a >= 0.55 {
+		return vec4(snapPal(c.rgb/c.a), 1)
+	}
+	if c.a < 0.22 {
+		return vec4(0)
+	}
+	// one classic 50% checkerboard band instead of a speckled gradient
+	p := floor(src)
+	if mod(p.x+p.y, 2) > 0.5 {
 		return vec4(0)
 	}
 	return vec4(snapPal(c.rgb/c.a), 1)

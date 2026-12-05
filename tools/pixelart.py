@@ -23,7 +23,7 @@ def hx(s):
     return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
 
 PALETTE = {
-    "metal": [hx(c) for c in ["0b0c14", "161827", "23263a", "343850", "4b5068", "6a7088", "959bb0", "c8ccd8"]],
+    "metal": [hx(c) for c in ["0b0a16", "17142a", "26213e", "373452", "4f4e6a", "707086", "9e9ca8", "d6d0c8"]],
     "cyan":  [hx(c) for c in ["0c2a3a", "12506a", "1a8aa8", "3cc8e6", "9cf2ff"]],
     "red":   [hx(c) for c in ["2a0a1c", "5c1230", "a8203f", "ec3a52", "ff8a8a"]],
     "gold":  [hx(c) for c in ["3a1e08", "7a400e", "c87a14", "f4b42c", "ffe68a"]],
@@ -48,6 +48,7 @@ class Canvas:
         self.layers = []   # (mask, base shade index into metal)
         self.lights = []   # (mask, ramp, glow)
         self.marks = []    # (mask, colour) flat detail pixels (seams, rivets)
+        self.flat = set()  # layer indices that skip plane shading (recesses, sockets)
 
     def _mask(self):
         return Image.new("L", (self.w, self.h), 0)
@@ -68,8 +69,10 @@ class Canvas:
                 d.point(p, fill=255)
         return m
 
-    def body(self, kind, geom, shade=4):
+    def body(self, kind, geom, shade=4, flat=False):
         self.layers.append((self._shape(kind, geom), shade))
+        if flat:
+            self.flat.add(len(self.layers) - 1)
 
     def light(self, kind, geom, ramp, glow=True):
         self.lights.append((self._shape(kind, geom), PALETTE[ramp], glow))
@@ -87,12 +90,12 @@ class Canvas:
         emi = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         px, ep = img.load(), emi.load()
         solid = [[False] * w for _ in range(h)]
-        for m, shade in self.layers:
+        for li, (m, shade) in enumerate(self.layers):
             mp = m.load()
             bb = m.getbbox() or (0, 0, w, h)
             bcx, bcy = (bb[0] + bb[2] - 1) / 2, (bb[1] + bb[3] - 1) / 2
             bhw, bhh = max(1, (bb[2] - bb[0]) / 2), max(1, (bb[3] - bb[1]) / 2)
-            big = (bb[2] - bb[0]) >= 9 and (bb[3] - bb[1]) >= 9
+            big = (bb[2] - bb[0]) >= 9 and (bb[3] - bb[1]) >= 9 and li not in self.flat
 
             def inside(x, y):
                 return 0 <= x < w and 0 <= y < h and mp[x, y] >= 128
@@ -104,10 +107,15 @@ class Canvas:
                     if big:
                         # plane shading: the form turns toward a top-left light
                         tdir = (x - bcx) / bhw + (y - bcy) / bhh
-                        if tdir < -0.75:
+                        huge = (bb[2] - bb[0]) >= 24
+                        if tdir < -0.55:
                             s += 1
-                        elif tdir > 0.85:
+                            if huge and tdir < -1.15:
+                                s += 1
+                        elif tdir > 0.55:
                             s -= 1
+                            if huge and tdir > 1.15:
+                                s -= 1
                     if not inside(x, y - 1) or not inside(x - 1, y):
                         s += 1            # lit edge (top-left light)
                     if not inside(x, y + 1) or not inside(x + 1, y):
@@ -229,6 +237,9 @@ def grunt(f=0):
     c = Canvas(20)
     for i, (x, y) in enumerate([(2, 9), (14, 9)]):     # side thruster pods
         c.body("rect", (x, y - 3, x + 3, y + 4), 3)
+        fl = [1, 2, 1, 0][(f + i * 2) % 4]               # exhaust flicker under each pod
+        if fl:
+            c.light("rect", (x + 1, y + 5, x + 2, y + 4 + fl), "orange", False)
         on = (f // 2 + i) % 2 == 0                      # pods blink alternately
         c.light("rect", (x + 1, y - 2, x + 2, y - 1), "red" if on else "orange", on)
     c.body("ellipse", (3, 2, 16, 17), 4)
@@ -256,6 +267,11 @@ def runner_flame(f):
 
 def tank(f=0):
     c = Canvas(28)
+    c.body("rect", (0, 3, 2, 24), 2)                    # side treads
+    c.body("rect", (25, 3, 27, 24), 2)
+    for y in range(4 + f, 24, 4):
+        c.mark("line", [(0, y), (2, y)], M[1])
+        c.mark("line", [(25, y), (27, y)], M[1])
     c.body("rect", (1, 1, 26, 26), 3)
     c.body("rect", (4, 4, 23, 23), 4)
     c.body("rect", (8, 8, 19, 19), 3)
@@ -278,8 +294,8 @@ def gunner(f=0):
     c.body("rect", (9, 0, 10, 8), 5)
     c.body("ellipse", (5, 6, 14, 15), 3)
     c.lights.append((c._shape("ellipse", (7, 8, 12, 13)), ramp_for("gold", f), True))
-    charge = [1, 3, 5, 7][f]                            # barrel charges up
-    c.light("rect", (9, 8 - charge, 10, 8), "gold", f == 3)
+    charge = [1, 3, 5, 7][f]                            # barrel charges up (same hue every frame)
+    c.light("rect", (9, 8 - charge, 10, 8), "gold", True)
     c.light("points", [(3, 15), (16, 15)], "gold")
     return c
 
@@ -327,7 +343,8 @@ def overlord(f=0):
 
 def splitter(f=0):
     c = Canvas(24)
-    pods = [(12, 6), (18, 16), (6, 16)]
+    br = [0, 1, 1, 0][f]                                # pods breathe outward
+    pods = [(12, 6 - br), (18 + br, 16 + br), (6 - br, 16 + br)]
     c.body("poly", [(12, 9), (16, 15), (8, 15)], 3)
     for i, (x, y) in enumerate(pods):
         c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 4)
@@ -352,7 +369,7 @@ def bomber(f=0):
 
 def phaser(f=0):
     c = Canvas(20)
-    for ang in (45, 135, 225, 315):
+    for ang in (45 + f * 22.5, 135 + f * 22.5, 225 + f * 22.5, 315 + f * 22.5):   # arms spin
         a = math.radians(ang)
         b = math.radians(ang + 25)
         d = math.radians(ang - 25)
@@ -417,14 +434,15 @@ def tower_base():
         a0, a1 = math.radians(60 * i - 90 + 7), math.radians(60 * i - 30 - 7)
         p = [(cx + 16 * math.cos(a0), cy + 16 * math.sin(a0)), (cx + 25 * math.cos(a0), cy + 25 * math.sin(a0)),
              (cx + 25 * math.cos(a1), cy + 25 * math.sin(a1)), (cx + 16 * math.cos(a1), cy + 16 * math.sin(a1))]
-        c.body("poly", p, 4)
+        c.body("poly", p, 5)
     for i in range(6):                               # conduit lights between panels
         a = math.radians(60 * i - 60)
         x, y = cx + 21 * math.cos(a), cy + 21 * math.sin(a)
         c.light("rect", (round(x) - 1, round(y) - 1, round(x), round(y)), "cyan")
     for (x, y) in hexp:
         c.mark("points", [(round(x + (cx - x) * 0.12), round(y + (cy - y) * 0.12))], M[6])
-    c.body("ellipse", (15, 15, 48, 48), 2)
+    c.body("ellipse", (15, 15, 48, 48), 1, flat=True)   # recessed turret socket
+    c.body("ellipse", (19, 19, 44, 44), 2, flat=True)
     return c
 
 
@@ -552,7 +570,7 @@ def dim_frame(c):
 def floor():
     """Quiet hex-plate floor for the 420x336 arena buffer: low contrast so actors pop."""
     W, H = 420, 336
-    img = Image.new("RGBA", (W, H), M[1] + (255,))
+    img = Image.new("RGBA", (W, H), M[0] + (255,))
     px = img.load()
     R = 16                      # hex radius (pointy-top), in buffer pixels
     hw = math.sqrt(3) * R
@@ -586,9 +604,9 @@ def floor():
                 col = M[0]                       # seam
             elif edge < 2.2:
                 # bevel: lit on the top-left side of each plate
-                col = M[2] if (x - cx) + (y - cy) < 0 else M[1]
+                col = M[2] if (x - cx) + (y - cy) < 0 else M[0]
             else:
-                col = M[1] if v < 0.8 else M[2]   # a few slightly lighter plates
+                col = M[1]                       # plates one step below every actor's hull
             px[x, y] = col + (255,)
     # sparse circuit marks in dim cyan so the floor has texture, not noise
     cdim = PALETTE["cyan"][0]

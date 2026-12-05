@@ -663,7 +663,7 @@ func (g *Game) drawPanel(screen *ebiten.Image) {
 			fillPoly(screen, chamferPts(r.X, r.Y, r.W, r.H, 10), alpha(tcol[g.tab], g.rowFlash[i]*0.6))
 		}
 		drawText(screen, d.Name, 15, true, r.X+14, r.Y+6, colText, AlignL)
-		mono(screen, "LV "+itoa(w.lv[u]), 10, r.X+14+textW(d.Name, 15, true)+10, r.Y+16, alpha(tcol[g.tab], 0.9), AlignL)
+		mono(screen, "LV "+itoa(w.lv[u]), 10, r.X+14+textW(d.Name, 15, true)+10, r.Y+16, lerpC(tcol[g.tab], colWhite, 0.45), AlignL)
 		drawText(screen, upgDesc[u], 11, false, r.X+14, r.Y+28, colDim, AlignL)
 		if hasBreakpoints(u) {
 			nb := (w.lv[u]/breakEvery + 1) * breakEvery
@@ -780,6 +780,7 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 	screen.Fill(colBG)
 	g.fx.Clear()
 	hor := 410.0
+	xf = xform{on: true, s: 0.5, k: 2}
 	for i := 0; i < 14; i++ {
 		f := math.Mod(float64(i)/14+g.t*0.05, 1)
 		y := hor + (ScreenH-hor)*f*f
@@ -788,6 +789,7 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 	for i := -12; i <= 12; i++ {
 		line(screen, Vec{ScreenW/2 + float64(i)*20, hor}, Vec{ScreenW/2 + float64(i)*140, ScreenH}, 1, alpha(colMag, 0.15))
 	}
+	xf = xform{}
 	for i, s := range g.bgStars {
 		if s.Y > hor {
 			continue
@@ -807,7 +809,6 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 	drawSpr(screen, sprTurret, cx, cy, 88, g.t*0.7, 0, plainCS(), ebiten.BlendSourceOver)
 	drawTextOutlined(g.fx, "NEON BASTION", 66, true, cx, 256, colAccent, AlignC)
 	screen.DrawImage(g.fx, nil)
-	g.glow(g.fx, screen, 1.2)
 	glitchText(screen, "NEON BASTION", 66, cx, 256, g.t, color.RGBA{225, 245, 255, 255})
 	hatch(screen, cx-300, 300, 110, 8, 8, alpha(colAccent, 0.5))
 	hatch(screen, cx+190, 300, 110, 8, 8, alpha(colAccent, 0.5))
@@ -1171,7 +1172,6 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 	mono(screen, best, 8, db.X+db.W/2, db.Y+72, colCore, AlignC)
 
 	screen.DrawImage(g.fx, nil)
-	g.glow(g.fx, screen, 1.0)
 	g.drawMilestoneBanner(screen)
 }
 

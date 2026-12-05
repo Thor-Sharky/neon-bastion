@@ -1,5 +1,37 @@
 # Changelog
 
+## v4.2.0
+
+**Independent review pass.** A fresh reviewer that hadn't seen the art scored it 54.6/100 and
+listed its flaws. This release fixes them.
+
+### Art
+- **Metal palette:** the ramp is now properly hue-shifted, with cool violet shadows and warm
+  highlights.
+- **Lighting:** stronger top-left directional shading, with two steps on large forms. The
+  bosses no longer read as pillow-shaded.
+- **Floor:** one value step darker, so every enemy hull clearly stands out from it.
+- **Animations now move, not just pulse:**
+  - phaser arms spin
+  - splitter pods breathe outward
+  - grunt pods flicker their exhaust
+  - the tank's side treads scroll
+  - the gunner's charge keeps one hue
+- **Tower base:** brighter armour panels and a flat recessed turret socket.
+- **Rotations:** the precomputed rotations get an orphan-pixel touch-up pass (the standard
+  RotSprite cleanup).
+
+### Effects and readability
+- **Translucent effects** use a single clean 50% checkerboard instead of a speckled gradient.
+- **Floating text:** repeats merge ("ELITE DOWN x3"), at most two announcements show at once,
+  and they stack instead of overlapping.
+- **Milestone toasts** moved to the bottom of the arena, away from the action. Tips wait while
+  a toast is showing.
+- **Field grid:** the Overdrive warp is calmer, and the resting grid is nearly invisible.
+- **Title and hub:** no more smooth blur glow, and the title's perspective floor is snapped to
+  the 2px grid.
+- **Upgrade rows:** level labels are brighter.
+
 ## v4.1.4
 
 ### Art cleanup
