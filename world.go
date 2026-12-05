@@ -1605,7 +1605,16 @@ func (w *World) blast(c Vec, radius, dmg float64, col color.RGBA, src int, canCr
 			w.damage(o, dmg, canCrit, false, src)
 		}
 	}
-	w.parts = append(w.parts, Particle{Pos: c, Life: 0.3, Max: 0.3, Size: radius, Col: col, Ring: true})
+	ringNear := false
+	for _, q := range w.parts {
+		if q.Ring && q.Life > q.Max*0.4 && q.Pos.Dist(c) < 30 {
+			ringNear = true // one live hit ring per spot: stacked rings hid the target
+			break
+		}
+	}
+	if !ringNear {
+		w.parts = append(w.parts, Particle{Pos: c, Life: 0.3, Max: 0.3, Size: radius, Col: col, Ring: true})
+	}
 	w.burst(c, col, 10, 150, 3)
 }
 

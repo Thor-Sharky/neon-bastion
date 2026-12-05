@@ -38,7 +38,7 @@ PALETTE = {
     "plum":  [hx(c) for c in ["30244e", "4a3c72", "665896", "8a7cbc", "b8a8e0"]],
     "slate": [hx(c) for c in ["2c3a2a", "425840", "66805a", "9ab282", "d2e2b2"]],
 }
-HULL = {"grunt": "rust", "bomber": "orange", "mite": "magenta",
+HULL = {"grunt": "rust", "bomber": "gold", "mite": "magenta",
         "tank": "plum", "phaser": "blue",
         "runner": "slate", "splitter": "slate"}   # teal pods with red slit eyes: apart from grunt mauve
 
@@ -302,9 +302,10 @@ def tank(f=0):
     c.body("rect", (3, 1, 24, 26), 3)
     c.body("rect", (5, 4, 22, 23), 4)
     c.body("rect", (9, 8, 18, 19), 3)
+    op = [0, 0, 1, 1, 1, 1, 0, 0][f % 8]               # corner plates slide 1px open and shut
     for i in range(4):
-        x = 3 if i % 2 == 0 else 19
-        y = 1 if i < 2 else 21
+        x = (3 - op) if i % 2 == 0 else (19 + op)
+        y = (1 - op) if i < 2 else (21 + op)
         c.body("rect", (x, y, x + 5, y + 5), 5)
     sides = [(12, 1, 15, 3), (22, 12, 24, 15), (12, 24, 15, 26), (3, 12, 5, 15)]
     for i, r in enumerate(sides):                       # lights chase clockwise
@@ -348,7 +349,8 @@ def mite(f=0):
             c.body("line", [(x0, y), (xm, y - 1 + dy)], 4)
             c.body("line", [(x0, y + 1), (xm, y + dy)], 4)      # 2px-thick legs: single pixels flickered as noise
             c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 4)
-    c.body("ellipse", (4, 2, 9, 12), 5)
+    sq = [0, 0, 1, 1, 0, 0, 1, 1][f % 8]               # body squashes as the legs push
+    c.body("ellipse", (4 - sq, 2 + sq, 9 + sq, 12 - sq), 5)
     c.body("ellipse", (5, 0, 8, 4), 6)
     c.lights.append((c._shape("rect", (6, 1, 7, 2)), ramp_for("orange", f), True))
     c.light("points", [(6, 7), (7, 8), (6, 9)], "orange", False)

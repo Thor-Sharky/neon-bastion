@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.39
+
+**Thirty-ninth independent review pass** (scored v4.2.38 at 80.3/100). Fixes:
+- One live hit ring per spot, so crits and ricochets no longer stack rings over their target.
+- The Juggernaut's charge lane is a solid flashing band, the only solid overlay, so it never blends into the dotted ones. The range edge also hides during an incoming strike.
+- Bombers wear an amber hull, apart from crimson grunts. Kill sparks burn orange-white.
+- The bulwark's corner plates slide 1 px open and shut. The mite's body squashes as its legs push.
+- Orbital blades get a longer cyan leading edge.
+
 ## v4.2.38
 
 **Thirty-eighth independent review pass** (scored v4.2.37 at 80.3/100). Fixes:

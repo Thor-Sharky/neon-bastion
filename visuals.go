@@ -177,6 +177,9 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 			return // the charge telegraph owns the field while it winds up
 		}
 	}
+	if w.strikeT > 0 {
+		return // and so does an incoming strike
+	}
 	n := int(2 * math.Pi * r / 14) // evenly spaced single art pixels at fixed angular steps
 	for i := 0; i < n; i++ {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
@@ -216,12 +219,8 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			dir := TowerPos.Sub(e.Pos).Norm()
 			L := TowerPos.Dist(e.Pos) - TowerR
 			on := math.Mod(g.t*10, 1) < 0.6
-			for s := 0.0; s < L; s += 22 {
-				if on {
-					a := e.Pos.Add(dir.Mul(s))
-					b := e.Pos.Add(dir.Mul(math.Min(L, s+12)))
-					line(dst, a, b, 4, colWhite) // white lane: no explosion or enemy uses it
-				}
+			if on { // a solid flashing band: the only solid overlay, so it never reads as dots
+				line(dst, e.Pos, e.Pos.Add(dir.Mul(L)), 4, colWhite)
 			}
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
 			rr := e.Size * 2.2 * (e.Tele + 0.3)
@@ -517,7 +516,7 @@ func chargeCol(t float64, i int) color.RGBA {
 }
 
 var bladePixV2 = [9]string{
-	"..kooo...",
+	"..koooo..",
 	"..k##k...",
 	"ok.##....",
 	"o###*##k.",
