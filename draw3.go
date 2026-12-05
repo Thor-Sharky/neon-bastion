@@ -266,13 +266,32 @@ func (g *Game) drawMilestoneBanner(dst *ebiten.Image) {
 	}
 	bw := 470.0
 	x, y := cx-bw/2, ScreenH-166.0
+	h := 74.0
 	if g.scene == SceneGame {
-		bw = 420 // sits over the upgrade panel, never over the arena
-		x, y = PX+10, ScreenH-178
+		if g.w != nil && g.w.waveFlash > 0 {
+			return // wave/boss banner owns the top strip for now
+		}
+		// top strip of the arena, right of the overclock chips: covers no buttons and
+		// fades with the rest of the arena HUD when a unit passes under it
+		bw, h = 460, 62
+		x, y = 340, ArenaY+24
 	} else {
 		y = ArenaY + 150
 	}
-	holoPanel(dst, x, y, bw, 74, 12, alpha(color.RGBA{10, 26, 30, 255}, 0.95*a), alpha(colGood, a))
+	if h < 70 {
+		holoPanel(dst, x, y, bw, h, 10, alpha(color.RGBA{10, 26, 30, 255}, 0.95), colGood)
+		mono(dst, "MILESTONE REACHED", 8, x+16, y+13, colGood, AlignL)
+		mono(dst, strings.ToUpper(m.Name), 16, x+16, y+31, colText, AlignL)
+		drawTextOutlined(dst, m.Desc, 14, false, x+16, y+50, colDim, AlignL)
+		rs := "+" + fmtNum(m.Cores)
+		mono(dst, rs, 16, x+bw-16, y+24, colCore, AlignR)
+		coreIcon(dst, x+bw-28-monoW(rs, 16), y+24, 7)
+		if m.Bonus != "" {
+			mono(dst, m.Bonus, 8, x+bw-16, y+46, colGold, AlignR)
+		}
+		return
+	}
+	holoPanel(dst, x, y, bw, h, 12, alpha(color.RGBA{10, 26, 30, 255}, 0.95*a), alpha(colGood, a))
 	mono(dst, "MILESTONE REACHED", 8, x+18, y+14, alpha(colGood, a), AlignL)
 	mono(dst, strings.ToUpper(m.Name), 16, x+18, y+36, alpha(colText, a), AlignL)
 	drawTextOutlined(dst, m.Desc, 14, false, x+18, y+58, alpha(colDim, a), AlignL)
@@ -492,8 +511,8 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		x = g.mx - tw - 44
 	}
 	h := 34 + float64(len(lines))*18
-	if y+h > ScreenH {
-		y = g.my - h - 8
+	if y+h > ScreenH-140 { // never drop onto the bottom HUD band
+		y = g.my - h - 12
 	}
 
 	c := enemyDefs[e.Kind].Col
@@ -587,6 +606,7 @@ var hudZones = []R{
 	{ArenaW/2 - 176, ScreenH - 56, 352, 56}, // overdrive and strike gauges
 	{0, ArenaY, 330, 80},                    // overclock chips
 	{150, ScreenH - 136, 540, 44},           // tutorial tip bar
+	{340, ArenaY + 24, 460, 62},             // milestone toast
 }
 
 func (g *Game) drawArenaHUD(screen *ebiten.Image) {
@@ -599,7 +619,12 @@ func (g *Game) drawArenaHUD(screen *ebiten.Image) {
 	g.drawFrames(g.hud)
 	g.drawStrike(g.hud)
 	g.drawPerkChips(g.hud)
-	g.drawTip(g.hud)
+	if !g.hoverEnemy() {
+		g.drawTip(g.hud)
+	}
+	if g.scene == SceneGame {
+		g.drawMilestoneBanner(g.hud)
+	}
 	a := float32(1)
 	for _, e := range g.w.enemies {
 		if e.Dead {

@@ -135,6 +135,9 @@ func (g *Game) updateMilestoneBanner() {
 		return
 	}
 
+	if g.scene == SceneGame && g.w != nil && g.w.waveFlash > 0 && g.mileT > 3.0 {
+		return // hold the toast until the wave banner clears the top strip
+	}
 	if g.mileT > 0 {
 		g.mileT -= 1.0 / 60
 		if g.mileT <= 0 && len(g.mileQueue) > 0 {

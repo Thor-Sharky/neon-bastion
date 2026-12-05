@@ -1916,6 +1916,35 @@ func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 			return
 		}
 	}
+	if !big {
+		// nudge upward off any small text already at this spot so numbers never overprint
+		for k := 0; k < 3; k++ {
+			hit := false
+			for _, t := range w.texts {
+				if !t.Big && t.Life > 0.12 && math.Abs(t.Pos.X-p.X) < 44 && math.Abs(t.Pos.Y-p.Y) < 16 {
+					hit = true
+					break
+				}
+			}
+			if !hit {
+				break
+			}
+			p.Y -= 18
+		}
+		// at most three small numbers per spot: retire the oldest so bursts stay legible
+		near, oi, ol := 0, -1, 9.0
+		for i, t := range w.texts {
+			if !t.Big && t.Life > 0.12 && t.Pos.Dist(p) < 60 {
+				near++
+				if t.Life < ol {
+					oi, ol = i, t.Life
+				}
+			}
+		}
+		if near >= 3 && oi >= 0 {
+			w.texts[oi].Life = 0.01
+		}
+	}
 	if big {
 		nb := 0
 		for _, t := range w.texts {
@@ -2019,4 +2048,14 @@ func (w *World) PendingCores() float64 {
 		bonus += dailyBonus
 	}
 	return math.Floor((base*tierDefs[w.tier].CoreMul + w.runCores) * w.stat(UCoreBonus) * w.meta.CoreMul() * bonus)
+}
+
+// underCallout reports whether p sits inside an active announcement's backing strip.
+func (w *World) underCallout(p Vec) bool {
+	for _, t := range w.texts {
+		if t.Big && t.Life > 0.12 && math.Abs(p.Y-t.Pos.Y) < 20 && math.Abs(p.X-t.Pos.X) < monoW(t.Text, 24)/2+20 {
+			return true
+		}
+	}
+	return false
 }

@@ -471,10 +471,12 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.1.4 | **54.6** | Neutral-grey metal, weak light direction, low enemy/floor contrast, text pile-ups, colour-only animation, smooth glow on title and hub |
 | v4.2.0 | **72** | No mixels, no pillow shading, good contrast and clean rotations confirmed. Text and toast collisions, ring tangle, thin bomber and tank animation remained |
 | v4.2.1 | **72** | Boss banner, results list and fades confirmed fixed. Callout band, toast/tooltip spacing, Overdrive grid noise and white explosions remained |
-| v4.2.2 | (fixes for all of the above) | Fixed-slot backed callouts, toast deferral, grid only when rippled, small-core explosions, motion for the bomber, runner and tank |
+| v4.2.2 | **70** | Confetti explosions and the strike glare fixed. HUD widgets over units, tooltip/toast crowding, weak tank/runner motion and floor "streaks" remained |
+| v4.2.3 | **67** | Strike telegraph and explosions confirmed fixed, HUD fade works. Toast over panel buttons, tooltip stacked on the tip, range ring read as scratches, thin enemy motion |
+| v4.2.4 | (fixes for all of the above) | Toast moved to the arena top strip, tip hidden under tooltips, dotted range ring, field grid as node sparks, enemy bob/bank/fuse flash, number de-overlap |
 
 **My score versus theirs.** My rubric score (about 89) was clearly more generous than the
-independent ones (72). The independent figure is the more trustworthy measure, and the
+independent ones (67 to 72, varying by reviewer). The independent figure is the more trustworthy measure, and the
 reviewers judged deliberately staged worst-case stills: Overdrive, a boss arrival, a toast and
 a tooltip all at once. Every concrete problem they listed in the last round has now been
 addressed.

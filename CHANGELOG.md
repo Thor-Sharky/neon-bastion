@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.2.4
+
+**Fifth independent review pass** (scored v4.2.3 at 67/100). Fixes:
+- The milestone toast now sits in the arena's top strip, never over upgrade buttons. It waits for the wave banner and fades with the arena HUD.
+- The tutorial tip hides while an enemy tooltip is open. Tooltips flip above the cursor instead of landing on the bottom HUD.
+- The range edge is a regular ring of pixel dots in the accent colour (it read as floor scratches before).
+- Field-grid ripples show as single-pixel node sparks instead of a second line mesh.
+- Enemy motion: tanks and splitters settle on their treads, runners bank, bombers bob and flash faster as their fuse nears the hull.
+- Floating numbers nudge apart, cap at three per spot and never hide behind announcements.
+
 ## v4.2.3
 
 **Fourth independent review pass**, focused on composition in busy moments.

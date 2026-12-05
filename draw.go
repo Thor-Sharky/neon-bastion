@@ -208,6 +208,9 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 			if t.Life < 0.12 || t.Big != (pass == 1) {
 				continue
 			}
+			if !t.Big && w.underCallout(t.Pos) {
+				continue // the announcement band wins; no half-hidden numbers behind it
+			}
 			size := 16.0
 			if t.Big || t.Crit {
 				size = 24
@@ -231,7 +234,6 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 		g.drawDraft(screen)
 		screen.DrawImage(g.fx, nil)
 	}
-	g.drawMilestoneBanner(screen)
 
 	switch g.ov {
 	case OvResults:

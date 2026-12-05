@@ -77,36 +77,19 @@ func (g *FieldGrid) Update() {
 	}
 }
 
-// Draw renders the lattice on dst; strongly excited segments also go to glow so they bloom.
+// Draw renders the excited lattice as single art-pixel nodes: ripples read as a wave of
+// sparks across the floor without adding a second line system over the hex plates.
 func (g *FieldGrid) Draw(dst, glow *ebiten.Image, base color.RGBA, off Vec, t float64) {
-	cols, rows := g.cols, g.rows
-	pos := func(i int) Vec { return g.rest[i].Add(g.d[i]).Add(off) }
-	seg := func(i, j int) {
-		a, b := pos(i), pos(j)
-		e := math.Min(1, (g.d[i].Len()+g.d[j].Len())/22)
-		// gentle ambient shimmer radiating from the tower
-		m := (a.Add(b)).Mul(0.5)
-		dist := m.Dist(TowerPos)
-		wave := 0.5 + 0.5*math.Sin(dist*0.03-t*2)
-		if e < 0.12 {
-			return // at rest the floor's hex plates are the only line system
+	for i := range g.rest {
+		e := math.Min(1, g.d[i].Len()/11)
+		if e < 0.3 {
+			continue
 		}
-		_ = wave
-		al := math.Min(0.22, 0.12*e)
-		line(dst, a, b, 1, alpha(lerpC(base, colWhite, e*0.3), al))
+		p := g.rest[i].Add(g.d[i]).Add(off)
+		x, y := math.Round(p.X/2)*2-1, math.Round(p.Y/2)*2-1
+		rect(dst, x, y, 2, 2, alpha(lerpC(base, colWhite, e*0.4), 0.25+0.35*e))
 		if e > 0.75 && glow != nil {
-			line(glow, a, b, 1, alpha(base, (e-0.75)*0.6))
-		}
-	}
-	for y := 0; y < rows; y++ {
-		for x := 0; x < cols; x++ {
-			i := y*cols + x
-			if x+1 < cols {
-				seg(i, i+1)
-			}
-			if y+1 < rows {
-				seg(i, i+cols)
-			}
+			rect(glow, x, y, 2, 2, alpha(base, (e-0.75)*0.8))
 		}
 	}
 }

@@ -5,3 +5,6 @@ neontd
 # built executables are published as GitHub Releases
 build/*.exe
 dist/
+fakehome/
+shots/
+/nb

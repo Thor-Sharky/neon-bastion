@@ -164,10 +164,12 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 	r := w.rng_()
 	c := tierCols[w.powerTier()]
 	circle(dst, TowerPos.X, TowerPos.Y, r, alpha(c, 0.03))
-	for i := 0; i < 72; i += 2 {
-		a0 := float64(i)/72*math.Pi*2 + g.t*0.15
-		a1 := float64(i+1)/72*math.Pi*2 + g.t*0.15
-		line(dst, Vec{TowerPos.X + math.Cos(a0)*r, TowerPos.Y + math.Sin(a0)*r}, Vec{TowerPos.X + math.Cos(a1)*r, TowerPos.Y + math.Sin(a1)*r}, 1.5, alpha(c, 0.4))
+	// range edge: a regular ring of 2x2 dots (one art pixel each) that reads as a boundary,
+	// not as scratches on the floor
+	n := int(2 * math.Pi * r / 12)
+	for i := 0; i < n; i++ {
+		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
+		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, alpha(colAccent, 0.55))
 	}
 	sw := g.t * 1.4 // radar sweep drives the blips only; no streaks across the floor
 	// blips on enemies the sweep just passed
@@ -326,6 +328,17 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	case e.Kind == EGrunt || e.Kind == EGunner || e.Kind == EPhaser || (e.Boss && e.BossType != BossJuggernaut):
 		py -= []float64{0, 2, 2, 0}[((alt%4)+4)%4]
 	}
+	ph := ((alt % 4) + 4) % 4
+	if !e.Boss {
+		switch e.Kind {
+		case ETank, ESplitter:
+			py += []float64{0, 2, 2, 0}[((alt/2%4)+4)%4] // heavy hull settles on its treads
+		case ERunner:
+			rot += []float64{0, 0.2, 0, -0.2}[((alt/3%4)+4)%4] // banks side to side
+		case EBomber:
+			py -= []float64{0, 2, 2, 0}[ph]
+		}
+	}
 	px := e.Pos.X
 	if e.Boss && e.BossType == BossJuggernaut {
 		away := e.Pos.Sub(TowerPos).Norm()
@@ -356,6 +369,15 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	drawSprE(glow, s, px, py, 0, rot, alt, 0.55)
 	if e.Hit > 0.05 {
 		drawSprWhite(dst, s, px, py, 0, rot, alt, 1)
+	} else if e.Kind == EBomber && !e.Boss {
+		// fuse ramp: flashes faster the closer it gets to the hull
+		d := e.Pos.Dist(TowerPos) - TowerR
+		if d < 160 {
+			f := 2 + 10*(1-math.Max(0, d)/160)
+			if math.Mod(g.t*f, 1) < 0.35 {
+				drawSprWhite(dst, s, px, py, 0, rot, alt, 0.75)
+			}
+		}
 	}
 }
 
