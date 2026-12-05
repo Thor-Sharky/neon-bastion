@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.9
+
+**Tenth independent review pass** (scored v4.2.8 at 69/100). Fixes:
+- Overdrive bolts are hot white-cyan instead of orange, so player fire never shares enemy reds.
+- Warm sparks cool to ember brown instead of crimson.
+- Small combat texts get a 1-art-pixel dark outline and stagger upward off each other, damage numbers included.
+- Arena HUD widgets fade almost fully (12%) when a unit is under them.
+- Mites are brighter (one ramp step on body, head and legs).
+
 ## v4.2.8
 
 **Ninth independent review pass** (scored v4.2.7 at 72.6/100). Fixes:

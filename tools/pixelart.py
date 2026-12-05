@@ -336,10 +336,10 @@ def mite(f=0):
             x0 = 7 + s * 2
             xm = 7 + s * 4
             x1 = 7 + s * 6
-            c.body("line", [(x0, y), (xm, y - 1 + dy)], 3)
-            c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 3)
-    c.body("ellipse", (4, 2, 9, 12), 4)
-    c.body("ellipse", (5, 0, 8, 4), 5)
+            c.body("line", [(x0, y), (xm, y - 1 + dy)], 4)
+            c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 4)
+    c.body("ellipse", (4, 2, 9, 12), 5)
+    c.body("ellipse", (5, 0, 8, 4), 6)
     c.lights.append((c._shape("rect", (6, 1, 7, 2)), ramp_for("orange", f), True))
     c.light("points", [(6, 7), (7, 8), (6, 9)], "orange", False)
     return c

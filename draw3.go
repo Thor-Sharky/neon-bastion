@@ -662,7 +662,7 @@ func (g *Game) drawArenaHUD(screen *ebiten.Image) {
 		}
 		for _, z := range hudZones {
 			if (R{z.X - e.Size, z.Y - e.Size, z.W + 2*e.Size, z.H + 2*e.Size}).In(e.Pos.X, e.Pos.Y) && !z.In(g.mx, g.my) {
-				a = 0.28
+				a = 0.12
 			}
 		}
 	}

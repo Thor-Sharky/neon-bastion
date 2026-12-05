@@ -223,6 +223,11 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 				bw := snap2(monoW(t.Text, size) + 20)
 				rect(screen, x-bw/2, y-14, bw, 28, colBG) // solid backing strip
 			}
+			if !t.Big {
+				for _, o := range [][2]float64{{-2, 0}, {2, 0}, {0, -2}, {0, 2}} {
+					mono(screen, t.Text, size, x+o[0], y+o[1], colBG, AlignC) // 1 art px outline
+				}
+			}
 			mono(screen, t.Text, size, x, y, t.Col, AlignC)
 		}
 	}
@@ -359,7 +364,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			case f > 0.75:
 				c = lerpC(c, colWhite, 0.65)
 			case f < 0.4 && warm:
-				c = color.RGBA{0xa8, 0x20, 0x3f, 255}
+				c = color.RGBA{0x8a, 0x30, 0x10, 255} // cools to ember brown, not enemy red
 			case f < 0.4:
 				c = scaleC(c, 0.6)
 			}

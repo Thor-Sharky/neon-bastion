@@ -1519,7 +1519,7 @@ func (w *World) fire(tg *Enemy) {
 	col := color.RGBA{60, 230, 255, 255}
 	if w.odT > 0 {
 		pierce++
-		col = colOrange
+		col = color.RGBA{0x9c, 0xf2, 0xff, 255} // hot white-cyan: player fire never wears enemy reds
 	}
 	// alternate between the turret's two front barrels
 	w.barrel = 1 - w.barrel
@@ -1754,6 +1754,19 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 				merged = true
 				break
 			}
+		}
+		for k := 0; k < 3 && !merged; k++ {
+			hit := false
+			for _, t := range w.texts {
+				if !t.Big && t.Life > 0.12 && math.Abs(t.Pos.X-p.X) < 40 && math.Abs(t.Pos.Y-p.Y) < 18 {
+					hit = true
+					break
+				}
+			}
+			if !hit {
+				break
+			}
+			p.Y -= 18
 		}
 		if !merged && !w.underTower(p) {
 			w.texts = append(w.texts, FloatText{Pos: p, Text: fmtNum(d), Life: 0.6, Col: c, Crit: crit, Val: d})

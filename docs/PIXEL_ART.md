@@ -477,7 +477,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.5 | **71** | Hit flash, square-hull rotation, enemy family colours, overclock icons and title grid confirmed fixed. Merged damage numbers, letter tags on affixes and module dials, flat particle blobs, boss-moment overlays remained |
 | v4.2.6 | **71.8** | Affix and module letter tags confirmed fixed, sparks better. Damage numbers still overlapping after drift, two callouts beside the boss banner, large cash orbs over enemies remained |
 | v4.2.7 | **72.6** | Damage numbers, callout stack, cash orbs and text over the tower confirmed fixed. Elite ring tangle, muddy brown grunts, long boss banner, stacked explosion puffs remained |
-| v4.2.8 | (fixes for all of the above) | Elite bracket arcs, crimson-mauve hull ramp, banner slides out after 1.2s, one burst per spot, deeper HUD fade |
+| v4.2.8 | **69** | Explosion stacking fixed, grunts and banner mostly fixed. Orange overdrive fire looking like enemies, popups on fire, 28% HUD mush, dim mites remained |
+| v4.2.9 | (fixes for all of the above) | White-cyan overdrive bolts, ember sparks, outlined and staggered popups, 12% HUD fade, brighter mites |
 
 **My score versus theirs.** My rubric score (about 89) was clearly more generous than the
 independent ones (67 to 72, varying by reviewer). The independent figure is the more trustworthy measure, and the
