@@ -532,7 +532,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.56 | **80** | Stars, shield glyph, badge collisions and lane confirmed fixed. An off-centre shield arc with loose specks, the OVERDRIVE callout over units, rotated highlight marks on facings remained |
 | v4.2.57 | **80** | Facing light, callouts and shield arc centring confirmed fixed. Found pips hidden under square hulls (draw order), white-centred frost pips read as specks, a heavy lane fill |
 | v4.2.58 | **81.1** | Bulwark pips and specks confirmed fixed. A muddy lane with invisible edges, shield blue next to frost cyan, a flat grey gunner, lingering specks remained |
-| v4.2.59 | (fixes for all of the above) | Always-visible lane edges, royal-blue shield with an under-stroke, brighter gunner, culled specks |
+| v4.2.59 | **80.3** | Lane, shield colour and gunner confirmed fixed. Lingering grey specks and floor dashes, green overused (cache vs health), badges clipped at the arena edge remained |
+| v4.2.60 | (fixes for all of the above) | No floor dashes, earlier debris cull, gold supply caches, badges clamped inside the arena |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5

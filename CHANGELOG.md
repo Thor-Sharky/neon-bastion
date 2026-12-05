@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.60
+
+**Sixtieth independent review pass** (scored v4.2.59 at 80.3/100). Fixes:
+- The floor drops its sparse teal circuit dashes, which read as stray specks.
+- Cooled debris is culled sooner, so no lone grey pixels linger.
+- Supply caches are gold (frame, label and crate light). Green now means health.
+- Elite badges are clamped inside the arena.
+
 ## v4.2.59
 
 **Fifty-ninth independent review pass** (scored v4.2.58 at 81.1/100, tying the best). Fixes:

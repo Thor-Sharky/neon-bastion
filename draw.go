@@ -364,8 +364,8 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			case f < 0.45:
 				c = color.RGBA{0x70, 0x70, 0x86, 255} // all debris ends as grey ash
 			}
-			if f < 0.15 {
-				continue // cull before a lone speck lingers
+			if f < 0.3 {
+				continue // cull cooled debris before a lone grey speck lingers
 			}
 			a := 1.0
 			if f < 0.22 {
@@ -1428,6 +1428,8 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 				break
 			}
 		}
+		x = math.Max(ArenaX+20, math.Min(ArenaX+ArenaW-20, x)) // clamped inside the arena
+		y = math.Max(ArenaY+20, math.Min(ArenaY+ArenaH-20, y))
 		drawAffixPix(dst, e.Affix, x, y, 2, affixCols[e.Affix])
 	}
 }

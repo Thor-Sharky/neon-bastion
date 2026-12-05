@@ -563,8 +563,8 @@ def cache():
     c = Canvas(16)
     c.body("rect", (1, 2, 14, 14), 4)
     c.body("rect", (3, 4, 12, 12), 3)
-    c.light("rect", (1, 7, 14, 8), "green", False)
-    c.light("rect", (7, 4, 8, 12), "green")
+    c.light("rect", (1, 7, 14, 8), "gold", False)
+    c.light("rect", (7, 4, 8, 12), "gold")
     c.mark("points", [(2, 3), (13, 3), (2, 13), (13, 13)], M[7])
     return c
 
@@ -670,7 +670,7 @@ def floor():
     # sparse circuit marks in dim cyan so the floor has texture, not noise
     cdim = PALETTE["cyan"][0]
     for (cx, cy, v) in centres:
-        if v > 0.93 and 0 <= cx < W and 0 <= cy < H:
+        if False and v > 0.93 and 0 <= cx < W and 0 <= cy < H:   # (circuit dashes read as stray specks)
             for k in range(-3, 4):
                 xx, yy = int(cx + k), int(cy)
                 if 0 <= xx < W and 0 <= yy < H:
