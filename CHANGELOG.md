@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.2.5
+
+**Sixth independent review pass** (scored v4.2.4 at 68.8/100). Fixes:
+- Enemy families have their own hull colours: rust for grunts, bombers and mites; plum for bulwarks and phasers; slate for runners and splitters. The palette gains three 5-step hull ramps.
+- The hit flash is a short 60% flash with a cooldown, so units under constant fire no longer turn into white blobs.
+- Bulwarks stay axis-aligned instead of rotating their square hull off the pixel grid.
+- 27 overclocks get 11x11 pixel pictograms in place of letter initials, on draft cards and the in-run chips. Module overclocks and fusions show their module icons in the chips.
+- The title's perspective grid uses solid palette steps, with stepped 2x2 rays.
+- Small texts near announcements are hidden more widely.
+
 ## v4.2.4
 
 **Fifth independent review pass** (scored v4.2.3 at 67/100). Fixes:

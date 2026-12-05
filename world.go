@@ -49,6 +49,7 @@ type Enemy struct {
 	Size    float64
 	AtkCD   float64
 	Hit     float64
+	HitCD   float64 // hit flash cooldown so constant fire never whites a unit out
 	SlowF   float64
 	SlowT   float64
 	OrbT    float64
@@ -1115,6 +1116,9 @@ func (w *World) updateEnemies() {
 		if e.Hit > 0 {
 			e.Hit -= dt
 		}
+		if e.HitCD > 0 {
+			e.HitCD -= dt
+		}
 		if e.OrbT > 0 {
 			e.OrbT -= dt
 		}
@@ -1721,7 +1725,9 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 		}
 	}
 	e.HP -= d
-	e.Hit = 0.08
+	if e.HitCD <= 0 {
+		e.Hit, e.HitCD = 0.08, 0.2
+	}
 	w.dmgDealt += d
 	w.dmgBy[src] += d
 	if ls := w.stat(ULifesteal); ls > 0 {
@@ -2053,7 +2059,7 @@ func (w *World) PendingCores() float64 {
 // underCallout reports whether p sits inside an active announcement's backing strip.
 func (w *World) underCallout(p Vec) bool {
 	for _, t := range w.texts {
-		if t.Big && t.Life > 0.12 && math.Abs(p.Y-t.Pos.Y) < 20 && math.Abs(p.X-t.Pos.X) < monoW(t.Text, 24)/2+20 {
+		if t.Big && t.Life > 0.12 && math.Abs(p.Y-t.Pos.Y) < 30 && math.Abs(p.X-t.Pos.X) < monoW(t.Text, 24)/2+20 {
 			return true
 		}
 	}

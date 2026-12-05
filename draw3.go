@@ -84,7 +84,7 @@ func (g *Game) drawPerkCard(dst *ebiten.Image, r R, id string, idx int) {
 				}
 			}
 		}
-	} else {
+	} else if !drawPerkGlyph(dst, id, cx, cy, 4, pc) {
 		mono(dst, perkAbbr(id), 24, cx, cy, pc, AlignC)
 	}
 	name := strings.ToUpper(d.Name)
@@ -196,9 +196,37 @@ func (g *Game) drawPerkChips(dst *ebiten.Image) {
 		pc := perkCol(id)
 		fillPoly(dst, chamferPts(r.X, r.Y, r.W, r.H, 5), color.RGBA{8, 12, 28, 220})
 		strokePoly(dst, chamferPts(r.X, r.Y, r.W, r.H, 5), 1.5, alpha(pc, 0.8), true)
-		mono(dst, perkAbbr(id), 8, r.X+r.W/2, r.Y+10, pc, AlignC)
-		if n := w.perks[id]; n > 1 {
-			mono(dst, "x"+itoa(n), 8, r.X+r.W/2, r.Y+20, colText, AlignC)
+		n := w.perks[id]
+		if _, ok := perkGlyphs[id]; ok {
+			gx := r.X + r.W/2
+			if n > 1 {
+				gx = r.X + 14
+				mono(dst, itoa(n), 8, r.X+r.W-6, r.Y+r.H-8, colText, AlignR)
+			}
+			drawPerkGlyph(dst, id, gx, r.Y+r.H/2, 2, pc)
+		} else if d := perkDef(id); len(d.Req) > 0 {
+			// module overclocks and fusions show their module icon(s), like the draft card
+			for k, m := range d.Req {
+				off := 0.0
+				if len(d.Req) == 2 {
+					off = float64(k*2-1) * 7
+				}
+				for _, md := range modDefs {
+					if md.ID == m {
+						xf = xform{on: true, s: 0.25, k: 2}
+						modIcon(dst, md.ID, r.X+r.W/2+off, r.Y+r.H/2, md.Col, g.t)
+						xf = xform{}
+					}
+				}
+			}
+			if n > 1 {
+				mono(dst, itoa(n), 8, r.X+r.W-6, r.Y+r.H-8, colText, AlignR)
+			}
+		} else {
+			mono(dst, perkAbbr(id), 8, r.X+r.W/2, r.Y+10, pc, AlignC)
+			if n > 1 {
+				mono(dst, "x"+itoa(n), 8, r.X+r.W/2, r.Y+20, colText, AlignC)
+			}
 		}
 		if r.In(g.mx, g.my) {
 			hov = id

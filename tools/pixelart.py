@@ -33,7 +33,29 @@ PALETTE = {
     "blue":  [hx(c) for c in ["0a1840", "1a3c8a", "3a78e0", "7ab8ff", "d0e8ff"]],
     "magenta": [hx(c) for c in ["2a0a2e", "5c1660", "a8289a", "ec4ad8", "ffa8f4"]],
     "white": [hx("ffffff")],
+    # tinted hull ramps (steps 3-7; 0-2 are shared with metal) so enemy families read apart
+    "rust":  [hx(c) for c in ["42283a", "6a3e48", "945a58", "c08a78", "e8c8a8"]],
+    "plum":  [hx(c) for c in ["3a2c5a", "584a82", "7e6ea8", "aa9ccc", "dcd2ec"]],
+    "slate": [hx(c) for c in ["2a3a4c", "40586c", "60808e", "90aab0", "cce0dc"]],
 }
+HULL = {"grunt": "rust", "bomber": "rust", "mite": "rust",
+        "tank": "plum", "phaser": "plum",
+        "runner": "slate", "splitter": "slate"}
+
+
+def tint_hull(name, img):
+    """Swap metal steps 3-7 for the sprite family's tinted ramp."""
+    r = HULL.get(name)
+    if not r:
+        return img
+    mp = {M[3 + i]: PALETTE[r][i] for i in range(5)}
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            c = px[x, y]
+            if c[3] and c[:3] in mp:
+                px[x, y] = mp[c[:3]] + (c[3],)
+    return img
 OUTLINE = PALETTE["metal"][0]
 M = PALETTE["metal"]
 
@@ -716,7 +738,7 @@ def main():
                 (x0, x1, y0), lens = flames[name]
                 c.light("rect", (x0, y0, x1, y0 + lens[f] - 1), "orange" if f % 2 else "gold")
             img, emi = c.render(lift)
-            img = hand_fix(name, img)
+            img = tint_hull(name, hand_fix(name, img))
             img.save(os.path.join(OUT, "%s_f%d.png" % (name, f)))
             emi.save(os.path.join(OUT, "%s_f%de.png" % (name, f)))
             if f == 0:

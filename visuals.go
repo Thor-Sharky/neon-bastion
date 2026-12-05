@@ -307,7 +307,9 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		if e.Dash > 0 {
 			rot = math.Atan2(e.DashDir.Y, e.DashDir.X) + math.Pi/2
 		}
-	case e.Boss || e.Kind == ETank || e.Kind == ESplitter:
+	case e.Kind == ETank:
+		rot = 0 // a square hull stays axis-aligned: rotating it only staircases its edges
+	case e.Boss || e.Kind == ESplitter:
 		rot = e.Spin * 0.25
 	}
 	fps := 6.0
@@ -367,8 +369,9 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		}
 	}
 	drawSprE(glow, s, px, py, 0, rot, alt, 0.55)
-	if e.Hit > 0.05 {
-		drawSprWhite(dst, s, px, py, 0, rot, alt, 1)
+	if e.Hit > 0.04 {
+		// short partial flash: the outline and core still read through it
+		drawSprWhite(dst, s, px, py, 0, rot, alt, 0.6)
 	} else if e.Kind == EBomber && !e.Boss {
 		// fuse ramp: flashes faster the closer it gets to the hull
 		d := e.Pos.Dist(TowerPos) - TowerR

@@ -473,7 +473,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.1 | **72** | Boss banner, results list and fades confirmed fixed. Callout band, toast/tooltip spacing, Overdrive grid noise and white explosions remained |
 | v4.2.2 | **70** | Confetti explosions and the strike glare fixed. HUD widgets over units, tooltip/toast crowding, weak tank/runner motion and floor "streaks" remained |
 | v4.2.3 | **67** | Strike telegraph and explosions confirmed fixed, HUD fade works. Toast over panel buttons, tooltip stacked on the tip, range ring read as scratches, thin enemy motion |
-| v4.2.4 | (fixes for all of the above) | Toast moved to the arena top strip, tip hidden under tooltips, dotted range ring, field grid as node sparks, enemy bob/bank/fuse flash, number de-overlap |
+| v4.2.4 | **68.8** | Toast, tooltip, range ring, Overdrive mesh and number overlap confirmed fixed. Hit-flash whiteouts, rotated square hulls, grey-on-grey enemy families, letter placeholder icons, smooth title grid remained |
+| v4.2.5 | (fixes for all of the above) | Hull colour ramps per enemy family, flash cooldown at 60%, axis-aligned bulwarks, 27 pixel pictograms for overclocks, stepped title grid |
 
 **My score versus theirs.** My rubric score (about 89) was clearly more generous than the
 independent ones (67 to 72, varying by reviewer). The independent figure is the more trustworthy measure, and the

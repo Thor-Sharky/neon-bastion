@@ -794,12 +794,27 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 	for i := 0; i < 14; i++ {
 		f := math.Mod(float64(i)/14+g.t*0.05, 1)
 		y := hor + (ScreenH-hor)*f*f
-		line(screen, Vec{0, y}, Vec{ScreenW, y}, 1, alpha(colMag, 0.08+0.2*f))
+		// solid palette steps (no alpha blends): far lines dark plum, near lines brighter
+		c := color.RGBA{0x2a, 0x0a, 0x2e, 255}
+		if f > 0.45 {
+			c = color.RGBA{0x5c, 0x16, 0x60, 255}
+		}
+		line(screen, Vec{0, y}, Vec{ScreenW, y}, 2, c)
 	}
 	for i := -12; i <= 12; i++ {
-		line(screen, Vec{ScreenW/2 + float64(i)*20, hor}, Vec{ScreenW/2 + float64(i)*140, ScreenH}, 1, alpha(colMag, 0.15))
 	}
 	xf = xform{}
+	// converging rays rasterised as stepped 2x2 art pixels so they stay on the grid
+	for i := -12; i <= 12; i++ {
+		x0, x1 := ScreenW/2+float64(i)*20, ScreenW/2+float64(i)*140
+		for y := hor; y < ScreenH; y += 2 {
+			t := (y - hor) / (ScreenH - hor)
+			xa := snap2(x0 + (x1-x0)*t)
+			xb := snap2(x0 + (x1-x0)*(t+2/(ScreenH-hor)))
+			lo, hi := math.Min(xa, xb), math.Max(xa, xb)
+			rect(screen, lo, y, math.Max(2, hi-lo), 2, color.RGBA{0x2a, 0x0a, 0x2e, 255})
+		}
+	}
 	for i, s := range g.bgStars {
 		if s.Y > hor {
 			continue
