@@ -1,0 +1,287 @@
+# Pixel Art: Research, Rubric and an Audit of Neon Bastion
+
+Three research passes fed this document:
+1. **Craft fundamentals** (about 22 sources): Slynyrd's Pixelblog, Arne Niklas Jansson, Pedro Medeiros (Saint11), Lospec, Pixel Joint ("Cure"), Pixel Parmesan, *Pixel Logic*, Brandon James Greer, Kenneth Ng, and TU Delft research on banding and pillow shading.
+2. **Pixel art in commercial games** (about 40 searches and fetches): developer postmortems and critic reviews of Dead Cells, Hyper Light Drifter, Eastward, Sea of Stars, Octopath Traveler, Owlboy, Blasphemous, Katana ZERO, Hotline Miami, Celeste, Vampire Survivors, Brotato, Neon Abyss, Nodebuster, Ball x Pit, Into the Breach, Thronefall, Enter the Gungeon, 20XX and CrossCode.
+3. **Technical pipeline** (checked against the Ebitengine v2.8.8 source): pixel-perfect rendering, rotation (RotSprite and Scale2x), "sharp bilinear" upscaling, ordered dithering, palette snapping, detecting and cleaning AI-generated "fake" pixel art, and procedural sprite generation.
+
+Source URLs are listed at the end.
+
+---
+
+## 1. What the research agrees on
+
+### The one rule above all: one pixel grid
+Every source puts **"mixels"** (pixels of different sizes on screen at once) first among the signs of amateur work.
+
+**Common causes:**
+- Scaling sprites by non-integer amounts.
+- Rotating sprites at screen resolution.
+- High-resolution text or particles next to low-resolution art.
+- Sprites authored at different densities.
+
+**The professional fix:**
+- Render the world into a **low-resolution buffer** at a scale of 1 art pixel to 1 buffer pixel.
+- Snap positions to integers.
+- Upscale the whole buffer by a **whole number** with nearest-neighbour sampling.
+- For non-integer window sizes, use a *sharp bilinear* shader, which blends only at the seams between pixels.
+- Never use plain bilinear (blurry). Never use plain nearest at fractional scales (uneven pixels that shimmer).
+
+### Palette
+- **Use one master palette for everything** (sprites, effects and UI), typically 16–64 colours.
+  Good starting points: PICO-8, Sweetie 16, Endesga 32/64, Resurrect 64, AAP-64.
+- **Build ramps with hue shifts:** shadows lean cool (blue or violet), highlights lean warm, up to about 20° per step.
+- **Saturation peaks in the middle of a ramp.** Don't let ramps end in pure black or pure white (Slynyrd, Arne).
+- **Keep backgrounds muted and accents saturated.** If everything is high contrast, nothing stands out.
+- **Give colours fixed meanings:** one colour family for the player, one for threats, one for currency. Never use a threat colour for decoration.
+
+### Form and lines
+- **One light direction for every asset**, usually top-left.
+- **No pillow shading** (dark rim, bright centre). Shade the planes that face the light.
+- **Avoid banding** (parallel runs of the same length).
+- **Lines:** 1px wide with even slopes (1:1, 1:2, 1:3); curves with steadily growing or shrinking segments; no doubled "L" corners.
+- **Outlines:**
+  - Outer outline for readability.
+  - Coloured or lit outlines instead of pure black everywhere.
+  - No outline where objects touch.
+  - Selective outlining (selout) only against a known background.
+- **Hand anti-aliasing:** match perceived value using colours from the palette. Never average colours, which produces mud.
+- **Dithering:** sparingly, as texture.
+- **Detail:** no stray single pixels, and nothing smaller than reads at game scale.
+
+### Readability
+- **Silhouette first:** fill each sprite solid black and check it's still recognisable.
+- **Value next:** check every screen in greyscale.
+- **Size hierarchy:** enemies must be clearly bigger than bullets and debris. Brotato's players complained about this.
+- **A 1px dark outline** separates actors from a busy floor. Brotato later shipped an outline option.
+- **Keep the floor quiet:** low contrast and detail, so it reads as a surface.
+- **Show state on the entity itself.** In Celeste, Madeline's hair changes colour when her dash is spent.
+
+### Animation and VFX
+- **Keys first.** Few frames with strong poses and holds. Variable timing, with impact frames held longer.
+- **Two-frame idles are valid.** Check loops for pixels that flicker.
+- **Hit feedback:**
+  - A 1–2 frame white flash; longer reads as a stun.
+  - 2–4 frames of hitstop for light hits, 6–10 for heavy ones.
+  - 3–8 debris pixels for light hits, big bursts only for kills.
+  - Contact, flash and sound land on the same frame.
+- **Explosions** run through phases: contrast, flash, peak, decay, linger. Smoke outlasts fire.
+- **Keep effects in style:** palette colours, hard edges, sizes that step 1→2→3px, colour changes along palette ramps, and ordered-dither fades instead of smooth alpha.
+
+### Combining pixel art with modern effects
+- **Bloom: the top complaint about modern pixel games.** Octopath's "excessive bloom" and depth-of-field are the classic examples.
+  - Bloom only an **emissive mask** (neon, projectiles, blasts), never the whole frame.
+  - Keep it subtle, and keep UI out of it.
+  - Better still, run it in the low-res buffer and **posterize** it into 2–3 bands, so the glow is made of chunky pixels too.
+- **Hand-drawn glow halos** (1–2 rings of more saturated, darker pixels around a hot near-white core) read as more authentic than shader glow.
+- **Lighting:** praised when it's *part of the sprite* (Dead Cells' and Eastward's normal maps), criticised when it's a filter on top.
+- **Use effects to communicate.** Katana ZERO's and Hotline Miami's neon effects carry meaning, so critics don't call them decoration.
+- **Screen shake:** small (2–6 low-res pixels), snapped to the grid, fast to decay, with a slight directional kick.
+
+### The "AI / asset flip" problem
+- **Tells players spot:**
+  - Grid drift.
+  - Thousands of near-duplicate colours and soft blended edges.
+  - Mismatched light directions and outline rules between assets.
+  - A UI font "from a different game".
+  - Smoothly rotated or fractionally scaled sprites.
+- **Why it matters:** suspicion of AI art measurably hurts Steam reviews. One analysis found about 53% fewer reviews, and more negative ones.
+- **The fix:** enforce one palette, one grid, one light direction and one outline rule by script, and spend custom effort where the eye lands first.
+
+### The biggest risk for this game in particular
+The closest genre comparisons (Vampire Survivors, Brotato, Neon Abyss, Nodebuster) all say the same thing. With neon, glow and many particles, the main risk is **clutter that hides threats**, not ugliness.
+
+The fixes:
+- A hierarchy of value and saturation.
+- Fixed colour meanings.
+- Outlines on actors.
+- Budgets for effects and damage numbers.
+- **Visual settings for players:** effect intensity, bloom strength and projectile opacity.
+
+---
+
+## 2. Rubric (from the fundamentals research)
+
+Score each category from 1 to 5, multiply by its weight, and divide by 5. The total is out of 100.
+
+**Bands:**
+- 85+ is ship-ready.
+- 65–84 is solid, with targeted fixes.
+- 45–64 has inconsistent fundamentals.
+- Below 45 needs a style reset.
+
+| Category | Weight | Excellent (5) | Poor (1) |
+|---|---|---|---|
+| Gameplay readability | 20 | Actors pop in a greyscale check. Silhouettes read at 1x. Colour meanings are backed up by shape. | Units blend into the ground. Colour alone carries meaning. |
+| Pixel grid and scale consistency | 15 | One pixel size, integer scaling, nearest filtering, no runtime rotation blur. UI on the same grid. | Mixels, blurry non-integer scaling, smoothly rotated sprites. |
+| Palette and colour | 15 | Limited shared palette, hue-shifted ramps, muted background with saturated accents. | Thousands of near-duplicate colours, brightness-only ramps. |
+| Form, shading and light | 12 | One light direction, planes read as solid, no pillow shading or banding. | Pillow shading, mixed light directions. |
+| Line, edge and cluster quality | 10 | Clean 1px lines, deliberate outlines, restrained anti-aliasing from the palette. | Jaggies, anti-aliasing blur, noisy clusters. |
+| Animation quality | 12 | Strong keys, variable timing, a consistent frame budget across the cast. | Static or floaty sprites, flicker. |
+| VFX and feedback | 8 | Hard-edged effects from the palette, readable impact, effects never hide gameplay. | Soft engine glow and blur, clutter. |
+| UI integration | 8 | Native pixel font, clean 9-slice panels, same palette and grid as the world. | Vector or HD fonts, a different style from the world. |
+
+---
+
+## 3. Audit: Neon Bastion v3.7.0
+
+**Method:**
+- 1x screenshots of every screen.
+- 400–800% zooms of the tower, enemies and UI.
+- A colour count and pixel-grid detection on every sprite (an edge-profile periodicity test).
+- A read of the rendering code (`sprites.go`, `draw.go`, `visuals.go`, `gfx.go`).
+
+### Measured facts
+
+**The owner-supplied sprites are pseudo-pixel art.** grunt, runner, tank, gunner, mite, boss, base, turret, core, coin, plate, bolt and floor all:
+- carry **8,900–21,900 unique colours each**;
+- have no consistent pixel grid (median run length of 1px);
+- have block sizes that drift between about 5 and 10px with soft, blended edges.
+
+Under zoom they show the "grid drift" and "blended in-between colours" tells that players associate with AI-generated art. Their true resolution is roughly **40–50 art pixels across**, stored upscaled inside 256×256 PNGs.
+
+**The five procedural sprites (Splitter, Bomber, Phaser, Juggernaut, Warden) are true pixel art.** They sit on an exact 4px grid with 14–39 colours. They follow the correct technique, but don't match the owner sprites' density or palette.
+
+**All sprites are drawn with `FilterLinear` at fractional scales and arbitrary angles:**
+- A grunt is drawn at about 40px wide, a 0.16x downscale.
+- The tower base is drawn at about 124px.
+- The turret is rotated freely.
+
+The result is softened edges and **four or more pixel densities on screen at once**:
+- art pixels of about 2 screen pixels (tower);
+- art pixels of about 1 screen pixel or less (enemies);
+- crisp 1px UI;
+- off-grid vector rings and soft glow.
+
+**Effects are drawn at full 1280×720:**
+- vector circles and arcs;
+- smooth radial glow textures;
+- additive blending;
+- a full-frame bloom;
+- a scanline overlay.
+
+Particles fade with smooth alpha and colour lerps.
+
+**Rendering:** the game's logical screen is 1280×720 and Ebitengine's default final-screen path scales it to the window. At 1080p and 1440p (1.5x and 2x), the 1.5x case gets Ebitengine's sharp-bilinear screen shader. That's fine for UI, but it can't repair the mixed densities underneath.
+
+### Scores
+
+| Category | Weight | Score (1–5) | Points | Why |
+|---|---|---|---|---|
+| Gameplay readability | 20 | 3 | 12.0 | Neon accents and dark hulls separate actors reasonably well. Enemy shots draw above effects, elites have glyphs and rings, bosses have names. **But** the tower stacks 5+ multicoloured rings (range, power rings, HP arc, shield, Frame ring). The hex floor has strong cyan lines competing with actors. Late waves drown in glow. Mites are barely bigger than bolts. |
+| Pixel grid and scale consistency | 15 | 1 | 3.0 | The core failure. Pseudo-pixel source art, linear filtering, fractional scales, free rotation, and vector and glow layers off any grid, with at least four densities on screen. |
+| Palette and colour | 15 | 2 | 6.0 | No master palette: about 15k colours per sprite, and procedural sprites on a different ramp. Colour meanings are only partly consistent: red is enemies *and* the Attack tab *and* the low-hull warning; cyan is the tower *and* the floor grid. Neon on gunmetal is a good base idea. |
+| Form, shading and light | 12 | 3 | 7.2 | Original sprites have a coherent top-down bevel look. Procedural sprites use top-left bevels. Mostly consistent, with no pillow shading in the newer art. |
+| Line, edge and cluster quality | 10 | 2 | 4.0 | The soft source edges and linear filtering mean almost no clean 1px lines survive on screen. |
+| Animation quality | 12 | 2 | 4.8 | Every unit is one static frame that rotates or spins. Feel comes from code (spawn pop, hit squash, turret recoil, Phaser blink, Juggernaut lane). No idle frames, thruster flicker or multi-frame deaths. |
+| VFX and feedback | 8 | 2 | 3.2 | Feedback is strong and well timed (hitstop, flash, shake, shards, coin orbs). The style isn't pixel: soft radial glows, smooth rings, full-frame bloom and smooth alpha fades. This is exactly the "bloom smears the pixels" complaint. |
+| UI integration | 8 | 4 | 6.4 | Silkscreen at native multiples of 8px, stepped 4px chamfers, bevel rows and pixel buttons. A strong, consistent UI language. Pixelify Sans body text is a second pixel density, and the UI uses its own colours rather than a shared palette. |
+| **Total** | | | **46.6 / 100** | **"Inconsistent fundamentals"**, just above the "style reset" line. |
+
+**Verdict:** the *design* of the visuals is good. The neon-on-gunmetal identity, the UI language, the feedback timing and the readability features are all sound. The *craft* layer under it is what fails: one grid, one palette, pixel-style effects. That's fixable mostly in code, and it's the single biggest visual upgrade left. It's also the main risk with players, because the source sprites carry tells people associate with AI art.
+
+---
+
+## 4. Plan, in priority order
+
+1. **One grid: a low-res world buffer.**
+   - Render the arena into an offscreen image at **half resolution** (420×336 for the 840×672 arena, part of a 640×360 frame), with art at 1 art pixel per buffer pixel.
+   - Upscale it with nearest-neighbour: 2x at 720p, 3x at 1080p, 4x at 1440p.
+   - Draw the UI afterwards at full resolution (UI already sits on its own 1px grid).
+   - Snap every sprite position to whole buffer pixels.
+2. **Clean the source art.**
+   - Detect each sprite's grid and downscale it by majority vote per cell to its true resolution: about 32×32 for small enemies, 48–64 for the tower and bosses.
+   - Threshold alpha.
+   - Quantize everything to **one master palette** of about 40 colours: gunmetal ramps plus hue-shifted neon ramps for cyan, magenta, amber, green and violet.
+   - Store the cleaned sprites at native size.
+3. **Rotation.**
+   - Pre-rotate the turret into 32 angles with RotSprite (three Scale2x passes, rotate with nearest, scale down).
+   - Draw rotating enemies with nearest filtering *inside* the low-res buffer so they stay on the shared grid.
+4. **Pixel-style effects.**
+   - Draw particles, rings and beams into the low-res buffer with anti-aliasing off.
+   - Sizes step by whole pixels; colours step along palette ramps; fades use Bayer ordered dithering.
+   - Replace soft glow sprites with 2–3 hard-stepped halo rings.
+   - Move bloom into the low-res buffer on an emissive mask, posterized to 2–3 bands, and keep it off the UI.
+5. **Readability pass.**
+   - Calm the hex floor (lower contrast, desaturated).
+   - Cut the tower to two rings: range plus one state ring.
+   - Give actors a 1px dark outline, and make mites visibly bigger than bolts.
+   - Fix colour meanings: cyan for the player, red and magenta for threats, gold for currency, green for health, violet for modules.
+6. **Animation.**
+   - Two-frame idles for every enemy (thruster or eye flicker).
+   - A 1–2 frame white-silhouette hit flash.
+   - A three-phase death burst (flash, then shards, then a lingering scorch decal).
+   - Turret recoil frames.
+7. **Visual settings for players:** effect intensity, bloom strength and projectile opacity, which the genre's players explicitly ask for.
+
+**Projected score if items 1–5 land:**
+
+| Category | Score after fixes |
+|---|---|
+| Grid and scale | 4–5 |
+| Palette | 4 |
+| Lines | 3–4 |
+| VFX | 4 |
+| Readability | 4 |
+
+That's about **75–80 / 100** before any new hand-drawn art. Items 6–7, and replacing the pseudo-pixel originals with genuinely hand-made art, are what reach 85+.
+
+---
+
+## Sources
+
+**Fundamentals**
+- https://www.slynyrd.com/blog/2018/1/10/pixelblog-1-color-palettes
+- https://www.slynyrd.com/blog/2018/8/19/pixelblog-8-intro-to-animation
+- https://www.androidarts.com/pixtut/pixelart.htm
+- http://pixeljoint.com/forum/forum_posts.asp?TID=11299
+- https://pixelparmesan.com/anti-aliasing-fundamentals-for-pixel-artists
+- https://lospec.com/articles/pixel-art-outlines
+- https://lospec.com/pixel-art-where-to-start
+- https://lospec.com/pixel-art-tutorials
+- https://saint11.art/blog/pixel-art-tutorials/
+- https://tinywarriorgames.com/2019/01/04/game-development-pixel-art-sub-pixel-animation/
+- https://yari-pixels.github.io/Articles/mixels.html
+- https://www.gamedeveloper.com/blogs/KennethNg/20151211/261577/Pixel_Art_Tutorial_Part_1_Basics__Tools.php
+- https://opengameart.org/content/chapter-2-lines-and-curves
+- https://gamineai.com/blog/pixel-art-combat-fx-hitstop-smear-frames-impact-timing-2026
+- https://repository.tudelft.nl/file/File_65d43acd-9779-4eab-999b-9bcd4f0a96a9
+- https://photonstorm.com/art/tutorials-art/16x16-pixel-art-tutorial
+
+**Palettes**
+- https://lospec.com/palette-list/pico-8
+- https://lospec.com/palette-list/sweetie-16
+- https://lospec.com/palette-list/endesga-32
+- https://lospec.com/palette-list/resurrect-64
+- https://lospec.com/palette-list/aap-64
+
+**Games**
+- https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-
+- https://automaton-media.com/articles/interviewsjp/20170525-47328/
+- https://www.gamedeveloper.com/art/eastward-s-creators-share-insights-on-making-pixel-art-adventures
+- https://www.pcgamer.com/eastward-review
+- https://press-start.com.au/reviews/pc-reviews/2023/08/29/sea-of-stars-review/
+- https://www.pcgamer.com/uk/octopath-traveler-pc-review/
+- https://80.lv/articles/owlboy-10-years-of-indie-dev
+- https://www.gamespot.com/reviews/katana-zero-review-slow-motion-for-me/1900-6417126/
+- https://steamcommunity.com/app/1794680/discussions/0/4631482569784862180
+- https://www.ludo.guide/guide/brotato/getting-started/controls-keybindings/accessibility-options
+- https://www.well-played.com.au/ball-x-pit-review/
+- https://www.gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-
+- https://www.gamedeveloper.com/design/mastering-minimalism-and-layering-complexity-with-strategy-game-thronefall
+- https://www.gamedeveloper.com/design/crafting-the-visuals-of-i-20xx-i-for-maximum-comprehensibility
+- https://www.ppsspp.org/docs/troubleshooting/the-bloom-problem
+- https://www.pcgamer.com/software/ai/data-analyst-finds-ai-stigma-on-steam-can-reduce-the-number-of-reviews-a-game-gets-by-around-53-percent-and-the-reviews-it-does-get-are-more-negative/
+- https://dev.to/jenissimo/how-to-tame-your-ai-pixel-art-3pk5
+
+**Technical**
+- https://github.com/tinne26/mipix
+- https://yal.cc/gamemaker-smooth-pixel-perfect-camera/
+- https://docs.unity3d.com/Manual/urp/2d-pixelperfect-ref.html
+- https://jorenjoestar.github.io/post/pixel_art_filtering
+- https://casual-effects.com/research/McGuire2021PixelArt/McGuire2021PixelArt.pdf
+- https://en.wikipedia.org/wiki/Pixel-art_scaling_algorithms
+- https://en.wikipedia.org/wiki/Ordered_dithering
+- https://github.com/Hugo-Dz/spritefusion-pixel-snapper
+- https://pvigier.github.io/2019/10/06/palette-swapping-with-shaders.html
+- https://github.com/hajimehoshi/ebiten/issues/2826
