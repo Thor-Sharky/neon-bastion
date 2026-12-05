@@ -196,7 +196,14 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.drawStrikeWorld(screen)
 	xf = xform{}
 	for _, c := range w.caches {
-		mono(screen, "CACHE", 16, snap2(c.Pos.X), snap2(c.Pos.Y-cacheR-18), cacheCol, AlignC) // 2x label, matches the art pixel
+		ly := c.Pos.Y - cacheR - 18
+		for _, e := range w.enemies {
+			if !e.Dead && math.Abs(e.Pos.X-c.Pos.X) < 40+e.Size && math.Abs(e.Pos.Y-ly) < 12+e.Size {
+				ly = c.Pos.Y + cacheR + 18 // a unit is above: label goes underneath
+				break
+			}
+		}
+		mono(screen, "CACHE", 16, snap2(c.Pos.X), snap2(ly), cacheCol, AlignC) // 2x label, matches the art pixel
 	}
 	if w.frenzyT > 0 {
 		mono(screen, fmt.Sprintf("FRENZY %.0fs", w.frenzyT), 16, ArenaW/2, ArenaY+112, alpha(colGold, 0.6+0.4*math.Sin(g.t*8)), AlignC)
@@ -592,9 +599,8 @@ func (g *Game) drawTopBar(screen *ebiten.Image) {
 	plate(screen, r, "CASH", colGold)
 	coinIcon(screen, r.X+20, r.Y+25, 7)
 	cs := 18.0
-	if g.cashPulse > 0 {
-		cs += g.cashPulse * 14
-	}
+	// (no size pulse: growing type jumped off the font grid and out of the widget; the
+	// value flashes white instead)
 	mono(screen, fmtNum(g.cashShown), cs, r.X+34, r.Y+25, lerpC(colGold, colWhite, math.Max(0, g.cashPulse*3)), AlignL)
 
 	r = R{418, 5, 136, 38}

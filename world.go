@@ -1118,7 +1118,7 @@ func (w *World) separateEnemies() {
 				continue
 			}
 			d := a.Pos.Sub(b.Pos)
-			min := (a.Size + b.Size) * 0.8
+			min := (a.Size+b.Size)*0.9 + 4 // covers the dark rims and marks
 			if l := d.Len(); l > 0.01 && l < min {
 				push := d.Mul((min - l) / l * 0.15)
 				a.Pos = a.Pos.Add(push)
@@ -1229,7 +1229,7 @@ func (w *World) updateEnemies() {
 			if e.Phase <= 0 && d > stop+40 {
 				e.Phase = 3
 				jump := math.Min(90, d-stop-10)
-				w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.3, Max: 0.3, Size: e.Size * 2, Col: enemyDefs[EPhaser].Col, Ring: true})
+				w.burst(e.Pos, enemyDefs[EPhaser].Col, 6, 80, 2) // blink sparks, not a hollow ring that reads as a marker
 				e.Pos = e.Pos.Add(to.Norm().Mul(jump))
 				e.Blink = 0.3
 				e.Pending = 0

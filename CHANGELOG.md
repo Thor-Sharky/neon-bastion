@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.44
+
+**Forty-fourth independent review pass** (scored v4.2.43 at 75/100). Fixes:
+- Fixed elite affix badges being hidden under large sprites (the bulwark covered its own badge). Badges now anchor outside each sprite's real footprint.
+- The CACHE label moves under its crate when a unit is above it.
+- The separation push covers rims and marks.
+- The cash counter flashes white instead of growing, so it stays on the font grid and inside its widget.
+- Phaser blinks throw sparks instead of a hollow ring that looked like a marker.
+
 ## v4.2.43
 
 **Forty-third independent review pass** (scored v4.2.42 at 80.3/100). Fixes:

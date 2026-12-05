@@ -286,7 +286,11 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			}
 		}
 		if lead && !follower {
-			drawAffixPix(dst, e.Affix, e.Pos.X+e.Size+6, e.Pos.Y-e.Size-4, 2, ac)
+			hw := e.Size
+			if s := sprEnemy[e.Kind]; s != nil {
+				hw = math.Max(hw, float64(s.w)) // sprite half-width in world px (1 art px = 2)
+			}
+			drawAffixPix(dst, e.Affix, e.Pos.X+hw+8, e.Pos.Y-hw-2, 2, ac) // outside the hull, never covered
 		}
 	}
 	if e.Kind == EPhaser && e.Phase < 0.6 && !e.Boss {
