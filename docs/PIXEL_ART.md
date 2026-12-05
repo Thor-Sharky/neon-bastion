@@ -517,7 +517,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.41 | **79.5** | Shield colour, charge ring and tooltip-on-units fixed. Mid-arena banner, callout plates over units, tooltip clipping the elite's own arc, screen-door light pool, faint blades remained |
 | v4.2.42 | **80.3** | Banner, callout plates, tooltip clipping, dither and blades confirmed fixed. Packed units overlapping, the warning visible under the run report, no shield value in the tooltip, a thin strike ring remained |
 | v4.2.43 | **75** | Modal banner and strike ring fixed. Found hidden badges on big elites (a real draw-order bug), the CACHE label on units, the cash value growing out of its widget |
-| v4.2.44 | (fixes for all of the above) | Badges anchored outside the sprite, smart CACHE label, wider separation, flash-only cash pulse, spark-only phaser blink |
+| v4.2.44 | **80** | Badges, CACHE label and cash widget confirmed fixed. The tooltip over a big elite's badge, elite arcs echoing overdrive, a thin charge lane, touching packs remained |
+| v4.2.45 | (fixes for all of the above) | Sprite-sized tooltip avoidance, diagonal-pip elite marks, boss-wide charge band, rim-wide separation |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.45
+
+**Forty-fifth independent review pass** (scored v4.2.44 at 80/100). Fixes:
+- The tooltip's avoidance box uses each sprite's real width plus its badge, so it never covers a big elite's marks.
+- Elite marks are four diagonal 2x2 pips in the affix colour, a shape no other overlay uses. Short arcs echoed the overdrive arcs.
+- The Juggernaut's charge lane is a band as wide as the boss: a faint fill always, with bright edges that flash. The wind-up ring sits just outside its silhouette.
+- Small units keep a full rim-width apart.
+
 ## v4.2.44
 
 **Forty-fourth independent review pass** (scored v4.2.43 at 75/100). Fixes:

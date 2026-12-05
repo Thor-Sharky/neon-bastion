@@ -1118,7 +1118,7 @@ func (w *World) separateEnemies() {
 				continue
 			}
 			d := a.Pos.Sub(b.Pos)
-			min := (a.Size+b.Size)*0.9 + 4 // covers the dark rims and marks
+			min := (a.Size+b.Size)*1.0 + 6 // covers the dark rims and marks
 			if l := d.Len(); l > 0.01 && l < min {
 				push := d.Mul((min - l) / l * 0.15)
 				a.Pos = a.Pos.Add(push)

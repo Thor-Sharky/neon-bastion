@@ -219,11 +219,16 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			dir := TowerPos.Sub(e.Pos).Norm()
 			L := TowerPos.Dist(e.Pos) - TowerR
 			on := math.Mod(g.t*10, 1) < 0.6
-			if on { // a solid flashing band: the only solid overlay, so it never reads as dots
-				line(dst, e.Pos, e.Pos.Add(dir.Mul(L)), 4, colWhite)
+			// a band as wide as the boss: a faint fill always, bright edges that flash
+			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)
+			end := e.Pos.Add(dir.Mul(L))
+			line(dst, e.Pos, end, e.Size*1.8, alpha(colWhite, 0.12))
+			if on {
+				line(dst, e.Pos.Add(perp), end.Add(perp), 4, colWhite)
+				line(dst, e.Pos.Sub(perp), end.Sub(perp), 4, colWhite)
 			}
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
-			rr := e.Size * (1.3 + 0.5*math.Min(1, e.Tele)) // tight around the boss: the lane is the main telegraph
+			rr := e.Size*(1.3+0.5*math.Min(1, e.Tele)) + 12 // just outside the silhouette
 			n := int(2 * math.Pi * rr / 14)
 			for i := 0; i < n; i++ {
 				a := float64(i)/float64(n)*2*math.Pi + g.t
@@ -267,8 +272,12 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 				break
 			}
 		}
-		for _, a0 := range brk {
-			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 4, ac) // 2 art px: reads as a mark, not a hairline
+		if brk != nil {
+			// four diagonal 2x2 pips in the affix colour: unlike overdrive arcs or the reticle
+			for k := 0; k < 4; k++ {
+				a := math.Pi/4 + float64(k)*math.Pi/2
+				rect(dst, snap2(e.Pos.X+math.Cos(a)*r)-2, snap2(e.Pos.Y+math.Sin(a)*r)-2, 4, 4, ac)
+			}
 		}
 		// (crown pips removed: per-unit coloured triplets read as confetti in packs)
 		if e.Shield > 0 && (!follower || e == g.w.lock) {
