@@ -81,6 +81,8 @@ type Game struct {
 	lastWave  int
 	setPage   int // 0 settings, 1 controls
 	pad       Pad
+	wipeOpen  bool
+	wipeHold  float64
 	padMenu   bool
 	rebind    string // action waiting for a key
 	wasDraft  bool

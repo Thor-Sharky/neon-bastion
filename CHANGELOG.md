@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.7.0
+
+### New
+- **Wipe Save Data** in Settings: resets all progress (cores, workshop, modules, tiers,
+  milestones, records and any run in progress) and returns to the title screen. You must
+  hold the confirm button for 1.5 seconds, so it can't happen by accident. Your audio,
+  display and control settings are kept.
+
 ## v3.6.0
 
 **Controller Support**

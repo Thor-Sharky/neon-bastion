@@ -58,6 +58,7 @@ A standalone Windows desktop game (Go + Ebitengine). Download the latest `NeonBa
   - resolution (720p to 1440p), fullscreen (F11) and VSync
   - glow, scanlines, screen shake, damage numbers, reduce flashing, large text, colour-blind palette and an FPS counter
   - **controls**: rebind every action
+  - **wipe save data**: hold to confirm; your settings are kept
 
 Default keys (rebindable): `1/2/3` tabs or draft cards, `E` Overdrive, `S` or click for Orbital Strike, `C` cycle Frame, `R` reroll, `Q` buy amount, `T` targeting,
 `Space` pause, `F` speed, `Esc` menu, `F11` fullscreen.

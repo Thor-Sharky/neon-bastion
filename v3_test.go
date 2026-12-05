@@ -314,3 +314,32 @@ func TestFrames(t *testing.T) {
 		t.Fatalf("Bulwark should reduce damage taken")
 	}
 }
+
+func TestWipeKeepsSettings(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	g := &Game{meta: newMeta(), snd: &Sound{}}
+	g.meta.Cores = 999
+	g.meta.Ws["w_dmg"] = 7
+	g.meta.Mods["orbit"] = 4
+	g.meta.Best[0] = 40
+	g.meta.Set.Master = 0.33
+	g.meta.Set.LargeText = true
+	g.scene = SceneGame
+	g.w = NewWorld(g.meta, 0, func(Sfx) {})
+	g.wipeData()
+	m := g.meta
+	if m.Cores != 0 || m.W("w_dmg") != 0 || m.Mod("orbit") != 0 || m.Best[0] != 0 || m.Run != nil {
+		t.Fatalf("progress survived the wipe: %+v", m)
+	}
+	if m.Set.Master != 0.33 || !m.Set.LargeText {
+		t.Fatalf("settings were not kept")
+	}
+	if g.scene != SceneTitle || g.w != nil {
+		t.Fatalf("wipe should return to the title screen")
+	}
+	if loaded := loadMeta(); loaded.Cores != 0 || loaded.Set.Master != 0.33 {
+		t.Fatalf("wipe was not saved to disk")
+	}
+}

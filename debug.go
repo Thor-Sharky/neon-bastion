@@ -184,7 +184,16 @@ func (g *Game) debugUpdate() {
 		g.ov = OvVictory
 	case 286:
 		pendingShot = "victory"
-	case 289:
+	case 288:
+		g.ov = OvNone
+		g.settings = true
+	case 290:
+		pendingShot = "settings"
+	case 292:
+		g.wipeOpen, g.wipeHold = true, 0.8
+	case 294:
+		pendingShot = "wipe"
+	case 296:
 		os.Exit(0)
 	}
 }

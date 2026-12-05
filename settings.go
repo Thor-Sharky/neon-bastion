@@ -47,11 +47,20 @@ func toggleR(i int) R {
 func setCloseBtn() R { return R{setX + setW/2 - 110, setY + setH - 66, 220, 44} }
 
 func (g *Game) updateSettings() {
+	if g.wipeOpen {
+		g.updateWipe()
+		return
+	}
 	if g.setPage == 1 {
 		g.updateControls()
 		return
 	}
 	s := &g.meta.Set
+	if g.click && wipeBtn().In(g.mx, g.my) {
+		g.wipeOpen, g.wipeHold = true, 0
+		g.sfx(SfxError)
+		return
+	}
 	if g.click && ctrlBtn().In(g.mx, g.my) {
 		g.setPage = 1
 		g.sfx(SfxClick)
@@ -170,4 +179,8 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 	}
 	g.hbtn(dst, setCloseBtn(), "SAVE & CLOSE", 16, colGood, true, false)
 	g.hbtn(dst, ctrlBtn(), "CONTROLS", 16, colAccent, true, false)
+	g.hbtn(dst, wipeBtn(), "WIPE SAVE DATA", 16, colBad, true, false)
+	if g.wipeOpen {
+		g.drawWipe(dst)
+	}
 }
