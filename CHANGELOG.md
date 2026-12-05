@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.46
+
+**Forty-sixth independent review pass** (scored v4.2.45 at 81.1/100, tying the best). Fixes:
+- Unit separation uses each sprite's drawn footprint, so big hulls like bulwarks no longer stack into one mass.
+- Tooltip placement tries the right-hand side first, and when no spot is fully clear it still never lands on the hovered unit.
+
 ## v4.2.45
 
 **Forty-fifth independent review pass** (scored v4.2.44 at 80/100). Fixes:

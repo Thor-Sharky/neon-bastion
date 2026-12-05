@@ -565,11 +565,23 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		return false
 	}
 	if overlaps(x, y) {
-		for _, c := range [][2]float64{{box.X + box.W + 6, box.Y}, {box.X - pw - 6, box.Y}, {box.X, box.Y - h - 6}, {box.X, box.Y + box.H + 6},
-			{box.X + box.W + 6, box.Y - h + box.H}, {box.X - pw - 6, box.Y - h + box.H}, {box.X - pw/2, box.Y - h - 6}} {
+		cands := [][2]float64{{box.X + box.W + 6, box.Y}, {box.X + box.W + 6, box.Y - h + box.H}, {box.X - pw - 6, box.Y}, {box.X, box.Y - h - 6}, {box.X, box.Y + box.H + 6},
+			{box.X - pw - 6, box.Y - h + box.H}, {box.X - pw/2, box.Y - h - 6}, {box.X + box.W - pw, box.Y - h - 6}}
+		placed := false
+		for _, c := range cands {
 			if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 && !overlaps(c[0], c[1]) {
 				x, y = c[0], c[1]
+				placed = true
 				break
+			}
+		}
+		if !placed {
+			// nothing fully clear: settle for any spot that at least spares the hovered unit
+			for _, c := range cands {
+				if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 && !hit(box, c[0], c[1]) && !hit(tower, c[0], c[1]) {
+					x, y = c[0], c[1]
+					break
+				}
 			}
 		}
 	}

@@ -1118,7 +1118,7 @@ func (w *World) separateEnemies() {
 				continue
 			}
 			d := a.Pos.Sub(b.Pos)
-			min := (a.Size+b.Size)*1.0 + 6 // covers the dark rims and marks
+			min := spriteRadius(a) + spriteRadius(b) + 6 // the drawn footprint plus rims, big hulls included
 			if l := d.Len(); l > 0.01 && l < min {
 				push := d.Mul((min - l) / l * 0.15)
 				a.Pos = a.Pos.Add(push)
@@ -2176,3 +2176,14 @@ func (w *World) newestCallout(t FloatText) bool {
 
 // colODHot is overdrive's own hot yellow-white; orange belongs to bombers and the cache.
 var colODHot = color.RGBA{0xff, 0xe6, 0x8a, 255}
+
+// spriteRadius is the larger of a unit's hit size and its drawn half-width in world px.
+func spriteRadius(e *Enemy) float64 {
+	r := e.Size
+	if e.Kind >= 0 && int(e.Kind) < len(sprEnemy) {
+		if s := sprEnemy[e.Kind]; s != nil {
+			r = math.Max(r, float64(s.w)*0.9)
+		}
+	}
+	return r
+}
