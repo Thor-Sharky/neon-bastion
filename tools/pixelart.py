@@ -35,7 +35,7 @@ PALETTE = {
     "white": [hx("ffffff")],
     # tinted hull ramps (steps 3-7; 0-2 are shared with metal) so enemy families read apart
     "rust":  [hx(c) for c in ["4a2840", "74405a", "a2607a", "cc90a2", "f0ccd0"]],
-    "plum":  [hx(c) for c in ["3a2c5a", "584a82", "7e6ea8", "aa9ccc", "dcd2ec"]],
+    "plum":  [hx(c) for c in ["30244e", "4a3c72", "665896", "8a7cbc", "b8a8e0"]],
     "slate": [hx(c) for c in ["2a3a4c", "40586c", "60808e", "90aab0", "cce0dc"]],
 }
 HULL = {"grunt": "rust", "bomber": "orange", "mite": "magenta",
@@ -256,19 +256,17 @@ def ramp_for(name, f):
 
 
 def grunt(f=0):
+    """Crab drone: a pointed hull with two pincers that snap open and shut as it walks."""
     c = Canvas(20)
-    for i, (x, y) in enumerate([(2, 9), (14, 9)]):     # side thruster pods
-        c.body("rect", (x, y - 3, x + 3, y + 4), 3)
-        fl = [1, 2, 1, 0][(f + i * 2) % 4]               # exhaust flicker under each pod
-        if fl:
-            c.light("rect", (x + 1, y + 5, x + 2, y + 4 + fl), "orange", False)
-        on = (f // 2 + i) % 2 == 0                      # pods blink alternately
-        c.light("rect", (x + 1, y - 2, x + 2, y - 1), "red" if on else "orange", on)
-    c.body("ellipse", (3, 2, 16, 17), 4)
-    c.body("ellipse", (6, 5, 13, 14), 3)
-    c.lights.append((c._shape("ellipse", (7, 6, 12, 11)), ramp_for("red", f), True))
-    c.light("rect", (9, 0, 10, 3), "red")
-    c.mark("points", [(5, 13), (14, 13), (9, 16), (10, 16)], M[2])
+    o = [0, 1, 2, 1][f % 4]                               # pincer opening per frame
+    for side in (0, 1):
+        X = (lambda x: x) if side == 0 else c.mx
+        c.body("poly", [(X(6), 11), (X(3), 8), (X(3 - o), 3 - o // 2), (X(5 - o // 2), 2 + o), (X(5), 7), (X(7), 8)], 3)
+    c.body("poly", [(10, 2), (14, 7), (14, 14), (10, 17), (9, 17), (5, 14), (5, 7), (9, 2)], 4)
+    c.body("poly", [(10, 6), (12, 9), (12, 12), (10, 14), (9, 14), (7, 12), (7, 9), (9, 6)], 3, flat=True)
+    c.lights.append((c._shape("ellipse", (8, 8, 11, 11), ), ramp_for("red", f), True))
+    fl = [1, 2, 1, 2][f % 4]
+    c.light("rect", (9, 18, 10, 17 + fl), "orange", False)  # exhaust flicker
     return c
 
 
@@ -550,10 +548,6 @@ HAND = {
     "tank": {
         13: "2CCC766665BCDEEDCB435553CCC0",   # was "...766622BC...B2255..." (housing seam clash)
         14: "2CCC766654BCDEEDCB435543CCC0",   # was "...765564BC..." (boundary noise)
-    },
-    "grunt": {
-        12: ".25555544bb44443330.",   # was ".25555544bb43543330." (banding noise)
-        13: ".244444444433333330.",   # was ".243525444433423330." (two shading layers clashing)
     },
 }
 LEGEND = {}

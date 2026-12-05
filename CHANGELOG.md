@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.11
+
+**Twelfth independent review pass** (scored v4.2.10 at 72.6/100). Fixes:
+- The grunt is redrawn as a crab drone: a pointed hull, a recessed core plate and two pincers that snap open and shut across its 4 frames. The noisy blob texture is gone.
+- The bulwark's plum hull is 15-20% darker, so it no longer outshines the tower.
+- The elite shield gauge sits on the bracket radius, and frost shows as four orbiting ice pips instead of a full ring, so elite packs stay readable.
+- Zero-value popups are dropped. Combat texts hide behind the draft modal.
+- Arena HUD widgets hide fully while a unit is under them instead of leaving faint ghosts.
+
 ## v4.2.10
 
 **Eleventh independent review pass** (scored v4.2.9 at 73.8/100, the best so far). Fixes:

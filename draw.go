@@ -202,7 +202,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 		mono(screen, fmt.Sprintf("FRENZY %.0fs", w.frenzyT), 16, ArenaW/2, ArenaY+112, alpha(colGold, 0.6+0.4*math.Sin(g.t*8)), AlignC)
 	}
 	g.drawScreenFX(screen)
-	for pass := 0; pass < 2; pass++ { // small texts first, announcements on top
+	for pass := 0; pass < 2 && !w.drafting; pass++ { // small texts first, announcements on top
 		for _, t := range w.texts {
 			// hard pop-out instead of fading through dark palette steps
 			if t.Life < 0.12 || t.Big != (pass == 1) {

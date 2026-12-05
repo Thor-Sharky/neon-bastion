@@ -479,7 +479,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.7 | **72.6** | Damage numbers, callout stack, cash orbs and text over the tower confirmed fixed. Elite ring tangle, muddy brown grunts, long boss banner, stacked explosion puffs remained |
 | v4.2.8 | **69** | Explosion stacking fixed, grunts and banner mostly fixed. Orange overdrive fire looking like enemies, popups on fire, 28% HUD mush, dim mites remained |
 | v4.2.9 | **73.8** | Overdrive fire, text piles and HUD mush confirmed fixed. Kill bursts read as burning units, the red family spanning grunt/bomber/mite, dim body text remained |
-| v4.2.10 | (fixes for all of the above) | Orange bomber and magenta mite hulls, smaller and faster kill bursts, brighter secondary text |
+| v4.2.10 | **72.6** | Enemy family colours and body text confirmed fixed. Elite indicator stacking, mushy grunt sprite, over-bright bulwark, HUD ghosts at 12% remained |
+| v4.2.11 | (fixes for all of the above) | Grunt redrawn as a pincer crab drone, darker plum, shield/frost markers without full rings, HUD hidden under units |
 
 **My score versus theirs.** My rubric score (about 89) was clearly more generous than the
 independent ones (67 to 72, varying by reviewer). The independent figure is the more trustworthy measure, and the

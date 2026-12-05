@@ -1768,7 +1768,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 			}
 			p.Y -= 18
 		}
-		if !merged && !w.underTower(p) {
+		if !merged && !w.underTower(p) && d >= 1 {
 			w.texts = append(w.texts, FloatText{Pos: p, Text: fmtNum(d), Life: 0.6, Col: c, Crit: crit, Val: d})
 		}
 	}
@@ -1932,6 +1932,9 @@ func (w *World) burst(p Vec, c color.RGBA, n int, speed, size float64) {
 func (w *World) spark(p Vec, c color.RGBA) { w.burst(p, c, 3, 90, 1.8) }
 
 func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
+	if s == "+0" || s == "0" || s == "+$0" {
+		return // zero-value popups are noise
+	}
 	l := 0.9
 	if big {
 		l = 2.0

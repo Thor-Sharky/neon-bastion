@@ -18,7 +18,7 @@ var masterPalette = func() []color.RGBA {
 		"2a0a2e", "5c1660", "a8289a", "ec4ad8", "ffa8f4", // magenta
 		"ffffff",
 		"4a2840", "74405a", "a2607a", "cc90a2", "f0ccd0", // crimson-mauve hull
-		"3a2c5a", "584a82", "7e6ea8", "aa9ccc", "dcd2ec", // plum hull
+		"30244e", "4a3c72", "665896", "8a7cbc", "b8a8e0", // plum hull
 		"2a3a4c", "40586c", "60808e", "90aab0", "cce0dc", // slate hull
 	}
 	out := make([]color.RGBA, len(hexes))

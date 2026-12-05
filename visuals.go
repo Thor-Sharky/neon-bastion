@@ -242,7 +242,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		}
 		if e.Shield > 0 {
 			f := e.Shield / e.MaxShield
-			arc(dst, e.Pos.X, e.Pos.Y, r+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 3, affixCols[AffShield])
+			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, affixCols[AffShield]) // shield gauge shares the bracket radius
 		}
 		drawAffixPix(dst, e.Affix, e.Pos.X+r+4, e.Pos.Y-r, 2, ac)
 	}
@@ -365,9 +365,10 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	if e.SlowT > 0 && e.SlowF < 1 {
 		// frost: a palette-cyan ring with four ice pips instead of an off-palette tint
 		r := float64(s.w) + 4
-		ringC(dst, e.Pos.X, e.Pos.Y, r, 2, modDefs[2].Col)
+		// frost: four orbiting ice pips (no full ring, so packs stay untangled)
 		for k := 0; k < 4; k++ {
 			a := g.t + float64(k)*math.Pi/2
+			rect(dst, e.Pos.X+math.Cos(a)*r-2, e.Pos.Y+math.Sin(a)*r-2, 4, 4, modDefs[2].Col)
 			rect(dst, e.Pos.X+math.Cos(a)*r-1, e.Pos.Y+math.Sin(a)*r-1, 2, 2, colWhite)
 		}
 	}
