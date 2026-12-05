@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.7
+
+**Eighth independent review pass** (scored v4.2.6 at 71.8/100). Fixes:
+- Damage numbers near each other merge into one rising total, so stacked hits no longer pile up as overlapping figures. Numbers never print over the tower.
+- While the boss warning banner is up, only the newest announcement shows beside it.
+- Flying cash orbs are smaller so they don't cover enemies.
+
 ## v4.2.6
 
 **Seventh independent review pass** (scored v4.2.5 at 71/100). Fixes:

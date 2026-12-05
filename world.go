@@ -118,6 +118,7 @@ type FloatText struct {
 	Col  color.RGBA
 	Big  bool
 	Crit bool
+	Val  float64 // damage numbers: running total so nearby hits merge into one figure
 }
 
 type Beam struct {
@@ -1738,7 +1739,25 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 		if crit {
 			c = color.RGBA{255, 230, 80, 255}
 		}
-		w.texts = append(w.texts, FloatText{Pos: e.Pos.Add(Vec{w.rng.Float64()*16 - 8, -e.Size}), Text: fmtNum(d), Life: 0.6, Col: c, Crit: crit})
+		p := e.Pos.Add(Vec{0, -e.Size})
+		merged := false
+		for i := range w.texts {
+			t := &w.texts[i]
+			if t.Val > 0 && t.Life > 0.25 && t.Pos.Dist(p) < 56 {
+				// one rising total per spot instead of a pile of overlapping figures
+				t.Val += d
+				t.Text = fmtNum(t.Val)
+				t.Life = 0.6
+				if crit {
+					t.Crit, t.Col = true, c
+				}
+				merged = true
+				break
+			}
+		}
+		if !merged && !w.underTower(p) {
+			w.texts = append(w.texts, FloatText{Pos: p, Text: fmtNum(d), Life: 0.6, Col: c, Crit: crit, Val: d})
+		}
 	}
 	if crit && src == SrcTower && w.perk("critarc") > 0 {
 		w.arc(e, 2, d*0.5*w.perkF("critarc"), SrcPerk, colGold)
@@ -1922,6 +1941,9 @@ func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 			return
 		}
 	}
+	if !big && w.underTower(p) {
+		p = TowerPos.Add(Vec{0, -(TowerR + 28)}) // never print over the tower sprite
+	}
 	if !big {
 		// nudge upward off any small text already at this spot so numbers never overprint
 		for k := 0; k < 3; k++ {
@@ -1954,21 +1976,26 @@ func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 	if big {
 		nb := 0
 		for _, t := range w.texts {
-			if t.Big {
+			if t.Big && t.Life > 0.12 {
 				nb++
 			}
 		}
-		if nb >= 2 { // two announcements at most
-			// keep at most two announcements: retire the oldest
+		limit := 2
+		if w.waveFlash > 0 && w.isBossWave(w.wave) {
+			limit = 1 // the boss warning is already on screen: one callout beside it
+		}
+		for nb >= limit { // retire the oldest live announcements until there is room
 			oi, ol := -1, 9.0
 			for i, t := range w.texts {
-				if t.Big && t.Life < ol {
+				if t.Big && t.Life > 0.12 && t.Life < ol {
 					oi, ol = i, t.Life
 				}
 			}
-			if oi >= 0 {
-				w.texts[oi].Life = 0.01
+			if oi < 0 {
+				break
 			}
+			w.texts[oi].Life = 0.01
+			nb--
 		}
 		// announcements live in a fixed band under the wave banner, one slot each,
 		// so they never sit on the tower or on top of combat
@@ -2064,4 +2091,17 @@ func (w *World) underCallout(p Vec) bool {
 		}
 	}
 	return false
+}
+
+// underTower reports whether p would print on top of the tower sprite.
+func (w *World) underTower(p Vec) bool { return p.Dist(TowerPos) < TowerR+16 }
+
+// newestCallout reports whether t is the most recent live announcement.
+func (w *World) newestCallout(t FloatText) bool {
+	for _, o := range w.texts {
+		if o.Big && o.Life > 0.12 && o.Life > t.Life {
+			return false
+		}
+	}
+	return true
 }
