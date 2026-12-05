@@ -530,7 +530,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	for _, l := range lines {
 		tw = math.Max(tw, textW(l, 16, false))
 	}
-	x, y := g.mx+16, g.my+12
+	x, y := snap2(g.mx+16), snap2(g.my+12)
 	if g.mx < TowerPos.X || x+tw+28 > ArenaW {
 		x = g.mx - tw - 44 // open away from the tower so the fight around it stays visible
 	}
@@ -560,6 +560,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	if e.Boss {
 		c = bossCols[e.BossType]
 	}
+	x, y = snap2(x), snap2(y) // panel origin on the 2px grid
 	holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // fully opaque: no ghosts behind it
 	mono(dst, title, 16, x+14, y+14, colText, AlignL)
 	for k, l := range lines {

@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.37
+
+**Thirty-seventh independent review pass** (scored v4.2.36 at 75.3/100). Fixes:
+- Grid fix: every heading that used the 8px pixel font at 24px (3 screen px per font pixel, off the 2px grid) now renders at 32px (4x). This covers banners, callouts and menu titles.
+- The enemy tooltip's origin snaps to the 2px grid, so its text lines up with the arena pixels underneath.
+- Grunts, bombers' kin and mites use a cleaner magenta-red hull ramp instead of muddy mauve.
+
 ## v4.2.36
 
 **Thirty-sixth independent review pass** (scored v4.2.35 at 79.5/100). Fixes:

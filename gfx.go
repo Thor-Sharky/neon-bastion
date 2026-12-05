@@ -84,7 +84,7 @@ func silkSize(size float64) float64 {
 	case size >= 30:
 		return 32
 	case size >= 20:
-		return 24
+		return 32 // 4x, not 24: an 8px pixel font at 24 drew 3px pixels off the 2px grid
 	case size >= 11:
 		return 16
 	}
