@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.55
+
+**Fifty-fifth independent review pass** (scored v4.2.54 at 78.3/100). Fixes:
+- Elite pips hug the hull's corners, framing the unit instead of floating like stray shots.
+- The charge lane is a saturated warning red, not a muddy wine.
+- Title-screen stars are 2x2 on the 2px grid.
+- Splitters and runners use a saturated acid-green hull instead of washed-out sage.
+
 ## v4.2.54
 
 **Fifty-fourth independent review pass** (scored v4.2.53 at 78.3/100). Fixes:

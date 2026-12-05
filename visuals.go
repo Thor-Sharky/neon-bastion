@@ -222,7 +222,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			// a band as wide as the boss: a faint fill always, bright edges that flash
 			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)
 			end := e.Pos.Add(dir.Mul(L))
-			line(dst, e.Pos, end, e.Size*1.8, alpha(colBad, 0.16)) // warning-red wash, drawn under units
+			line(dst, e.Pos, end, e.Size*1.8, alpha(colBad, 0.38)) // saturated warning red, drawn under units
 			if on {
 				line(dst, e.Pos.Add(perp), end.Add(perp), 4, colWhite)
 				line(dst, e.Pos.Sub(perp), end.Sub(perp), 4, colWhite)
@@ -274,7 +274,8 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			// four diagonal 2x2 pips in the affix colour: unlike overdrive arcs or the reticle
 			for k := 0; k < 4; k++ {
 				a := math.Pi/4 + float64(k)*math.Pi/2
-				rect(dst, snap2(e.Pos.X+math.Cos(a)*(r+8))-2, snap2(e.Pos.Y+math.Sin(a)*(r+8))-2, 4, 4, ac) // outside the shield arc
+				pr := spriteRadius(e) + 2 // hugging the hull's corners, so they frame the unit
+				rect(dst, snap2(e.Pos.X+math.Cos(a)*pr)-2, snap2(e.Pos.Y+math.Sin(a)*pr)-2, 4, 4, ac)
 			}
 		}
 		// (crown pips removed: per-unit coloured triplets read as confetti in packs)

@@ -919,7 +919,7 @@ func (g *Game) drawTitle(screen *ebiten.Image) {
 			continue
 		}
 		tw := 0.4 + 0.6*math.Abs(math.Sin(g.t+float64(i)))
-		circle(g.fx, s.X, s.Y, 1.2, alpha(colAccent, tw))
+		rect(g.fx, snap2(s.X)-1, snap2(s.Y)-1, 2, 2, alpha(colAccent, tw)) // 2x2: on the 2px grid
 	}
 	cx, cy := ScreenW/2.0, 140.0
 	xf = xform{on: true, s: 0.5, k: 2}
