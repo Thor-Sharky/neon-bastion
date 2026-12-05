@@ -542,7 +542,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		y = g.my - h - 12
 	}
 	// keep the panel off the hovered unit: try the four corners around it
-	box := R{e.Pos.X - e.Size*2.2, e.Pos.Y - e.Size*2.2, e.Size * 4.4, e.Size * 4.4}
+	box := R{e.Pos.X - e.Size*2.6 - 8, e.Pos.Y - e.Size*2.6 - 8, e.Size*5.2 + 16, e.Size*5.2 + 16} // includes elite arcs and badge
 	pw := tw + 28
 	tower := R{TowerPos.X - TowerR - 24, TowerPos.Y - TowerR - 24, 2 * (TowerR + 24), 2 * (TowerR + 24)}
 	hit := func(b R, x, y float64) bool { return x < b.X+b.W && x+pw > b.X && y < b.Y+b.H && y+h > b.Y }

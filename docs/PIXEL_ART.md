@@ -514,7 +514,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.38 | **80.3** | Boss entry, splitter palette and reticle confirmed fixed. Stacked hit rings, too many dotted overlay types, thin bulwark/mite motion, low-contrast blades and embers, grunt vs bomber hue remained |
 | v4.2.39 | **78.3** | Hit rings, confetti, blades and grunt/bomber hue confirmed fixed, mite motion fixed. Tall banner over the bottom lane, numbers near the reticle, thin bulwark pulse, weak elite marks remained |
 | v4.2.40 | **77.5** | Number plates fixed, bulwark partly fixed. Remaining notes: the banner should be thinner still, shield-elite arcs sit in the cyan family, charge ring size, tooltip placement |
-| v4.2.41 | (fixes for the v4.2.40 notes) | 2-px rule banner with a compact plate, silver shield affix, tight charge ring, tooltip avoids all nearby units |
+| v4.2.41 | **79.5** | Shield colour, charge ring and tooltip-on-units fixed. Mid-arena banner, callout plates over units, tooltip clipping the elite's own arc, screen-door light pool, faint blades remained |
+| v4.2.42 | (fixes for all of the above) | Banner pinned to the bottom edge, callouts unplated over units, tooltip box includes elite marks, light pool removed, brighter blades |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5

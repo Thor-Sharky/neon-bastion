@@ -223,6 +223,17 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 			x, y := snap2(t.Pos.X+sx), snap2(t.Pos.Y+sy)
 			if t.Big {
 				bw := snap2(monoW(t.Text, size) + 20)
+				under := false
+				for _, e := range w.enemies {
+					if !e.Dead && math.Abs(e.Pos.X-t.Pos.X) < bw/2+e.Size && math.Abs(e.Pos.Y-t.Pos.Y) < 14+e.Size {
+						under = true
+					}
+				}
+				if under {
+					// a unit is underneath: just the text, no plate, so the unit stays visible
+					mono(screen, t.Text, size, x, y, alpha(t.Col, 0.7), AlignC)
+					continue
+				}
 				rect(screen, x-bw/2, y-14, bw, 28, colBG) // solid backing strip
 			}
 			if !t.Big {
@@ -514,7 +525,7 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			y = ArenaY + 30
 			for _, e := range w.enemies {
 				if e.Boss && e.Pos.Y < ArenaY+200 {
-					y = ScreenH - 200 // the boss enters at the top: keep its entry clear
+					y = ScreenH - 30 // pinned to the arena's bottom edge: clear of the boss entry and the lanes
 				}
 			}
 			// one slim 40px line: title plus hint, hazard ticks only on its edges

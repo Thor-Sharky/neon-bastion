@@ -669,9 +669,7 @@ def floor():
             if d < 10 or (d < 22 and (x + y) % 2 == 0):
                 px[x, y] = M[0] + (255,)
                 continue
-            r = math.hypot(x - tx, y - ty)
-            if 36 < r < 64 and x % 2 == 0 and y % 2 == 0:
-                px[x, y] = M[2] + (255,)
+            # (light pool removed: the ordered dither read as a screen-door mesh at 2x)
     return img
 
 

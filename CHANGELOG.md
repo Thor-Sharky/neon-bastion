@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.42
+
+**Forty-second independent review pass** (scored v4.2.41 at 79.5/100). Fixes:
+- When the boss enters at the top, the warning pins to the arena's bottom edge, clear of the lanes.
+- Callouts drop their backing plate while a unit is underneath, so the unit stays visible.
+- The tooltip's avoidance box includes the hovered elite's arcs and badge.
+- The dithered light pool around the tower is gone; it read as a screen-door mesh at 2x. The edge vignette stays.
+- Orbital blades have a brighter steel body.
+
 ## v4.2.41
 
 **Forty-first independent review pass** (scored v4.2.40 at 77.5/100). Fixes:
