@@ -34,7 +34,7 @@ PALETTE = {
     "magenta": [hx(c) for c in ["2a0a2e", "5c1660", "a8289a", "ec4ad8", "ffa8f4"]],
     "white": [hx("ffffff")],
     # tinted hull ramps (steps 3-7; 0-2 are shared with metal) so enemy families read apart
-    "rust":  [hx(c) for c in ["42283a", "6a3e48", "945a58", "c08a78", "e8c8a8"]],
+    "rust":  [hx(c) for c in ["4a2840", "74405a", "a2607a", "cc90a2", "f0ccd0"]],
     "plum":  [hx(c) for c in ["3a2c5a", "584a82", "7e6ea8", "aa9ccc", "dcd2ec"]],
     "slate": [hx(c) for c in ["2a3a4c", "40586c", "60808e", "90aab0", "cce0dc"]],
 }

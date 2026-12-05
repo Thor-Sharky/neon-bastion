@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.8
+
+**Ninth independent review pass** (scored v4.2.7 at 72.6/100). Fixes:
+- Elites are marked with two short bracket arcs instead of a full ring, so packs of elites don't tangle.
+- Grunts, bombers and mites use a lighter crimson-mauve hull that stands apart from explosion oranges.
+- The boss warning banner slides away after about 1.2 seconds instead of covering the top of the arena.
+- One kill burst per spot: overlapping explosion puffs no longer stack into mush.
+- HUD widgets fade further (28%) over units. Enemy tooltips open on the side away from the tower.
+
 ## v4.2.7
 
 **Eighth independent review pass** (scored v4.2.6 at 71.8/100). Fixes:

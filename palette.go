@@ -17,7 +17,7 @@ var masterPalette = func() []color.RGBA {
 		"0a1840", "1a3c8a", "3a78e0", "7ab8ff", "d0e8ff", // blue
 		"2a0a2e", "5c1660", "a8289a", "ec4ad8", "ffa8f4", // magenta
 		"ffffff",
-		"42283a", "6a3e48", "945a58", "c08a78", "e8c8a8", // rust hull
+		"4a2840", "74405a", "a2607a", "cc90a2", "f0ccd0", // crimson-mauve hull
 		"3a2c5a", "584a82", "7e6ea8", "aa9ccc", "dcd2ec", // plum hull
 		"2a3a4c", "40586c", "60808e", "90aab0", "cce0dc", // slate hull
 	}

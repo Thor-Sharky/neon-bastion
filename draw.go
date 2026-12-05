@@ -473,9 +473,12 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 		slide := math.Min(1, (2.2-w.waveFlash)*4)
 		y := ArenaY + 60.0
 		if w.isBossWave(w.wave) {
+			if w.waveFlash <= 1.0 {
+				goto bannerDone
+			}
 			bt := w.bossTypeFor(w.wave)
 			bc := bossCols[bt]
-			bw := ArenaW * slide
+			bw := ArenaW * math.Min(slide, (w.waveFlash-1.0)*5) // slides out after ~1.2s
 			y = ArenaY + 30
 			rect(dst, 0, y, bw, 50, color.RGBA{40, 6, 10, 235})
 			hatch(dst, 0, y, bw, 6, 14, bc)
@@ -498,6 +501,7 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			}
 		}
 	}
+bannerDone:
 	if w.hurtFlash > 0 {
 		c := alpha(colBad, w.hurtFlash*1.2)
 		if g.meta.Set.NoFlash {

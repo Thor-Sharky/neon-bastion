@@ -178,7 +178,14 @@ func (g *Game) consumeEvents() {
 			g.grid.Impulse(ev.Pos, 22, 46)
 		case EvKill:
 			g.grid.Impulse(ev.Pos, 50+ev.Mag*4, 60+ev.Mag*3)
-			if len(g.booms) < 60 {
+			crowded := false
+			for _, b := range g.booms {
+				if b.T < boomFrame*3 && b.Pos.Dist(ev.Pos) < 26 {
+					crowded = true // one burst per spot: overlapping puffs turn to mush
+					break
+				}
+			}
+			if len(g.booms) < 60 && !crowded {
 				g.booms = append(g.booms, Boom{Pos: ev.Pos, Big: ev.Mag >= 14})
 			}
 		case EvBlast:

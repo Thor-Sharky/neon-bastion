@@ -531,8 +531,11 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		tw = math.Max(tw, textW(l, 14, false))
 	}
 	x, y := g.mx+16, g.my+12
-	if x+tw+28 > ArenaW {
-		x = g.mx - tw - 44
+	if g.mx < TowerPos.X || x+tw+28 > ArenaW {
+		x = g.mx - tw - 44 // open away from the tower so the fight around it stays visible
+	}
+	if x < 4 {
+		x = g.mx + 16
 	}
 	h := 34 + float64(len(lines))*18
 	if y+h > ScreenH-140 { // never drop onto the bottom HUD band
@@ -659,7 +662,7 @@ func (g *Game) drawArenaHUD(screen *ebiten.Image) {
 		}
 		for _, z := range hudZones {
 			if (R{z.X - e.Size, z.Y - e.Size, z.W + 2*e.Size, z.H + 2*e.Size}).In(e.Pos.X, e.Pos.Y) && !z.In(g.mx, g.my) {
-				a = 0.4
+				a = 0.28
 			}
 		}
 	}

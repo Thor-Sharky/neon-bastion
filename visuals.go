@@ -231,8 +231,11 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 	// elites: affix-coloured double ring and crown pips
 	if e.Elite {
 		ac := affixCols[e.Affix]
-		r := e.Size*1.9 + 2*math.Sin(g.t*5+e.Spin)
-		ringC(dst, e.Pos.X, e.Pos.Y, r, 2, alpha(ac, 0.8))
+		r := e.Size * 1.9
+		// two short bracket arcs (not a full ring) so packs of elites don't tangle
+		for _, a0 := range []float64{math.Pi * 0.65, math.Pi * 1.65} {
+			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 2, ac)
+		}
 		for k := 0; k < 3; k++ {
 			a := -math.Pi/2 + float64(k-1)*0.35
 			circle(dst, e.Pos.X+math.Cos(a)*(r+5), e.Pos.Y+math.Sin(a)*(r+5), 2.5, ac)
