@@ -72,16 +72,13 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	}
 	// orbital blades
 	if n := w.orbitN(); n > 0 {
-		oc := modDefs[0].Col
 		for i := 0; i < n; i++ {
 			a := w.orbAng + float64(i)*2*math.Pi/float64(n)
-			p := TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(OrbitR))
-			tr := TowerPos.Add(Vec{math.Cos(a - 0.22), math.Sin(a - 0.22)}.Mul(OrbitR))
-			_ = tr
-			// crescent blade: a thick arc along the orbit with a white leading edge, so it
-			// reads as a spinning blade rather than a pointer
-			arc(g.spr, TowerPos.X, TowerPos.Y, OrbitR, a-0.22, a, 4, oc)
-			rect(g.spr, snap2(p.X)-2, snap2(p.Y)-2, 4, 4, colWhite)
+			// pale-ice crescent along the orbit: a thick leading edge tapering into a
+			// darker tail, so it reads as a spinning blade, not a pointer or needle
+			ice := color.RGBA{0xd0, 0xe8, 0xff, 255}
+			arc(g.spr, TowerPos.X, TowerPos.Y, OrbitR, a-0.34, a-0.14, 2, color.RGBA{0x7a, 0xb8, 0xff, 255})
+			arc(g.spr, TowerPos.X, TowerPos.Y, OrbitR, a-0.16, a, 6, ice)
 		}
 	}
 	// shield: a hex lattice outline while charged
@@ -264,10 +261,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		for _, a0 := range brk {
 			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 2, ac)
 		}
-		for k := 0; k < 3; k++ {
-			a := -math.Pi/2 + float64(k-1)*0.35
-			circle(dst, e.Pos.X+math.Cos(a)*(r+5), e.Pos.Y+math.Sin(a)*(r+5), 2.5, ac)
-		}
+		// (crown pips removed: per-unit coloured triplets read as confetti in packs)
 		if e.Shield > 0 && (!follower || e == g.w.lock) {
 			f := e.Shield / e.MaxShield
 			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.55, -math.Pi*0.55+1.1*math.Pi*f, 2, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring

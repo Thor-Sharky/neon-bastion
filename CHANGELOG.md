@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.25
+
+**Twenty-fifth independent review pass** (scored v4.2.24 at 77.5/100). Fixes:
+- The per-unit crown pips on elites are removed. In packs those coloured triplets read as confetti.
+- Orbital blades are pale-ice crescents with a thick leading edge and a darker tail. Bright cyan now means only the tower and its shots.
+
 ## v4.2.24
 
 **Twenty-fourth independent review pass** (scored v4.2.23 at 78.3/100). Fixes:

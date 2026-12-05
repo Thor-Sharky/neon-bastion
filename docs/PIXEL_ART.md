@@ -493,7 +493,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.21 | **77.5** | Diagonal Juggernaut fixed, tower ring stack mostly fixed. Cluster clutter, flash frames over units, range dots reading as dust, the power ring at full hull remained |
 | v4.2.22 | **74** | Tower ring at full hull fixed, range edge mostly fixed. Overdrive sparks over packs, cluster markers, thin animation, cursor-like blades, HUD hide margin remained |
 | v4.2.23 | **78.3** | Bursts over units fixed, HUD overlap mostly fixed. Elite cluster marks, cyan meaning too many things, pointer-like blades, the goal line over units remained |
-| v4.2.24 | (fixes for all of the above) | One mark set per elite pack, magenta strike, low-teal range edge, crescent blades, goal line hides near units |
+| v4.2.24 | **77.5** | Goal line fixed, elite marks and cyan improved. Crown-pip confetti, needle-like blades, cyan blades next to cyan bolts remained |
+| v4.2.25 | (fixes for all of the above) | Crown pips removed, pale-ice tapered crescent blades |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:
