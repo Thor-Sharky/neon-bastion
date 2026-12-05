@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.15
+
+**Sixteenth independent review pass** (scored v4.2.14 at 75/100). Fixes:
+- The incoming-strike telegraph has a dotted impact edge, a shrinking inner ring and a white centre cross, so it reads as an impact and not an empty target.
+- The elite shield gauge is an open arc (at most 270 degrees), so it never closes into a target-like circle.
+- Overdrive activation fires one shock ring and fewer sparks, instead of three stacked rings around the tower.
+- Supply caches draw under enemies, so a crate never hides a unit.
+- Hub module cards and draft cards use 2x text for headers, stat rows, notes and rarity/tag labels.
+
 ## v4.2.14
 
 **Fifteenth independent review pass** (scored v4.2.13 at about 76/100, the best so far). Fixes:

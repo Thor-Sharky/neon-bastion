@@ -279,17 +279,18 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		circle(fx, p.X, p.Y, 20, color.RGBA{0, 0, 0, 255})
 		ringC(fx, p.X, p.Y, 22, 3, modDefs[7].Col)
 	}
-	for _, e := range w.enemies {
-		g.drawEnemyFX(g.spr, e) // status rings sit under the bodies
-	}
-	for _, e := range w.enemies {
-		g.drawEnemySprite(g.spr, fx, e)
-	}
+	// pickups sit under enemies so a crate never hides a unit
 	for _, c := range w.caches {
 		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
 		strokePoly(fx, regPoly(p.X, p.Y, cacheR+4, g.t*1.5, 4), 2, alpha(cacheCol, 0.9), true)
 		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
 		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, 0, 0.7)
+	}
+	for _, e := range w.enemies {
+		g.drawEnemyFX(g.spr, e) // status rings sit under the bodies
+	}
+	for _, e := range w.enemies {
+		g.drawEnemySprite(g.spr, fx, e)
 	}
 	g.drawTowerEvolved(fx, w)
 	for _, p := range w.projs {
@@ -1069,22 +1070,22 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 				hdr += "  >  NEXT MK"
 			}
 			rect(screen, r.X+14, r.Y+84, r.W-28, 1, alpha(d.Col, 0.35))
-			mono(screen, hdr, 8, r.X+r.W-14, r.Y+92, alpha(d.Col, 0.8), AlignR)
+			mono(screen, hdr, 16, r.X+r.W-14, r.Y+94, d.Col, AlignR)
 			for k, st := range cur {
-				y := r.Y + 106 + float64(k)*17
-				drawTextOutlined(screen, st.Label, 11, false, r.X+14, y, colDim, AlignL)
+				y := r.Y + 112 + float64(k)*16
+				drawTextOutlined(screen, st.Label, 16, false, r.X+14, y, colDim, AlignL)
 				vc := colText
 				if l == 0 {
 					vc = colDim
 				}
 				right := r.X + r.W - 14
 				if len(nxt) > k && nxt[k].Value != st.Value {
-					mono(screen, "> "+nxt[k].Value, 8, right, y, colGood, AlignR)
-					right -= monoW("> "+nxt[k].Value, 8) + 8
+					drawTextOutlined(screen, "> "+nxt[k].Value, 16, false, right, y, colGood, AlignR)
+					right -= textW("> "+nxt[k].Value, 16, false) + 8
 				}
-				mono(screen, st.Value, 8, right, y, vc, AlignR)
+				drawTextOutlined(screen, st.Value, 16, false, right, y, vc, AlignR)
 			}
-			mono(screen, strings.ToUpper(modNote(d.ID)), 8, r.X+14, r.Y+160, alpha(colDim, 0.7), AlignL)
+			drawTextOutlined(screen, modNote(d.ID), 16, false, r.X+14, r.Y+161, colDim, AlignL)
 			segBar(screen, r.X+14, r.Y+170, r.W-28, 4, d.Max, float64(l)/float64(d.Max), d.Col, color.RGBA{20, 28, 52, 255})
 			if l > 0 {
 				on := m.IsEquipped(d.ID)

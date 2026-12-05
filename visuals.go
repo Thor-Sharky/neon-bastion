@@ -262,7 +262,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		}
 		if e.Shield > 0 {
 			f := e.Shield / e.MaxShield
-			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, affixCols[AffShield]) // shield gauge shares the bracket radius
+			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.75, -math.Pi*0.75+1.5*math.Pi*f, 2, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
 		}
 		lead := true
 		for _, o := range g.w.enemies {

@@ -64,8 +64,8 @@ func (g *Game) drawPerkCard(dst *ebiten.Image, r R, id string, idx int) {
 		strokePoly(dst, chamferPts(r.X-3, r.Y-3, r.W+6, r.H+6, 16), 1.5, alpha(rc, 0.6*(1-p)), true)
 	}
 	rect(dst, r.X+14, r.Y+12, r.W-28, 4, rc)
-	mono(dst, rarNames[d.Rarity], 8, r.X+14, r.Y+28, rc, AlignL)
-	mono(dst, tagNames[d.Tag], 8, r.X+r.W-14, r.Y+28, alpha(pc, 0.9), AlignR)
+	mono(dst, rarNames[d.Rarity], 16, r.X+14, r.Y+30, rc, AlignL)
+	mono(dst, tagNames[d.Tag], 16, r.X+r.W-14, r.Y+30, pc, AlignR)
 	// emblem
 	cx, cy := r.X+r.W/2, r.Y+82
 	fillPoly(dst, regPoly(cx, cy, 30, -math.Pi/2, 6), color.RGBA{8, 12, 28, 255})
@@ -97,16 +97,16 @@ func (g *Game) drawPerkCard(dst *ebiten.Image, r R, id string, idx int) {
 		drawTextOutlined(dst, ln, 14, false, cx, r.Y+166+float64(k)*20, colText, AlignC)
 	}
 	if d.Tag == TagFusion {
-		mono(dst, "FUSION DISCOVERED", 8, cx, r.Y+218, rarCols[RarEpic], AlignC)
+		mono(dst, "FUSION FOUND", 16, cx, r.Y+218, rarCols[RarEpic], AlignC)
 	} else if len(d.Req) > 0 {
 		mono(dst, "BOOSTS A MODULE + OPENS FUSIONS", 8, cx, r.Y+218, alpha(pc, 0.9), AlignC)
 	}
 	own := w.perk(id)
 	if d.Max > 1 {
 		segBar(dst, r.X+20, r.Y+240, r.W-40, 6, d.Max, float64(own)/float64(d.Max), pc, color.RGBA{20, 28, 52, 255})
-		mono(dst, fmt.Sprintf("OWNED %d/%d", own, d.Max), 8, cx, r.Y+256, colDim, AlignC)
+		mono(dst, fmt.Sprintf("OWNED %d/%d", own, d.Max), 16, cx, r.Y+256, colDim, AlignC)
 	} else if !g.meta.Seen[id] {
-		mono(dst, "NEW", 8, cx, r.Y+250, colGold, AlignC)
+		mono(dst, "NEW", 16, cx, r.Y+250, colGold, AlignC)
 	}
 	kb := R{cx - 18, r.Y + r.H - 32, 36, 22}
 	fillPoly(dst, chamferPts(kb.X, kb.Y, kb.W, kb.H, 5), holoFill)
@@ -611,8 +611,15 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 	if w.strikeT > 0 {
 		p := w.strikePos
 		k := w.strikeT / 0.6
-		ringC(dst, p.X, p.Y, strikeR*(0.4+0.6*k), 2, colCore)
-		ringC(dst, p.X, p.Y, strikeR, 2, alpha(colCore, 0.5))
+		// incoming strike: a dotted impact edge, a shrinking inner ring and a centre cross
+		n := 36 // dots around the impact edge
+		for i := 0; i < n; i++ {
+			a := float64(i) / float64(n) * 2 * math.Pi
+			rect(dst, snap2(p.X+math.Cos(a)*strikeR)-1, snap2(p.Y+math.Sin(a)*strikeR)-1, 2, 2, colCore)
+		}
+		ringC(dst, p.X, p.Y, strikeR*(0.3+0.7*k), 2, colCore)
+		rect(dst, snap2(p.X)-8, snap2(p.Y)-1, 16, 2, colWhite)
+		rect(dst, snap2(p.X)-1, snap2(p.Y)-8, 2, 16, colWhite)
 		if k < 0.5 { // the beam only drops in the last moment
 			line(dst, Vec{p.X, p.Y - 160}, p, 4, alpha(colCore, 0.6))
 		}
