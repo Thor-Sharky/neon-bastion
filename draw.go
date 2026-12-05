@@ -220,14 +220,9 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 			mono(screen, t.Text, size, x, y, t.Col, AlignC)
 		}
 	}
-	g.drawModuleHUD(screen)
-	g.drawODButton(screen)
-	g.drawFrames(screen)
-	g.drawStrike(screen)
+	g.drawArenaHUD(screen)
 	g.drawGoal(screen)
 	g.drawBanners(screen)
-	g.drawPerkChips(screen)
-	g.drawTip(screen)
 	g.drawEnemyTip(screen)
 	g.drawTopBar(screen)
 	g.drawPanel(screen)

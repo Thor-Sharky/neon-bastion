@@ -1,5 +1,30 @@
 # Changelog
 
+## v4.2.3
+
+**Fourth independent review pass**, focused on composition in busy moments.
+
+### Readability
+- **Arena HUD fades over units:** the Frame buttons, module dials, Overdrive and Strike
+  gauges, Overclock chips and tutorial tips drop to 40% opacity whenever an enemy is
+  underneath, so no unit is ever hidden behind the HUD.
+- **Milestone toasts** moved into the right-hand panel and never cover the arena.
+- **Announcements** sit in a tight band just under the warning strip, two at most.
+- **Floor:** the radar sweep's diagonal streaks are gone, and leftover field-grid ghosts are
+  suppressed.
+- **Orbital Strike telegraph:** a theme-coloured ring with a short late beam instead of a
+  glaring white ring and a full-height line.
+- **Shield affix glyph:** now reads `SH` instead of the cryptic `[]`.
+
+### Effects
+- **Kill bursts** use fewer stray specks, so overlapping explosions no longer turn into
+  confetti.
+
+### Animation
+- **Tank:** side armour plates breathe in and out, so its silhouette changes.
+- **Runner:** stronger wing flex.
+- **Bomber:** its core keeps one shape and pulses in value only.
+
 ## v4.2.2
 
 **Third independent review pass.**

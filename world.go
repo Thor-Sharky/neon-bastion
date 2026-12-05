@@ -1773,8 +1773,8 @@ func (w *World) kill(e *Enemy) {
 		w.decals = w.decals[1:]
 	}
 	w.decals = append(w.decals, Decal{Pos: e.Pos, Life: 5, Max: 5, Size: e.Size * 1.1, Col: col})
-	w.burst(e.Pos, col, int(4+e.Size*0.6), 50+e.Size*6, 2.2)
-	w.shatter(e.Pos, col, e.Size, 3+int(e.Size/4))
+	w.burst(e.Pos, col, int(2+e.Size*0.25), 50+e.Size*6, 2.2)
+	w.shatter(e.Pos, col, e.Size, 2+int(e.Size/6))
 	w.parts = append(w.parts, Particle{Pos: e.Pos, Life: 0.25, Max: 0.25, Size: e.Size * 2.2, Col: col, Ring: true})
 	w.emit(EvKill, e.Pos, e.Size)
 	if w.rng.Float64() < 0.35 || e.Boss || e.Elite {
@@ -1923,7 +1923,7 @@ func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 				nb++
 			}
 		}
-		if nb >= 2 {
+		if nb >= 2 { // two announcements at most
 			// keep at most two announcements: retire the oldest
 			oi, ol := -1, 9.0
 			for i, t := range w.texts {
@@ -1940,14 +1940,14 @@ func (w *World) addText(p Vec, s string, c color.RGBA, big bool) {
 		used := map[int]bool{}
 		for _, t := range w.texts {
 			if t.Big && t.Life > 0.12 {
-				used[int(math.Round((t.Pos.Y-(ArenaY+140))/30))] = true
+				used[int(math.Round((t.Pos.Y-(ArenaY+100))/30))] = true
 			}
 		}
 		slot := 0
-		for used[slot] {
+		for used[slot] && slot < 1 {
 			slot++
 		}
-		p = Vec{ArenaW / 2, ArenaY + 140 + float64(slot)*30}
+		p = Vec{ArenaW / 2, ArenaY + 100 + float64(slot)*30}
 	}
 	w.texts = append(w.texts, FloatText{Pos: p, Text: s, Life: l, Col: c, Big: big})
 }

@@ -88,7 +88,7 @@ func (g *FieldGrid) Draw(dst, glow *ebiten.Image, base color.RGBA, off Vec, t fl
 		m := (a.Add(b)).Mul(0.5)
 		dist := m.Dist(TowerPos)
 		wave := 0.5 + 0.5*math.Sin(dist*0.03-t*2)
-		if e < 0.04 {
+		if e < 0.12 {
 			return // at rest the floor's hex plates are the only line system
 		}
 		_ = wave

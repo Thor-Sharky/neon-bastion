@@ -82,6 +82,7 @@ type Game struct {
 	setPage   int // 0 settings, 1 controls
 	pad       Pad
 	pix       *PixelBuffers
+	hud       *ebiten.Image
 	booms     []Boom
 	wipeOpen  bool
 	wipeHold  float64
@@ -133,9 +134,7 @@ func (g *Game) updateMilestoneBanner() {
 	if g.scene == SceneGame && g.w != nil && g.w.drafting {
 		return
 	}
-	if g.scene == SceneGame && g.w != nil && g.mileT <= 0 && g.hoverEnemy() {
-		return // don't pop a toast over an open tooltip
-	}
+
 	if g.mileT > 0 {
 		g.mileT -= 1.0 / 60
 		if g.mileT <= 0 && len(g.mileQueue) > 0 {

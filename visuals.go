@@ -169,11 +169,7 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 		a1 := float64(i+1)/72*math.Pi*2 + g.t*0.15
 		line(dst, Vec{TowerPos.X + math.Cos(a0)*r, TowerPos.Y + math.Sin(a0)*r}, Vec{TowerPos.X + math.Cos(a1)*r, TowerPos.Y + math.Sin(a1)*r}, 1.5, alpha(c, 0.4))
 	}
-	sw := g.t * 1.4
-	for k := 0; k < 14; k++ {
-		a := sw - float64(k)*0.035
-		line(dst, TowerPos, TowerPos.Add(Vec{math.Cos(a), math.Sin(a)}.Mul(r)), 2, alpha(c, 0.07*(1-float64(k)/14)))
-	}
+	sw := g.t * 1.4 // radar sweep drives the blips only; no streaks across the floor
 	// blips on enemies the sweep just passed
 	for _, e := range w.enemies {
 		d := e.Pos.Sub(TowerPos)

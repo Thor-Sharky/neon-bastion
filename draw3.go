@@ -236,7 +236,7 @@ func (g *Game) drawGoal(dst *ebiten.Image) {
 }
 
 func (g *Game) drawTip(dst *ebiten.Image) {
-	if g.tipT <= 0 || g.tipMsg == "" || (g.mileT > 0 && len(g.mileQueue) > 0) {
+	if g.tipT <= 0 || g.tipMsg == "" {
 		return
 	}
 	a := math.Min(1, g.tipT*2) * math.Min(1, (7-g.tipT)*4)
@@ -266,7 +266,10 @@ func (g *Game) drawMilestoneBanner(dst *ebiten.Image) {
 	}
 	bw := 470.0
 	x, y := cx-bw/2, ScreenH-166.0
-	if g.scene != SceneGame {
+	if g.scene == SceneGame {
+		bw = 420 // sits over the upgrade panel, never over the arena
+		x, y = PX+10, ScreenH-178
+	} else {
 		y = ArenaY + 150
 	}
 	holoPanel(dst, x, y, bw, 74, 12, alpha(color.RGBA{10, 26, 30, 255}, 0.95*a), alpha(colGood, a))
@@ -492,9 +495,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	if y+h > ScreenH {
 		y = g.my - h - 8
 	}
-	if g.mileT > 0 && len(g.mileQueue) > 0 && y+h > ScreenH-172 {
-		y = ScreenH - 172 - h // stay clear of the milestone toast
-	}
+
 	c := enemyDefs[e.Kind].Col
 	if e.Boss {
 		c = bossCols[e.BossType]
@@ -564,9 +565,11 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 	if w.strikeT > 0 {
 		p := w.strikePos
 		k := w.strikeT / 0.6
-		ringC(dst, p.X, p.Y, strikeR*(0.4+0.6*k), 2, alpha(colWhite, 0.9))
-		ringC(dst, p.X, p.Y, strikeR, 1, alpha(colCore, 0.6))
-		line(dst, Vec{p.X, ArenaY}, p, 2+6*(1-k), alpha(colCore, 0.35+0.4*(1-k)))
+		ringC(dst, p.X, p.Y, strikeR*(0.4+0.6*k), 2, colCore)
+		ringC(dst, p.X, p.Y, strikeR, 2, alpha(colCore, 0.5))
+		if k < 0.5 { // the beam only drops in the last moment
+			line(dst, Vec{p.X, p.Y - 160}, p, 4, alpha(colCore, 0.6))
+		}
 	}
 	// aiming reticle at the cursor
 	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused {
@@ -576,4 +579,39 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 			rect(dst, x+s[0]*(strikeR-8)-2, y+s[1]*(strikeR-8)-2, 4+math.Abs(s[0])*8, 4+math.Abs(s[1])*8, alpha(colCore, 0.8))
 		}
 	}
+}
+
+// arena HUD zones: widgets fade when a unit passes underneath so nothing is hidden
+var hudZones = []R{
+	{0, ScreenH - 100, 220, 100},            // frame buttons and module dials
+	{ArenaW/2 - 176, ScreenH - 56, 352, 56}, // overdrive and strike gauges
+	{0, ArenaY, 330, 80},                    // overclock chips
+	{150, ScreenH - 136, 540, 44},           // tutorial tip bar
+}
+
+func (g *Game) drawArenaHUD(screen *ebiten.Image) {
+	if g.hud == nil {
+		g.hud = ebiten.NewImage(ScreenW, ScreenH)
+	}
+	g.hud.Clear()
+	g.drawModuleHUD(g.hud)
+	g.drawODButton(g.hud)
+	g.drawFrames(g.hud)
+	g.drawStrike(g.hud)
+	g.drawPerkChips(g.hud)
+	g.drawTip(g.hud)
+	a := float32(1)
+	for _, e := range g.w.enemies {
+		if e.Dead {
+			continue
+		}
+		for _, z := range hudZones {
+			if (R{z.X - e.Size, z.Y - e.Size, z.W + 2*e.Size, z.H + 2*e.Size}).In(e.Pos.X, e.Pos.Y) && !z.In(g.mx, g.my) {
+				a = 0.4
+			}
+		}
+	}
+	op := &ebiten.DrawImageOptions{}
+	op.ColorScale.ScaleAlpha(a)
+	screen.DrawImage(g.hud, op)
 }

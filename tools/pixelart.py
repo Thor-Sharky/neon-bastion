@@ -252,7 +252,7 @@ def grunt(f=0):
 
 def runner(f=0):
     c = Canvas(16, 20)
-    flex = [0, 1, 0, 1][f]                               # wings shimmer in flight
+    flex = [0, 1, 2, 1][f]                               # wings flex in flight
     poly_sym(c, [(7, 0), (5, 7), (0, 13 - flex), (3, 15 - flex), (6, 12)], 4)
     c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
     c.light("line", [(4, 9), (1, 13)], "green", False)
@@ -274,6 +274,9 @@ def tank(f=0):
         c.mark("line", [(0, y), (2, y)], M[5])          # bright tread ticks so the scroll reads
         c.mark("line", [(25, y), (27, y)], M[5])
     c.body("rect", (1, 1, 26, 26), 3)
+    bob = [0, 1, 1, 0][f]                                # side armour plates breathe: silhouette changes
+    c.body("rect", (-bob + 1, 9, 2, 18), 4)
+    c.body("rect", (25, 9, 26 + bob, 18), 4)
     c.body("rect", (4, 4, 23, 23), 4)
     c.body("rect", (8, 8, 19, 19), 3)
     for i in range(4):
@@ -363,8 +366,8 @@ def bomber(f=0):
     flex = [0, 1, 2, 1][f]                               # wings flex as it dives
     poly_sym(c, [(8, 0), (5, 8), (0, 13 - flex), (2, 16 - flex), (6, 14)], 4)
     c.body("ellipse", (5, 7, 12, 14), 3)
-    sq = [0, 1, 0, -1][f]                                # core squashes and stretches
-    c.lights.append((c._shape("ellipse", (6 - sq, 8 + sq, 11 + sq, 13 - sq)), PALETTE["red"] if f % 2 == 0 else PALETTE["orange"], True))
+    # the core keeps its shape every frame and pulses in value only
+    c.lights.append((c._shape("ellipse", (6, 8, 11, 13)), ramp_for("red", f), True))
     c.light("rect", (6, 15, 11, 15), "gold", False)
     sy = [1, 3, 5, 7][f]                                 # fuse spark runs down the spine
     c.light("rect", (8, sy, 9, sy + 1), "gold")
