@@ -489,11 +489,12 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.17 | (fixes for all of the above) | 8-direction facings, runner weave, white spawn pips, radar blips removed, anchored badges, wider shield gap, brighter sparks |
 | v4.2.18 | **73.8** | Rotation shredding, spawn marker, empty rings, badges and debris confirmed fixed. Banner over the boss, off-grid crit numbers, HUD widget half-covered by tooltips, flat mid-size forms remained |
 | v4.2.19 | **72.6** | Crit size, tooltip/HUD overlap and splitter form confirmed fixed. Diagonal grunt noise, cyan overload, numbers on the reticle, flat bulwark and Juggernaut remained |
-| v4.2.20 | (fixes for all of the above) | 4 facings for small enemies, mid-teal range edge, numbers above the reticle, bulwark glow spill, Juggernaut seams, rivets and tread links |
+| v4.2.20 | **81** | Diagonal grunts and numbers on the reticle fixed, bulwark mostly fixed. Ring stack around the tower, bursts over units, the diagonal Juggernaut, cluster markers, low animation amplitude remained |
+| v4.2.21 | (fixes for all of the above) | Hull arc only when damaged, sparse range dots, bursts under units, 4-facing bosses, wider bracket clusters, bigger grunt motion |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:
-67, 68.8, 71, 71.8, 72.6, 69, 73.8, 72.6, 69.5, then 71.1 for v4.2.12 (mean about 71, spread about ±3, which is
+67, 68.8, 71, 71.8, 72.6, 69, 73.8, 72.6, 69.5, then 71.1 for v4.2.12, then 76, 75, 72.7, 73.1, 73.8, 72.6 and 81 as the later rounds broke through (mean of the plateau about 71, spread about ±3, which is
 reviewer-to-reviewer noise). Two kinds of objection are left:
 
 1. **Staged worst-case stills.** The screenshot script stacks Overdrive, a boss arrival, a

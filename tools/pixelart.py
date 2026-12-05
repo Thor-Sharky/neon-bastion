@@ -258,7 +258,7 @@ def ramp_for(name, f):
 def grunt(f=0):
     """Crab drone: a pointed hull with two pincers that snap open and shut as it walks."""
     c = Canvas(20)
-    o = [0, 1, 2, 2, 1, 0][f % 6]                         # pincer opening per frame
+    o = [0, 1, 2, 3, 2, 1][f % 6]                         # pincer opening per frame
     ly = [0, 0, 1, 1, 1, 0][f % 6]                        # hull lurches 1px as the claws reach
     for side in (0, 1):
         X = (lambda x: x) if side == 0 else c.mx
@@ -266,7 +266,7 @@ def grunt(f=0):
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))
-    fl = [1, 2, 1, 2, 1, 2][f % 6]
+    fl = [1, 2, 3, 2, 1, 2][f % 6]
     c.light("rect", (9, 18, 10, 17 + fl), "orange", False)  # exhaust flicker
     return c
 

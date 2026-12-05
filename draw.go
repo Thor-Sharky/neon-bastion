@@ -281,6 +281,32 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		circle(fx, p.X, p.Y, 20, color.RGBA{0, 0, 0, 255})
 		ringC(fx, p.X, p.Y, 22, 3, modDefs[7].Col)
 	}
+	// kill bursts sit under living units so a dying neighbour never hides one
+	for _, b := range g.booms {
+		if b.T < 0 {
+			continue
+		}
+		f := int(b.T / boomFrame)
+		if f > 5 {
+			continue
+		}
+		k := 0
+		if b.Big {
+			k = 1
+		}
+		img := sprBoom[k][f]
+		if img == nil {
+			continue
+		}
+		sz := float64(img.Bounds().Dx())
+		op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest}
+		op.GeoM.Translate(math.Floor((b.Pos.X+xf.ox)*xf.s-sz/2), math.Floor((b.Pos.Y+xf.oy)*xf.s-sz/2))
+		if f == 0 {
+			fx.DrawImage(img, op) // only the flash frame feeds the glow
+		} else {
+			g.spr.DrawImage(img, op)
+		}
+	}
 	// pickups sit under enemies so a crate never hides a unit
 	for _, c := range w.caches {
 		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
@@ -320,31 +346,6 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 				}
 			}
 			glowDot(fx, p.Pos.X, p.Pos.Y, 9, p.Col, 0.6)
-		}
-	}
-	for _, b := range g.booms {
-		if b.T < 0 {
-			continue
-		}
-		f := int(b.T / boomFrame)
-		if f > 5 {
-			continue
-		}
-		k := 0
-		if b.Big {
-			k = 1
-		}
-		img := sprBoom[k][f]
-		if img == nil {
-			continue
-		}
-		sz := float64(img.Bounds().Dx())
-		op := &ebiten.DrawImageOptions{Filter: ebiten.FilterNearest}
-		op.GeoM.Translate(math.Floor((b.Pos.X+xf.ox)*xf.s-sz/2), math.Floor((b.Pos.Y+xf.oy)*xf.s-sz/2))
-		if f == 0 {
-			fx.DrawImage(img, op) // only the flash frame feeds the glow
-		} else {
-			g.spr.DrawImage(img, op)
 		}
 	}
 	for _, b := range w.beams {

@@ -149,8 +149,10 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		}
 	}
 	// hull integrity arc (state shown on the tower itself)
-	f := w.hp / w.maxHP()
-	arc(dst, x, y, R+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, alpha(pal(lerpC(colBad, colGood, f)), 0.85))
+	// hull arc only once the tower is damaged: at full health the top bar says it all
+	if f := w.hp / w.maxHP(); f < 0.999 {
+		arc(dst, x, y, R+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, alpha(pal(lerpC(colBad, colGood, f)), 0.85))
+	}
 	if w.shockT > 0 {
 		ringC(dst, x, y, 60, 4, alpha(modDefs[4].Col, w.shockT*1.5))
 	}
@@ -164,7 +166,7 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 	circle(dst, TowerPos.X, TowerPos.Y, r, alpha(c, 0.03))
 	// range edge: a regular ring of 2x2 dots (one art pixel each) that reads as a boundary,
 	// not as scratches on the floor
-	n := int(2 * math.Pi * r / 12)
+	n := int(2 * math.Pi * r / 20) // sparse: the edge, not another ring around the tower
 	for i := 0; i < n; i++ {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
 		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x1a, 0x8a, 0xa8, 255})
@@ -237,7 +239,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			if o == e {
 				break
 			}
-			if o.Elite && !o.Dead && o.Pos.Dist(e.Pos) < (o.Size+e.Size)*1.6 {
+			if o.Elite && !o.Dead && o.Pos.Dist(e.Pos) < (o.Size+e.Size)*2.4 {
 				brk = nil // dense pack: one set of brackets per cluster, badges stay per unit
 				break
 			}
@@ -346,7 +348,7 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		rot = e.Spin * 0.25
 	}
 	if !(e.Boss && e.BossType == BossJuggernaut && e.Dash > 0) {
-		step := math.Pi / 4
+		step := math.Pi / 2 // bosses too: 4 facings keep the big hand-built planes intact
 		if !e.Boss && s.w <= 24 {
 			step = math.Pi / 2 // small sprites face 4 ways: never resampled, every cluster intact
 		}

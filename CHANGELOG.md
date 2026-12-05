@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.21
+
+**Twenty-first independent review pass** (scored v4.2.20 at 81/100, the best so far). Fixes:
+- The tower's hull arc only appears once it is damaged, and the range edge uses sparser dots, so the tower reads as an object instead of a ring diagram.
+- Kill bursts draw under living units.
+- Bosses face 4 ways too, which keeps the Juggernaut's hand-built planes crisp. Its charge dash still points along its true line.
+- Elite brackets are shared across wider clusters.
+- Grunt pincers reach further and its exhaust flame cycles in length.
+
 ## v4.2.20
 
 **Twentieth independent review pass** (scored v4.2.19 at 72.6/100). Fixes:
