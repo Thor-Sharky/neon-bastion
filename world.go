@@ -1087,12 +1087,12 @@ func (w *World) ActivateOD() bool {
 		}
 	}
 	for i := 0; i < 1; i++ { // one shock ring: concentric stacks muddied the tower
-		w.parts = append(w.parts, Particle{Pos: TowerPos, Life: 0.5 + float64(i)*0.15, Max: 0.5 + float64(i)*0.15, Size: r * (1 + float64(i)*0.2), Col: colOrange, Ring: true})
+		w.parts = append(w.parts, Particle{Pos: TowerPos, Life: 0.5 + float64(i)*0.15, Max: 0.5 + float64(i)*0.15, Size: r * (1 + float64(i)*0.2), Col: colODHot, Ring: true})
 	}
-	w.burst(TowerPos, colOrange, 24, 380, 3)
+	w.burst(TowerPos, colODHot, 24, 380, 3)
 	w.emit(EvBlast, TowerPos, 3)
 	w.shake = math.Max(w.shake, 10)
-	w.addText(TowerPos.Add(Vec{0, -90}), "OVERDRIVE!", colOrange, true)
+	w.addText(TowerPos.Add(Vec{0, -90}), "OVERDRIVE!", colODHot, true)
 	w.sfx(SfxBoom)
 	return true
 }
@@ -2121,3 +2121,6 @@ func (w *World) newestCallout(t FloatText) bool {
 	}
 	return true
 }
+
+// colODHot is overdrive's own hot yellow-white; orange belongs to bombers and the cache.
+var colODHot = color.RGBA{0xff, 0xe6, 0x8a, 255}

@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.29
+
+**Twenty-ninth independent review pass** (scored v4.2.28 at 79.5/100). Fixes:
+- Enemy tooltips keep clear of the tower as well as the hovered unit.
+- Overdrive has its own hot yellow-white: the power ring, shock ring, sparks and callout. Orange belongs to bombers and the cache.
+- Orbital blades are bigger 9x9 pinwheels with thick hubs and hooked cyan tips.
+- All debris (sparks and hull chips) glows orange, then cools to single grey art pixels. Pink or red clumps no longer pass for mites.
+- The phaser keeps one core shape while its arms spin. Mites stride with alternating 2 px leg pairs.
+
 ## v4.2.28
 
 **Twenty-eighth independent review pass** (scored v4.2.27 at 81.1/100). Fixes:

@@ -336,7 +336,7 @@ def mite(f=0):
         for k, y in enumerate((4, 7, 10)):
             # tripod gait: legs 0 and 2 of one side move with leg 1 of the other
             phase = (k + (0 if s < 0 else 1)) % 2
-            dy = [0, -1, 0, 1][(f + 2 * phase) % 4]
+            dy = [0, -2, 0, 2][(f + 2 * phase) % 4]           # alternating leg pairs, 2px stride
             x0 = 7 + s * 2
             xm = 7 + s * 4
             x1 = 7 + s * 6
@@ -414,7 +414,7 @@ def phaser(f=0):
     # the crystal core turns: diamond, wide, square, tall
     shapes = [[(10, 6), (13, 10), (10, 13), (7, 10)], [(9, 7), (13, 9), (11, 13), (7, 11)],
               [(8, 7), (12, 7), (12, 12), (8, 12)], [(11, 7), (13, 11), (9, 13), (7, 9)]]
-    c.light("poly", shapes[(f // 2) % 4], "violet")
+    c.light("poly", shapes[0], "violet")                 # one core shape: the arms carry the spin
     return c
 
 

@@ -544,12 +544,12 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	// keep the panel off the hovered unit: try the four corners around it
 	box := R{e.Pos.X - e.Size*2.2, e.Pos.Y - e.Size*2.2, e.Size * 4.4, e.Size * 4.4}
 	pw := tw + 28
-	overlaps := func(x, y float64) bool {
-		return x < box.X+box.W && x+pw > box.X && y < box.Y+box.H && y+h > box.Y
-	}
+	tower := R{TowerPos.X - TowerR - 24, TowerPos.Y - TowerR - 24, 2 * (TowerR + 24), 2 * (TowerR + 24)}
+	hit := func(b R, x, y float64) bool { return x < b.X+b.W && x+pw > b.X && y < b.Y+b.H && y+h > b.Y }
+	overlaps := func(x, y float64) bool { return hit(box, x, y) || hit(tower, x, y) }
 	if overlaps(x, y) {
 		for _, c := range [][2]float64{{box.X + box.W + 6, box.Y}, {box.X - pw - 6, box.Y}, {box.X, box.Y - h - 6}, {box.X, box.Y + box.H + 6}} {
-			if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 {
+			if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 && !overlaps(c[0], c[1]) {
 				x, y = c[0], c[1]
 				break
 			}

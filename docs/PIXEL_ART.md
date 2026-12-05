@@ -498,7 +498,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.26 | **73.8** | Aim cursor vs spawn pips fixed, red overload mostly fixed, blades partly fixed. A reticle framing several units, boss ring stack, 1-px overdrive arcs, the cursor over hovered elites remained |
 | v4.2.27 | **81.1** | Reticle and overdrive arcs fixed, aim cursor mostly fixed, boss arrival improved. Remaining notes: charge ring shares orange with the overdrive arcs, ember debris looks like small units, shurikens read as "+" marks, low-amplitude in-betweens |
 
-| v4.2.28 | (fixes for all of the above) | Pulsing white/red charge telegraph, orange-to-grey kill sparks, hooked pinwheel blades with a smear, 8-frame splitter and phaser spins |
+| v4.2.28 | **79.5** | Charge ring hue and spin in-betweens fixed, warm debris mostly fixed. Tooltip over the tower, orange overload, small blades, phaser core swaps, pink debris remained |
+| v4.2.29 | (fixes for all of the above) | Tooltip avoids the tower, yellow-white overdrive, 9x9 pinwheel blades, grey single-pixel debris, fixed phaser core, 2-px mite stride |
 
 **Where it ended.** From v4.2.13 on, the score moved up into a 72.6-81 band. The last two rounds
 scored 73.8 and 81.1. What remains is polish: one more distinct hue for the boss charge,

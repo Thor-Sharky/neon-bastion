@@ -94,7 +94,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		segs := 2 + pt*2
 		rc := tierCols[pt]
 		if w.odT > 0 {
-			rc = colOrange // overdrive recolours the power ring instead of adding more arcs
+			rc = color.RGBA{0xff, 0xe6, 0x8a, 255} // hot yellow-white: no unit wears it
 		}
 		for _, e := range w.enemies {
 			if e.Boss && e.Tele > 0 {
@@ -485,16 +485,16 @@ var bladePix = [7]string{
 func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 	ice := color.RGBA{0xd0, 0xe8, 0xff, 255}
 	edge := color.RGBA{0x3c, 0xc8, 0xe6, 255} // cyan hook tips: the tower's colour
-	x0, y0 := snap2(x)-7, snap2(y)-7
-	for r := 0; r < 7; r++ {
-		for c := 0; c < 7; c++ {
+	x0, y0 := snap2(x)-9, snap2(y)-9
+	for r := 0; r < 9; r++ {
+		for c := 0; c < 9; c++ {
 			ch := bladePixV2[r][c] // pinwheel: hooked arms read as a spinning blade
 			if ch == '.' {
 				continue
 			}
 			cc, rr := c, r
 			for k := 0; k < rot; k++ {
-				cc, rr = 6-rr, cc
+				cc, rr = 8-rr, cc
 			}
 			col := ice
 			switch ch {
@@ -516,12 +516,14 @@ func chargeCol(t float64, i int) color.RGBA {
 	return color.RGBA{0xff, 0x8a, 0x8a, 255}
 }
 
-var bladePixV2 = [7]string{
-	"...oo..",
-	"...#...",
-	"o..#...",
-	"###*###",
-	"...#..o",
-	"...#...",
-	"..oo...",
+var bladePixV2 = [9]string{
+	"....oo...",
+	"....#....",
+	"o...#....",
+	"o..###...",
+	"####*####",
+	"...###..o",
+	"....#...o",
+	"....#....",
+	"...oo....",
 }

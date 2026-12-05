@@ -308,7 +308,11 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		if p.Shard {
 			if f > 0.25 {
 				sz := math.Max(2, math.Round(p.Size*f/2)*2)
-				rect(g.spr, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, lerpC(p.Col, colWhite, f*0.5))
+				sc := color.RGBA{0xff, 0x9a, 0x40, 255} // hull chips glow orange, then cool to grey
+				if f < 0.55 {
+					sc = color.RGBA{0x70, 0x70, 0x86, 255}
+				}
+				rect(g.spr, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, sc)
 			}
 			continue
 		}
@@ -326,14 +330,17 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 				c = color.RGBA{0xff, 0x9a, 0x40, 255} // kill sparks burn orange, never enemy red
 			case f < 0.45 && warm:
 				c = color.RGBA{0x70, 0x70, 0x86, 255} // cools to grey ash: warm specks read as enemies
-			case f < 0.22:
-				c = scaleC(c, 0.7)
+			case f < 0.45:
+				c = color.RGBA{0x70, 0x70, 0x86, 255} // all debris ends as grey ash
 			}
 			a := 1.0
 			if f < 0.22 {
 				a = 0.4 // falls in the 50% checker band: a dithered fade-out
 			}
 			sz := math.Max(2, math.Round(p.Size*f*1.4/2)*2)
+			if f < 0.45 {
+				sz = 2 // cooled specks are single art pixels, never unit-sized clumps
+			}
 			rect(g.spr, snap2(p.Pos.X)-sz/2, snap2(p.Pos.Y)-sz/2, sz, sz, alpha(c, a))
 		}
 	}
