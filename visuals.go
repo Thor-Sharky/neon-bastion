@@ -222,7 +222,11 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			// a band as wide as the boss: a faint fill always, bright edges that flash
 			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)
 			end := e.Pos.Add(dir.Mul(L))
-			line(dst, e.Pos, end, e.Size*1.8, alpha(colBad, 0.18)) // warning red, light enough that units and hits inside stay readable
+			// no fill: red cross-bars march toward the hull, so units inside keep their rims
+			for s := math.Mod(g.t*120, 24); s < L; s += 24 {
+				c := e.Pos.Add(dir.Mul(s))
+				line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 2, alpha(colBad, 0.7))
+			}
 			ec := color.RGBA{0xff, 0xa8, 0xa8, 255} // edges always visible: pale pink, flashing to white
 			if on {
 				ec = colWhite

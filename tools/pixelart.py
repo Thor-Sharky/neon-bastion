@@ -408,7 +408,8 @@ def splitter(f=0):
     for i, (x, y) in enumerate(pods):
         c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 5)
         c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 4)
-        c.mark("points", [(x - 3, y - 3), (x - 2, y - 4), (x - 4, y - 2)], M[7])   # top-left specular rim
+        c.mark("points", [(x - 3, y - 3), (x - 2, y - 4), (x - 4, y - 2), (x - 3, y - 2), (x - 2, y - 3)], M[7])   # hard top-left specular cluster
+        c.mark("points", [(x + 2, y + 3), (x + 3, y + 2), (x + 3, y + 3)], M[2])   # darker core shadow, bottom-right
         hot = i == (f * 3 // 8) % 3                     # pods pulse in sequence
         c.lights.append((c._shape("rect", (x - 1, y, x + 1, y)), PALETTE["red"] if hot else PALETTE["red"][:-2], True))   # slit eye, not a medkit cross
     c.light("rect", (11, 11, 12, 12), "red")            # hostile red cores: steel+cyan is the tower's
@@ -683,7 +684,10 @@ def floor():
             if px[x, y][:3] != M[1]:
                 continue
             d = min(x, y, W - 1 - x, H - 1 - y)
-            if d < 10 or (d < 22 and (x + y) % 2 == 0):
+            # graded falloff: full, 75%, 50%, 25% ordered dither as it nears the edge
+            b = [(0, 0), (1, 0), (0, 1), (1, 1)].index((x % 2, y % 2))
+            dens = 4 if d < 6 else 3 if d < 14 else 2 if d < 22 else 1 if d < 30 else 0
+            if b < dens:
                 px[x, y] = M[0] + (255,)
                 continue
             # (light pool removed: the ordered dither read as a screen-door mesh at 2x)

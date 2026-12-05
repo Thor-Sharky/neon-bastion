@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.61
+
+**Sixty-first independent review pass** (scored v4.2.60 at 78.8/100). Fixes:
+- The charge lane has no fill: red cross-bars march toward the hull between its white edges, so units inside keep their rims and silhouettes.
+- The floor vignette is a graded ordered-dither falloff (full, 75%, 50%, 25%) instead of a hard checker band.
+- Splitter pods get a hard top-left specular cluster and a darker bottom-right core.
+
 ## v4.2.60
 
 **Sixtieth independent review pass** (scored v4.2.59 at 80.3/100). Fixes:
