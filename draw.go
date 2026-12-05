@@ -238,9 +238,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 					}
 				}
 				if under {
-					// a unit is underneath: just the text, no plate, so the unit stays visible
-					mono(screen, t.Text, size, x, y, t.Col, AlignC) // full colour, no plate
-					continue
+					continue // a unit is underneath: the callout waits rather than covering it
 				}
 				rect(screen, x-bw/2, y-14, bw, 28, colBG) // solid backing strip
 			}

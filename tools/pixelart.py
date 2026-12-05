@@ -52,7 +52,9 @@ def rotate_canvas(c, q):
     t = {1: Image.ROTATE_270, 2: Image.ROTATE_180, 3: Image.ROTATE_90}[q]
     c.layers = [(m.transpose(t), s) for m, s in c.layers]
     c.lights = [(m.transpose(t), r, g) for m, r, g in c.lights]
-    c.marks = [(m.transpose(t), col) for m, col in c.marks]
+    # highlight marks are painted for the top-left light: rotating them would put rim
+    # light on the wrong side, so the turned facings rely on their own plane shading
+    c.marks = [(m.transpose(t), col) for m, col in c.marks if col not in (M[6], M[7])]
     if q % 2:
         c.w, c.h = c.h, c.w
     return c

@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.57
+
+**Fifty-seventh independent review pass** (scored v4.2.56 at 80/100). Fixes:
+- Turned facings no longer carry rotated highlight marks. Rim pixels painted for the top-left light were ending up on the wrong side.
+- The elite shield gauge is centred on the hull and sweeps symmetrically from the top. Elite pips get a dark rim so they read as marks, not specks.
+- Callouts wait while a unit is underneath instead of covering it.
+
 ## v4.2.56
 
 **Fifty-sixth independent review pass** (scored v4.2.55 at 80.3/100). Fixes:

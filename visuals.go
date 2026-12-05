@@ -244,7 +244,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 	// elites: affix-coloured double ring and crown pips
 	if e.Elite {
 		ac := affixCols[e.Affix]
-		r := e.Size * 1.9
+		_ = e.Size // marks size themselves from the drawn footprint (spriteRadius)
 		// two short bracket arcs (not a full ring) so packs of elites don't tangle
 		brk := []float64{math.Pi * 0.65, math.Pi * 1.65}
 		if e == g.w.lock {
@@ -275,13 +275,15 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			for k := 0; k < 4; k++ {
 				a := math.Pi/4 + float64(k)*math.Pi/2
 				pr := spriteRadius(e) + 2 // hugging the hull's corners, so they frame the unit
+				rect(dst, snap2(e.Pos.X+math.Cos(a)*pr)-4, snap2(e.Pos.Y+math.Sin(a)*pr)-4, 8, 8, color.RGBA{0x0b, 0x0a, 0x16, 255}) // dark rim
 				rect(dst, snap2(e.Pos.X+math.Cos(a)*pr)-2, snap2(e.Pos.Y+math.Sin(a)*pr)-2, 4, 4, ac)
 			}
 		}
 		// (crown pips removed: per-unit coloured triplets read as confetti in packs)
 		if e.Shield > 0 && (!follower || e == g.w.lock) {
 			f := e.Shield / e.MaxShield
-			arc(dst, e.Pos.X, e.Pos.Y, r, -math.Pi*0.55, -math.Pi*0.55+1.1*math.Pi*f, 4, scaleC(affixCols[AffShield], 0.8)) // solid 2 art px // open gauge (max 270°) so it never reads as a target ring
+			sr := spriteRadius(e) + 8 // centred on the hull, sweeping symmetrically from the top
+			arc(dst, e.Pos.X, e.Pos.Y, sr, -math.Pi/2-0.55*math.Pi*f, -math.Pi/2+0.55*math.Pi*f, 4, scaleC(affixCols[AffShield], 0.8)) // open gauge (max 270°) so it never reads as a target ring
 		}
 		lead := true
 		for _, o := range g.w.enemies {
