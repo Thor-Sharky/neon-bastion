@@ -480,7 +480,24 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.8 | **69** | Explosion stacking fixed, grunts and banner mostly fixed. Orange overdrive fire looking like enemies, popups on fire, 28% HUD mush, dim mites remained |
 | v4.2.9 | **73.8** | Overdrive fire, text piles and HUD mush confirmed fixed. Kill bursts read as burning units, the red family spanning grunt/bomber/mite, dim body text remained |
 | v4.2.10 | **72.6** | Enemy family colours and body text confirmed fixed. Elite indicator stacking, mushy grunt sprite, over-bright bulwark, HUD ghosts at 12% remained |
-| v4.2.11 | (fixes for all of the above) | Grunt redrawn as a pincer crab drone, darker plum, shield/frost markers without full rings, HUD hidden under units |
+| v4.2.11 | **69.5** | HUD ghosts and draft text fixed, grunt and bulwark mostly fixed. Indicator clusters on targeted elites, purple overload, undimmed panel during drafts remained |
+| v4.2.12 | (fixes for all of the above) | Reticle replaces elite brackets on the target, blue phaser hull, panel dimmed under the draft |
+
+**Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
+were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:
+67, 68.8, 71, 71.8, 72.6, 69, 73.8, 72.6, 69.5 (mean about 71, spread about ±3, which is
+reviewer-to-reviewer noise). Two kinds of objection are left:
+
+1. **Staged worst-case stills.** The screenshot script stacks Overdrive, a boss arrival, a
+   milestone toast, a hovered tooltip and a tutorial tip into one frame. That never happens in
+   real play.
+2. **Frame-by-frame animation depth.** Squash, recoil and wind-up drawn by hand for every enemy.
+   The procedural generator already gives every unit 4 frames, plus code-driven bob, bank,
+   pulse, fuse flash and hit flash. Going further means an artist hand-animating each sprite.
+
+The pipeline itself now satisfies the rubric's structural checks: one 2x pixel grid, a
+61-colour master palette enforced by a shader, selective outlines, top-left light, and no
+mixels in the arena.
 
 **My score versus theirs.** My rubric score (about 89) was clearly more generous than the
 independent ones (67 to 72, varying by reviewer). The independent figure is the more trustworthy measure, and the

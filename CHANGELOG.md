@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.12
+
+**Thirteenth independent review pass** (scored v4.2.11 at 69.5/100). Fixes:
+- The targeted unit drops its elite bracket arcs because the reticle already frames it. Only its affix badge stays.
+- Phasers get a blue-violet hull, so purple no longer covers the bulwark, phasers and tower arcs at once.
+- The draft modal dims the upgrade panel and top bar along with the arena.
+
 ## v4.2.11
 
 **Twelfth independent review pass** (scored v4.2.10 at 72.6/100). Fixes:

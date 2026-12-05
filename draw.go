@@ -238,6 +238,8 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.drawTopBar(screen)
 	g.drawPanel(screen)
 	if w.drafting && !w.over {
+		rect(screen, PX, 0, ScreenW-PX, ScreenH, alpha(colBG, 0.7)) // dim the panel like the arena
+		rect(screen, 0, 0, PX, ArenaY, alpha(colBG, 0.7))
 		g.fx.Clear()
 		g.drawDraft(screen)
 		screen.DrawImage(g.fx, nil)

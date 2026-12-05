@@ -39,7 +39,7 @@ PALETTE = {
     "slate": [hx(c) for c in ["2a3a4c", "40586c", "60808e", "90aab0", "cce0dc"]],
 }
 HULL = {"grunt": "rust", "bomber": "orange", "mite": "magenta",
-        "tank": "plum", "phaser": "plum",
+        "tank": "plum", "phaser": "blue",
         "runner": "slate", "splitter": "slate"}
 
 

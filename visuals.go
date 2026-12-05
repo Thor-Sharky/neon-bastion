@@ -233,7 +233,11 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		ac := affixCols[e.Affix]
 		r := e.Size * 1.9
 		// two short bracket arcs (not a full ring) so packs of elites don't tangle
-		for _, a0 := range []float64{math.Pi * 0.65, math.Pi * 1.65} {
+		brk := []float64{math.Pi * 0.65, math.Pi * 1.65}
+		if e == g.w.lock {
+			brk = nil // the target reticle already frames this unit; keep only the badge
+		}
+		for _, a0 := range brk {
 			arc(dst, e.Pos.X, e.Pos.Y, r, a0, a0+0.7, 2, ac)
 		}
 		for k := 0; k < 3; k++ {
