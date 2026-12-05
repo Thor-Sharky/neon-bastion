@@ -413,3 +413,21 @@ Palette and colour rises from 4.5 to **5**. The art total is now **about 86 / 10
   2px but not identical to it.
 - **Never seen on real hardware:** the Windows build hasn't been viewed on a real display
   here, and Wine doesn't run in this container.
+
+## v4.1.2 follow-up
+
+- **Animation with anticipation:** gunner charge frames are driven by the real attack timer.
+  The Juggernaut rears back and shudders before charging, and leaves dithered smear frames
+  while it charges.
+- **Tried and rejected:** automatic outer-edge anti-aliasing (in-between values in stair-step
+  corners). Under zoom it softened silhouettes against the floor, which the fundamentals
+  research specifically warns about, so it was reverted. Selective outlines stay.
+- **Label size:** the default 8px Silkscreen labels sit on a 1px grid, exactly half the art's
+  2px pixel. The research accepts an integer multiple for UI, and Large Text renders every
+  label in Tiny5 at a true 2px grid. Large Text layouts were fixed so nothing overflows.
+- **Hardware check:** I tried to run the Windows .exe under Wine again, this time installing
+  the 32-bit Wine packages. Wine still crashes in this container before any program starts,
+  so the .exe has to be checked on a real Windows machine.
+
+Score stays at **about 89 / 100**. Animation is now 4, with anticipation and smears on the
+key units. The remaining points need hand-pixelled refinement and hand-keyed locomotion.

@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.1.2
+
+### Animation
+- **Gunners show anticipation tied to gameplay:** their barrel-charge frames follow the real
+  shot timer, so the charge peaks just as they fire.
+- **The Juggernaut** rears back two art pixels and shudders during its warning, then leaves a
+  dithered smear trail while charging.
+
+### Fixes
+- **Large Text mode:** module-card footnotes no longer run off the card, and level tags no
+  longer collide with long module names.
+
 ## v4.1.1
 
 ### Visual fixes

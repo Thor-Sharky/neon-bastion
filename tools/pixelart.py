@@ -171,7 +171,8 @@ class Canvas:
                     # selective outline: the lit (top-left) rim is a lighter metal step,
                     # the shadow side stays near-black
                     lit = (sol(1, 0) or sol(0, 1)) and not (sol(-1, 0) or sol(0, -1))
-                    op[x, y] = (M[2] if lit else OUTLINE) + (255,)
+                    col = M[2] if lit else OUTLINE
+                    op[x, y] = col + (255,)
         return out, emi
 
 

@@ -317,6 +317,10 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 		fps = 12 // engines and legs cycle fast
 	}
 	alt := int(g.t*fps + e.Spin*3)
+	if e.Kind == EGunner && e.Pos.Dist(TowerPos) <= 205 {
+		// anticipation tied to gameplay: the barrel charge tracks the real shot timer
+		alt = min(3, int((1-math.Max(0, e.AtkCD)/2)*4))
+	}
 	if e.Blink > 0 && math.Mod(g.t*30, 2) < 1 {
 		return // phaser blink flicker
 	}
@@ -326,8 +330,24 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	case e.Kind == EGrunt || e.Kind == EGunner || e.Kind == EPhaser || (e.Boss && e.BossType != BossJuggernaut):
 		py -= []float64{0, 2, 2, 0}[((alt%4)+4)%4]
 	}
+	px := e.Pos.X
+	if e.Boss && e.BossType == BossJuggernaut {
+		away := e.Pos.Sub(TowerPos).Norm()
+		if e.Tele > 0 {
+			// anticipation: rear back two art pixels and shudder before the charge
+			px += away.X*4 + []float64{-2, 2}[int(g.t*30)%2]
+			py += away.Y * 4
+		}
+		if e.Dash > 0 {
+			// smear: dithered afterimages trailing the charge
+			for k := 1; k <= 3; k++ {
+				p := e.Pos.Add(away.Mul(float64(k) * 14))
+				drawSprWhite(glow, s, p.X, p.Y, 0, rot, alt, 0.5-0.13*float64(k))
+			}
+		}
+	}
 	drawSprShadow(dst, s, e.Pos.X, e.Pos.Y, 0, rot)
-	drawSpr(dst, s, e.Pos.X, py, 0, rot, alt, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(dst, s, px, py, 0, rot, alt, plainCS(), ebiten.BlendSourceOver)
 	if e.SlowT > 0 && e.SlowF < 1 {
 		// frost: a palette-cyan ring with four ice pips instead of an off-palette tint
 		r := float64(s.w) + 4
@@ -337,9 +357,9 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 			rect(dst, e.Pos.X+math.Cos(a)*r-1, e.Pos.Y+math.Sin(a)*r-1, 2, 2, colWhite)
 		}
 	}
-	drawSprE(glow, s, e.Pos.X, py, 0, rot, alt, 0.55)
+	drawSprE(glow, s, px, py, 0, rot, alt, 0.55)
 	if e.Hit > 0.05 {
-		drawSprWhite(dst, s, e.Pos.X, py, 0, rot, alt, 1)
+		drawSprWhite(dst, s, px, py, 0, rot, alt, 1)
 	}
 }
 

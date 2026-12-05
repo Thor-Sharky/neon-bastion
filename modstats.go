@@ -80,5 +80,5 @@ func modNote(id string) string {
 	case "chain":
 		return "Triggers on tower bolt hits"
 	}
-	return "Damage % = share of your tower's damage"
+	return "% = share of tower damage"
 }

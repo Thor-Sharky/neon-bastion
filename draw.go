@@ -990,7 +990,12 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 			if l == 0 {
 				mono(screen, "OFFLINE", 8, r.X+r.W-14, r.Y+20, alpha(colDim, 0.8), AlignR)
 			} else {
-				mono(screen, fmt.Sprintf("MK %d/%d", l, d.Max), 8, r.X+r.W-14, r.Y+20, d.Col, AlignR)
+				mk := fmt.Sprintf("MK %d/%d", l, d.Max)
+				my := r.Y + 20.0
+				if r.X+80+monoW(strings.ToUpper(d.Name), 16)+8 > r.X+r.W-14-monoW(mk, 8) {
+					my = r.Y + 8 // long names: lift the level tag above the title line
+				}
+				mono(screen, mk, 8, r.X+r.W-14, my, d.Col, AlignR)
 			}
 			drawText(screen, d.Desc, 11, false, r.X+80, r.Y+32, colDim, AlignL)
 
