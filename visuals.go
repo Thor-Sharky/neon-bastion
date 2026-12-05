@@ -96,7 +96,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		}
 		for s := 0; s < segs; s++ {
 			a := t*0.5 + float64(s)*2*math.Pi/float64(segs)
-			arc(dst, x, y, R+20, a, a+math.Pi/float64(segs)*0.8, 2, alpha(rc, 0.8))
+			arc(dst, x, y, R+20, a, a+math.Pi/float64(segs)*0.8, 4, rc) // 2 art px: matches the sprite outlines
 		}
 	}
 	// armour plates
@@ -165,6 +165,11 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 	circle(dst, TowerPos.X, TowerPos.Y, r, alpha(c, 0.03))
 	// range edge: a regular ring of 2x2 dots (one art pixel each) that reads as a boundary,
 	// not as scratches on the floor
+	for _, e := range w.enemies {
+		if e.Boss && e.Tele > 0 {
+			return // the charge telegraph owns the field while it winds up
+		}
+	}
 	n := int(2 * math.Pi * r / 20) // sparse: the edge, not another ring around the tower
 	for i := 0; i < n; i++ {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
@@ -198,7 +203,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 	// boss aura and mechanic tells
 	if e.Boss {
 		bc := bossCols[e.BossType]
-		for k := 0; k < 3; k++ {
+		for k := 0; k < 1; k++ { // one aura ring: three stacked rings cluttered boss arrivals
 			p := math.Mod(g.t*0.8+float64(k)/3, 1)
 			ringC(dst, e.Pos.X, e.Pos.Y, e.Size*1.8+p*40, 1.5, alpha(bc, 0.3*(1-p)))
 		}
@@ -448,7 +453,7 @@ func (g *Game) drawLock(dst *ebiten.Image, w *World) {
 		return
 	}
 	c := colBad
-	r := snap(e.Size*1.9 + 4 + 3*math.Sin(g.t*8))
+	r := snap2(e.Size*1.15 + 4 + 2*math.Round(math.Sin(g.t*8))) // hugs the hitbox: one unit, never a pack
 	l := math.Max(6, r*0.5)
 	x, y := snap(e.Pos.X), snap(e.Pos.Y)
 	for _, s := range [][2]float64{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {

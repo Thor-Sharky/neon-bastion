@@ -495,7 +495,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.23 | **78.3** | Bursts over units fixed, HUD overlap mostly fixed. Elite cluster marks, cyan meaning too many things, pointer-like blades, the goal line over units remained |
 | v4.2.24 | **77.5** | Goal line fixed, elite marks and cyan improved. Crown-pip confetti, needle-like blades, cyan blades next to cyan bolts remained |
 | v4.2.25 | **76** | Elite confetti fixed, cyan mostly fixed. Blades still rendering as blobs and needles, red overload at the boss, the white aim cursor matching spawn pips remained |
-| v4.2.26 | (fixes for all of the above) | Pixel-shuriken blades, orange-white wind-up ring, pale-magenta L-bracket aim cursor |
+| v4.2.26 | **73.8** | Aim cursor vs spawn pips fixed, red overload mostly fixed, blades partly fixed. A reticle framing several units, boss ring stack, 1-px overdrive arcs, the cursor over hovered elites remained |
+| v4.2.27 | (fixes for all of the above) | Hitbox-sized reticle, one boss aura ring, range edge hidden during a charge, 2-px overdrive segments, cursor hidden on hover |
 
 **Plateau.** Across nine fresh reviewers from v4.2.3 to v4.2.11, every round's concrete findings
 were fixed, and each next reviewer confirmed those fixes. Yet the totals stayed in one band:

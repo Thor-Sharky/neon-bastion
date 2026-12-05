@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.27
+
+**Twenty-seventh independent review pass** (scored v4.2.26 at 73.8/100). Fixes:
+- The target reticle hugs the target's hitbox, so it frames one unit and never a whole pack.
+- Bosses have one aura ring instead of three stacked rings.
+- The range edge hides while a boss charge winds up, leaving the field to the telegraph.
+- Overdrive ring segments are 2 art px thick, matching the sprite outlines.
+- The strike-aim cursor hides while you hover an enemy, so it can't be mistaken for an elite mark.
+
 ## v4.2.26
 
 **Twenty-sixth independent review pass** (scored v4.2.25 at 76/100). Fixes:

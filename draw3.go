@@ -639,7 +639,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		}
 	}
 	// aiming reticle at the cursor
-	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused {
+	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused && !g.hoverEnemy() {
 		x, y := snap(g.mx), snap(g.my)
 		// four pale-magenta L brackets: the strike's colour, a cursor shape no marker uses
 		pm := color.RGBA{0xff, 0xa8, 0xf4, 255}
