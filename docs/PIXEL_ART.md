@@ -540,7 +540,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.64 | **80.3** | Pip size and loose badges confirmed fixed. The shield badge sitting on its own gauge arc remained, plus recurring notes (hue overlap, blade size, vignette texture, animation depth) |
 | v4.2.65 | (fix) | Shielded elites' badges sit outside the gauge arc |
 | v4.2.66 | **80.3** | Strike/mite colour fixed, blades, vignette and gunner mostly fixed. New notes reverse earlier ones (the badge was "floating" when far, "covering" when near) |
-| v4.2.67 | (fixes) | Saw-ring orbital blades, sparse-only vignette dither, gunner hull dip and pod flare on recoil |
+| v4.2.67 | **80.3** | Blades no longer read as "+", gunner hull animates, vignette mesh mostly gone. Fifth straight reviewer at 80.3 |
 
 **Convergence.** From v4.2.20 to v4.2.35, forty-six fresh reviewers scored between 71.8 and 81.1. Over the last
 twenty rounds (v4.2.45 to v4.2.64) the band tightened to 77-81.1 (mean about 80), with grid
