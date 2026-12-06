@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.105
+- Bombers are pushed to bright yellow-gold with a dark band across the wings, so they read apart from orange gunners at a glance.
+
 ## v4.2.104
 - Grunt hulls are one value darker, so packed grunts keep their edges and the red cores pop.
 - The strike-aim crosshair is pale magenta-white, leaving violet to phaser cores and the strike ring itself.

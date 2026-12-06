@@ -464,6 +464,7 @@ def bomber(f=0):
     # the core keeps its shape every frame and pulses in value only
     c.lights.append((c._shape("ellipse", (6, 8, 11, 13)), ramp_for("red", f), True))
     c.light("rect", (6, 15, 11, 15), "gold", False)
+    c.mark("line", [(5, 6), (12, 6)], M[2])             # dark hazard band across the body: a bomb, not a gunner
     sy = [1, 2, 3, 5, 6, 7][f % 6]                       # fuse spark runs down the spine
     c.light("rect", (8, sy, 9, sy + 1), "gold")
     return c
@@ -833,6 +834,8 @@ def main():
     flames = {"runner": ((7, 8, 16), [2, 3, 4, 3, 1, 2]), "bomber": ((7, 10, 16), [1, 3, 2, 4, 3, 2])}
     for name, fn in SPRITES.items():
         lift = 1 if name in ANIMATED else 0
+        if name == "bomber":
+            lift = 2                                     # bombers pushed to bright yellow-gold: apart from gunner orange
         if name == "grunt":
             lift = 0                                     # grunts one step darker: packed crabs keep their edges
         if name in ("gunner", "runner", "phaser"):

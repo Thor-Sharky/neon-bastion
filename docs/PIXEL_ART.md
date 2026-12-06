@@ -580,7 +580,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.101 | (fixes) | Ice-blue spawn pips and badge shine, 1-art-px lane edges |
 | v4.2.102 | 81.1 | Lane edges, runner fixed; grunt red mass when packed, tooltip still 4 lines, violet overload, side-leg gaps, subtle cycles |
 | v4.2.103 | (fixes) | Knee bridge on grunt legs, 3-line elite tooltip |
-| v4.2.104 | (fixes) | Darker grunt hulls, magenta-white aim cursor |
+| v4.2.104 | 80.3 | Packed grunts, tooltip length, cursor fixed; gunner vs bomber hue, lane through grunts, tooltip size, warning rule under units, thin cycles |
+| v4.2.105 | (fixes) | Yellow-gold bombers with a dark band |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
