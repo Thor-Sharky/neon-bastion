@@ -342,7 +342,8 @@ def tank(f=0):
 
 def gunner(f=0):
     c = Canvas(20)
-    pts = [(10 + 9 * math.cos(math.radians(a)), 11 + 9 * math.sin(math.radians(a))) for a in range(-90, 270, 72)]
+    dip = 1 if f == 4 else 0                            # the hull squashes down 1px as it fires
+    pts = [(10 + 9 * math.cos(math.radians(a)), 11 + dip + 9 * math.sin(math.radians(a))) for a in range(-90, 270, 72)]
     c.body("poly", pts, 4)
     recoil = f >= 4                                     # frames 4-5: the kick after a shot
     c.body("rect", (9, 2 if recoil else 0, 10, 9 if recoil else 8), 5)   # barrel slides back 2px
@@ -354,7 +355,7 @@ def gunner(f=0):
     else:
         charge = [1, 3, 5, 7][f]                        # barrel charges up (same hue every frame)
         c.light("rect", (9, 8 - charge, 10, 8), "gold", True)
-    c.light("points", [(3, 15), (16, 15)], "gold")
+    c.light("points", [(3, 15 + dip), (16, 15 + dip)], "gold" if f < 4 else "orange")   # side pods flare on recoil
     return c
 
 
@@ -693,7 +694,9 @@ def floor():
             d = min(x, y, W - 1 - x, H - 1 - y)
             # graded falloff: full, 75%, 50%, 25% ordered dither as it nears the edge
             bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]][y % 4][x % 4]
-            t = max(0.0, 1 - d / 32.0) * 16                 # smooth 4x4 ordered-dither falloff
+            t = max(0.0, 1 - d / 32.0) * 9                  # sparse levels only: falloff without a visible mesh
+            if d < 4:
+                t = 16
             if bayer < t:
                 px[x, y] = M[0] + (255,)
                 continue

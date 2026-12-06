@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.67
+
+**Sixty-sixth independent review pass** (scored v4.2.66 at 80.3/100). Fixes:
+- Orbital blades are 11x11 saw rings: a steel ring with off-set cyan teeth and a white hub. They read as spinning blades at native size, not as a "+".
+- The floor vignette uses only the sparse dither levels, so no mesh shows in the corners.
+- The gunner's hull dips 1 px on its firing frame, and its side pods flare orange on recoil, so the whole body reacts, not just the barrel.
+
 ## v4.2.66
 
 **Fixes for the open review notes** (v4.2.64 scored 80.3/100):
