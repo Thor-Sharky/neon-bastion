@@ -346,7 +346,7 @@ func (g *Game) drawScreenFX(dst *ebiten.Image) {
 	// cash orbs
 	for _, o := range g.orbs {
 		// exactly 2x on even pixels: one coin pixel per art pixel, like every other sprite
-		drawSpr(dst, sprCoin, snap2(o.Pos.X), snap2(o.Pos.Y), float64(sprCoin.w)*2, 0, 0, plainCS(), ebiten.BlendSourceOver)
+		drawSpr(dst, sprCoin, snap2(o.Pos.X)+float64(sprCoin.w%2), snap2(o.Pos.Y)+float64(sprCoin.w%2), float64(sprCoin.w)*2, 0, 0, plainCS(), ebiten.BlendSourceOver) // odd width: shift so the corner lands on an even pixel
 	}
 	// low hull warning
 	f := w.hp / w.maxHP()

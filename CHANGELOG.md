@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.126
+- The 11px coin sprite is shifted by one pixel so its 2x corner lands on an even pixel: a full-arena 2x2 scan now finds no art off the grid (only the intentional UI-grid text labels).
+
 ## v4.2.125
 - Cash pickup orbs draw at exactly 2x on even pixels, like every other sprite (the last art element off the pixel grid).
 - The help screen lists C for cycling the tower frame.
