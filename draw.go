@@ -1390,7 +1390,7 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		if e.Dead || !e.Elite || !e.pips {
 			continue
 		}
-		hw := spriteRadius(e) / 0.9 // drawn half-width
+		hw := tightHalf(e) // the sprite's own half-width, not the padded separation radius
 		for k := 0; k < 4; k++ {
 			sx, sy := float64(k%2*2-1), float64(k/2*2-1)
 			px, py := snap2(e.Pos.X+sx*(hw+2)), snap2(e.Pos.Y+sy*(hw+2)) // just outside the corners
@@ -1402,12 +1402,9 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		if e.Dead || !e.Elite || !e.badge {
 			continue
 		}
-		hw := e.Size
-		if s := sprEnemy[e.Kind]; s != nil {
-			hw = math.Max(hw, float64(s.w))
-		}
+		hw := tightHalf(e)
 		// try the four corners and take the first one clear of other units and caches
-		corners := [][2]float64{{hw + 18, -hw - 16}, {-hw - 18, -hw - 16}, {hw + 18, hw + 10}, {-hw - 18, hw + 10}} // clear of the hull bar and reticle
+		corners := [][2]float64{{hw + 12, -hw - 12}, {-hw - 12, -hw - 12}, {hw + 12, hw + 8}, {-hw - 12, hw + 8}} // close to the hull, clear of its bar
 		x, y := e.Pos.X+corners[0][0], e.Pos.Y+corners[0][1]
 		for _, c := range corners {
 			cx, cy := e.Pos.X+c[0], e.Pos.Y+c[1]
@@ -1432,4 +1429,17 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		y = math.Max(ArenaY+20, math.Min(ArenaY+ArenaH-20, y))
 		drawAffixPix(dst, e.Affix, x, y, 2, affixCols[e.Affix])
 	}
+}
+
+// tightHalf is a unit's drawn half-width in world px (sprite px are 2 world px, minus the pad).
+func tightHalf(e *Enemy) float64 {
+	hw := e.Size
+	s := sprEnemy[e.Kind]
+	if e.Boss {
+		s = sprBoss[e.BossType]
+	}
+	if s != nil {
+		hw = math.Max(hw, float64(s.w)-2)
+	}
+	return hw
 }

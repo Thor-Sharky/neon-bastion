@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.64
+
+**Sixty-fourth independent review pass** (scored v4.2.63 at 81/100). Fixes:
+- Elite pips and badges are placed from the sprite's tight footprint, not the padded separation radius, so they hug their unit instead of floating loose.
+
 ## v4.2.63
 
 **Sixty-third independent review pass** (scored v4.2.62 at 80.3/100). Fixes:
