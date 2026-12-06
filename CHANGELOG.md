@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.63
+
+**Sixty-third independent review pass** (scored v4.2.62 at 80.3/100). Fixes:
+- Damage numbers are centred above the hull bar, so they never land on a corner badge.
+- An elite's footprint in the separation pass includes its pips and shield arc, so neighbours keep clear of its marks.
+
 ## v4.2.62
 
 **Sixty-second independent review pass** (scored v4.2.61 at 80.3/100). Fixes:

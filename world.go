@@ -1798,7 +1798,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 		if crit {
 			c = color.RGBA{255, 230, 80, 255}
 		}
-		p := e.Pos.Add(Vec{-e.Size - 14, -e.Size - 14}) // up and left: clear of the reticle and the badge corner
+		p := e.Pos.Add(Vec{0, -spriteRadius(e) - 28}) // centred above the hull bar: badges live at the corners
 		merged := false
 		for i := range w.texts {
 			t := &w.texts[i]
@@ -2207,6 +2207,9 @@ func spriteRadius(e *Enemy) float64 {
 	}
 	if s != nil {
 		r = math.Max(r, float64(s.w)*0.9)
+	}
+	if e.Elite {
+		r += 8 // elite pips and shield arc are part of the footprint
 	}
 	return r
 }
