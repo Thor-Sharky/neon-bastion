@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.109
+- Splitters squash wide and stretch tall by 2px each way as their pods sway, so the cycle reads at play scale.
+
 ## v4.2.108
 - An elite that shows its affix badge draws its floor diamond at a dimmer value, so the markers on one unit no longer compete.
 

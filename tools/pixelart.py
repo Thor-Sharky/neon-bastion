@@ -442,8 +442,12 @@ def splitter(f=0):
     # and each pod breathes in and out on its own phase
     # (pods now sway a few degrees and breathe 1px instead of orbiting: rounding made the orbit jump)
     sway = [0, 4, 8, 4, 0, -4, -8, -4][f % 8]
-    pods = [(round(cx + (6 + [0, 1, 1, 0, 0, -1, -1, 0][(f + 2 * i) % 8]) * math.cos(math.radians(-90 + 120 * i + sway))),
-             round(cy + (6 + [0, 1, 1, 0, 0, -1, -1, 0][(f + 2 * i) % 8]) * math.sin(math.radians(-90 + 120 * i + sway)))) for i in range(3)]
+    # the whole cluster squashes wide then stretches tall (2px each way), so the cycle
+    # reads at 1x instead of near-identical frames
+    st = [0, 1, 1, 0, 0, -1, -1, 0][f % 8]
+    rx, ry = 5.5 + st, 5.5 - st
+    pods = [(round(cx + rx * math.cos(math.radians(-90 + 120 * i + sway))),
+             round(cy + ry * math.sin(math.radians(-90 + 120 * i + sway)))) for i in range(3)]
     c.body("ellipse", (cx - 4, cy - 4, cx + 4, cy + 4), 3)
     for i, (x, y) in enumerate(pods):
         c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 5)
