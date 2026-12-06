@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.77
+- Explosions: the fireball opens into a hot ring around a white core with a thin shockwave, then breaks into scattered embers (no flat red clumps).
+- Damage numbers stay centred over the unit they belong to while it moves.
+- Enemy tooltip avoids every unit's full drawn footprint and tries farther spots before covering anything.
+- The overdrive ring hides during the Juggernaut's charge instead of dimming to an olive arc.
+- Mites stretch 1px and squash 3px as they walk; the shield badge is a solid shield with a white crest.
+
 ## v4.2.76
 
 **Seventy-fifth independent review pass** (scored v4.2.75 at 79/100). Fixes:

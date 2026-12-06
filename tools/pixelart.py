@@ -373,7 +373,7 @@ def mite(f=0):
             c.body("line", [(x0, y), (xm, y - 1 + dy)], 4)
             c.body("line", [(x0, y + 1), (xm, y + dy)], 4)      # 2px-thick legs: single pixels flickered as noise
             c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 4)
-    sq = [0, 1, 2, 1, 0, 1, 2, 1][f % 8]               # body squashes 2px as the legs push
+    sq = [-1, 1, 3, 1, -1, 1, 3, 1][f % 8]             # body stretches 1px then squashes 3px as the legs push
     c.body("ellipse", (4 - sq, 2 + sq, 9 + sq, 12 - sq), 5)
     c.body("ellipse", (5, 0, 8, 4), 6)
     c.lights.append((c._shape("rect", (6, 1, 7, 2)), ramp_for("orange", f), True))
@@ -747,19 +747,24 @@ def explosion(size, seed):
                     elif d < 0.95 and abs(d - 0.85) < 0.06:
                         col = O[3]
                 elif f == 2:
-                    if bd < 0.4:
+                    # the fireball opens into a hot ring around a still-bright core, with a
+                    # thin shockwave racing ahead of it: a shape with falloff, not a stain
+                    if bd < 0.18:
+                        col = W
+                    elif bd < 0.42:
                         col = G[4]
-                    elif bd < 0.7:
+                    elif bd < 0.72:
                         col = O[3]
-                    elif bd < 1.0:
-                        col = O[2]
-                elif f == 3:
-                    if bd < 0.35:
-                        col = O[3]
-                    elif bd < 0.65:
-                        col = R[3]
                     elif bd < 0.95:
-                        col = Mt[3] if (x + y) % 2 == 0 else R[1]
+                        col = R[3]
+                    elif abs(d - 0.95) < 0.05:
+                        col = O[3]
+                elif f == 3:
+                    # breakup: sparse dark-red embers on a 2px lattice, no solid fill
+                    if bd < 0.3:
+                        col = O[3] if ((x // 2) * 83492791 ^ (y // 2) * 2971215073) % 3 else None
+                    elif bd < 1.0 and ((x // 2) * 73856093 ^ (y // 2) * 19349663) % 7 < 2:
+                        col = R[2]
                 elif f == 4:
                     if bd < 0.3 and rnd.random() < 0.5:
                         col = O[2]

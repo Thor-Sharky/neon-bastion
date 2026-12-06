@@ -558,7 +558,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 			return true
 		}
 		for _, o := range w.enemies {
-			if !o.Dead && o != e && hit(R{o.Pos.X - o.Size, o.Pos.Y - o.Size, 2 * o.Size, 2 * o.Size}, x, y) {
+			if or := spriteRadius(o) + 4; !o.Dead && o != e && hit(R{o.Pos.X - or, o.Pos.Y - or, 2 * or, 2 * or}, x, y) {
 				return true
 			}
 		}
@@ -566,7 +566,13 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	}
 	if overlaps(x, y) {
 		cands := [][2]float64{{box.X + box.W + 6, box.Y}, {box.X + box.W + 6, box.Y - h + box.H}, {box.X - pw - 6, box.Y}, {box.X, box.Y - h - 6}, {box.X, box.Y + box.H + 6},
-			{box.X - pw - 6, box.Y - h + box.H}, {box.X - pw/2, box.Y - h - 6}, {box.X + box.W - pw, box.Y - h - 6}}
+			{box.X - pw - 6, box.Y - h + box.H}, {box.X - pw/2, box.Y - h - 6}, {box.X + box.W - pw, box.Y - h - 6},
+			{box.X + box.W + 6, box.Y + box.H/2 - h/2}, {box.X - pw - 6, box.Y + box.H/2 - h/2}, {box.X + box.W/2 - pw/2, box.Y + box.H + 6}}
+		// then farther slots stepping away from the unit, so a crowd never ends up under the panel
+		for _, d := range []float64{40, 80, 120} {
+			cands = append(cands, [2]float64{box.X + box.W + 6 + d, box.Y}, [2]float64{box.X - pw - 6 - d, box.Y},
+				[2]float64{box.X, box.Y - h - 6 - d}, [2]float64{box.X, box.Y + box.H + 6 + d})
+		}
 		placed := false
 		for _, c := range cands {
 			if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 && !overlaps(c[0], c[1]) {

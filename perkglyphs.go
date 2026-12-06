@@ -67,7 +67,7 @@ var affixPix = [][5]string{
 	{},
 	{"...#.", "..#..", ".###.", "..#..", ".#..."}, // lightning bolt
 	{".#.#.", "#####", "#####", ".###.", "..#.."}, // heart: regen
-	{"#####", "#...#", "#...#", ".#.#.", "..#.."}, // shield outline with a V point
+	{"#####", "##w##", "#www#", ".#w#.", "..#.."}, // solid shield with a white crest: an outline read as a skull
 	{"##.##", "##.##", ".....", "##.##", "##.##"}, // split: four cells
 }
 
@@ -86,6 +86,8 @@ func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) 
 		for i, ch := range row {
 			if ch == '#' || ch == 'o' {
 				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, dark)
+			} else if ch == 'w' {
+				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, colWhite)
 			}
 		}
 	}

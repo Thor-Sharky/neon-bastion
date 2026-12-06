@@ -121,6 +121,7 @@ type FloatText struct {
 	Big  bool
 	Crit bool
 	Val  float64 // damage numbers: running total so nearby hits merge into one figure
+	Tgt  *Enemy  // damage numbers stay centred over the unit they belong to
 }
 
 type Beam struct {
@@ -1807,6 +1808,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 				t.Val += d
 				t.Text = fmtNum(t.Val)
 				t.Life = 0.6
+				t.Tgt = e
 				if crit {
 					t.Crit, t.Col = true, c
 				}
@@ -1841,7 +1843,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 			p.Y -= 16
 		}
 		if !merged && !w.underTower(p) && d >= 1 {
-			w.texts = append(w.texts, FloatText{Pos: p, Text: fmtNum(d), Life: 0.6, Col: c, Crit: crit, Val: d})
+			w.texts = append(w.texts, FloatText{Pos: p, Text: fmtNum(d), Life: 0.6, Col: c, Crit: crit, Val: d, Tgt: e})
 		}
 	}
 	if crit && src == SrcTower && w.perk("critarc") > 0 {
@@ -2129,6 +2131,9 @@ func (w *World) updateFX() {
 			// announcements hold their slot
 		} else {
 			t.Pos.Y -= 45 * dt
+			if t.Tgt != nil && !t.Tgt.Dead {
+				t.Pos.X = t.Tgt.Pos.X // keep the plate centred over its unit's bar
+			}
 		}
 		w.texts[n] = *t
 		n++

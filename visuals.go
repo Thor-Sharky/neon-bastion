@@ -96,12 +96,13 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		if w.odT > 0 {
 			rc = colODHot // cyan-white overdrive: the tower's own colour, hotter
 		}
+		hide := false
 		for _, e := range w.enemies {
 			if e.Boss && e.Tele > 0 {
-				rc = scaleC(rc, 0.5) // the boss charge owns the eye while it winds up
+				hide = true // the boss charge owns the eye; a dimmed ring read as an unexplained olive arc
 			}
 		}
-		for s := 0; s < segs; s++ {
+		for s := 0; s < segs && !hide; s++ {
 			a := t*0.5 + float64(s)*2*math.Pi/float64(segs)
 			arc(dst, x, y, R+20, a, a+math.Pi/float64(segs)*0.8, 4, rc) // 2 art px: matches the sprite outlines
 		}
