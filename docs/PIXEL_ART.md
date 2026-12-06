@@ -561,7 +561,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.82 | (fixes) | Grid-searched near tooltip, solid blade hub, diamonds above lane, solid number plates |
 | v4.2.83 | 79.5 | Blade hub, lane layering, plates, bulwark anim fixed; tooltip slicing a number, faint strike cursor, confetti embers, warning over units |
 | v4.2.84 | (fixes) | Outlined crosshair, numbers yield to tooltip, clustered embers, warning yields to units |
-| v4.2.85 | (fixes) | Grunt tripod legs, runner wing tuck, larger saw blades |
+| v4.2.85 | 77.3 | Tooltip, warning, blades fixed; thin runner/bomber cycles, checker debris (dithered hit flash), hairline rings, flat OD arcs, small glyphs |
+| v4.2.86 | (fixes) | Solid hit flash, dotted pixel rings, shaded OD arcs, runner blink, full glint sweep, smaller hub, tighter embers |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

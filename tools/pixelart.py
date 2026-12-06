@@ -315,8 +315,8 @@ def runner(f=0):
     c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
     # wing lights chase with the bank: the lifting wing's strip runs hot, the other dims
     hotl = f % 6 in (1, 2, 3)
-    c.lights.append((c._shape("line", [(4, 9), (1, 13 - lf // 2)]), PALETTE["green"] if hotl else PALETTE["green"][:-2], False))
-    c.lights.append((c._shape("line", [(11, 9), (14, 13 - rf // 2)]), PALETTE["green"][:-2] if hotl else PALETTE["green"], False))
+    c.lights.append((c._shape("line", [(4, 9), (1, 13 - lf // 2)]), PALETTE["green"] if hotl else M[2:5], False))      # off = unlit steel: a real blink
+    c.lights.append((c._shape("line", [(11, 9), (14, 13 - rf // 2)]), M[2:5] if hotl else PALETTE["green"], False))
     c.light("rect", (7, 12, 8, 15), "green")
     c.light("rect", (7, 5, 8, 6), "green")
     return c
@@ -352,7 +352,7 @@ def tank(f=0):
     c.mark("line", [(5, 5), (5, 22)], M[6])
     c.mark("line", [(6, 23), (22, 23)], M[2])           # deep lower and right bevel
     c.mark("line", [(22, 5), (22, 22)], M[2])
-    k = 10 + 3 * f                                      # a glint sweeps diagonally across the armour
+    k = 6 + 5 * f                                       # a glint sweeps diagonally across the armour over all 8 frames
     pts = [(x, k - x) for x in range(5, 23) if 4 <= k - x <= 23 and not (9 <= x <= 18 and 8 <= k - x <= 19)]
     if pts:
         c.mark("points", pts, M[7])                     # a bright glint that travels across the plates
@@ -786,12 +786,10 @@ def explosion(size, seed):
                     edge = (x % 4 == 3 and y % 4 == 3)        # round off each cluster's corner
                     if edge:
                         col = None
-                    elif bd < 0.4 and hsh < 3:
+                    elif bd < 0.35 and hsh < 3:
                         col = O[3]
-                    elif bd < 0.8 and hsh < 2:
-                        col = O[2]
-                    elif bd < 1.0 and hsh < 1:
-                        col = R[2]
+                    elif bd < 0.7 and hsh < 2:
+                        col = O[2]                    # tighter radius, no outer specks
                 elif f == 4:
                     if bd < 0.3 and rnd.random() < 0.5:
                         col = O[2]

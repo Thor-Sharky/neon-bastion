@@ -104,7 +104,11 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		}
 		for s := 0; s < segs && !hide; s++ {
 			a := t*0.5 + float64(s)*2*math.Pi/float64(segs)
-			arc(dst, x, y, R+20, a, a+math.Pi/float64(segs)*0.8, 4, rc) // 2 art px: matches the sprite outlines
+			b := a + math.Pi/float64(segs)*0.8
+			arc(dst, x, y, R+22, a, b, 2, scaleC(rc, 0.55))  // shaded outer edge
+			arc(dst, x, y, R+19, a, b, 4, rc)                // body, 2 art px
+			hx, hy := x+math.Cos(b)*(R+20), y+math.Sin(b)*(R+20) // bright leading pixel
+			rect(dst, snap2(hx)-2, snap2(hy)-2, 4, 4, colWhite)
 		}
 	}
 	// armour plates
@@ -325,11 +329,10 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 // enemy draw scale: pop in on spawn, squash on hit
 func enemyScale(e *Enemy) float64 {
 	s := 1.0
-	if e.Age < 0.25 {
-		s = e.Age / 0.25
-	}
-	if e.Hit > 0 {
-		s *= 1 + e.Hit*3
+	// no fractional scaling ever: it resampled the pixel art into smears. Spawn pops in
+	// at exactly half size, and a hit shows as a white flash, not a squash.
+	if e.Age < 0.12 {
+		s = 0.5
 	}
 	return s
 }
@@ -463,14 +466,14 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	drawSprE(glow, s, px, py, 0, rot, alt, float32(ea))
 	if e.Hit > 0.04 {
 		// short partial flash: the outline and core still read through it
-		drawSprWhite(dst, s, px, py, 0, rot, alt, 0.6)
+		drawSprWhite(dst, s, px, py, 0, rot, alt, 1) // solid: a partial alpha was dithered into a broken checker
 	} else if e.Kind == EBomber && !e.Boss {
 		// fuse ramp: flashes faster the closer it gets to the hull
 		d := e.Pos.Dist(TowerPos) - TowerR
 		if d < 160 {
 			f := 2 + 10*(1-math.Max(0, d)/160)
 			if math.Mod(g.t*f, 1) < 0.35 {
-				drawSprWhite(dst, s, px, py, 0, rot, alt, 0.75)
+				drawSprWhite(dst, s, px, py, 0, rot, alt, 1)
 			}
 		}
 	}
@@ -523,9 +526,9 @@ func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 			switch {
 			case d < 0.5:
 				col = dark // single pivot dot on a solid steel hub
-			case d <= 2.3:
+			case d <= 1.5:
 				col = colWhite
-			case d <= 3.0:
+			case d <= 2.3:
 				col = dark // hub collar
 			case d <= 5.2:
 				col = ice

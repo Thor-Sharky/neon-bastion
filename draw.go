@@ -352,8 +352,17 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			if f < 0.35 {
 				continue // drop the ring before it fades into a ghostly grey circle
 			}
+			// a ring of art-pixel dots (like the range edge), not an anti-aliased hairline
 			rr := p.Size * (1 - f*f*0.7)
-			ringC(g.spr, p.Pos.X, p.Pos.Y, rr, 3*f+0.5, alpha(p.Col, f*0.9))
+			n := int(2 * math.Pi * rr / 10)
+			ds := 4.0
+			if f < 0.6 {
+				ds = 2
+			}
+			for i := 0; i < n; i++ {
+				a := float64(i) / float64(n) * 2 * math.Pi
+				rect(g.spr, snap2(p.Pos.X+math.Cos(a)*rr)-ds/2, snap2(p.Pos.Y+math.Sin(a)*rr)-ds/2, ds, ds, p.Col)
+			}
 		} else {
 			// chunky art-pixel sparks that cool through a ramp and dissolve via the dither band
 			c := p.Col

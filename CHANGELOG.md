@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.86
+- Hit flash is a solid white frame: the 60% flash was dithered into a broken checker over the sprite.
+- Blast and pulse rings are rings of art-pixel dots instead of anti-aliased hairlines.
+- Overdrive arcs are shaded, with a dark outer edge and a bright leading pixel.
+- Runner wing lights blink fully on and off; the bulwark glint sweeps across all 8 frames.
+- Blade hub is smaller (3x3) inside a dark collar; embers stay on a tighter radius with no outer specks.
+
 ## v4.2.85
 - Grunts walk on three 2px leg stubs per side that step in alternating tripods.
 - Runner wings tuck in as they lift, so the bank changes the silhouette.
