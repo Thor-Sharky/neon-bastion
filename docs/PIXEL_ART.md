@@ -597,7 +597,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.118 | 79.1 | Trackless health bars, boss-charge pile-up, dull runners, hit flash core, stray pixels |
 | v4.2.119 | (fixes) | Solid health-bar rim and empty track |
 | v4.2.120 | (fixes) | On-grid reticle tick, hidden during hit flashes |
-| v4.2.121 | (fixes) | No loose splitter specks, phaser charge ticks |
+| v4.2.121 | 76 | Steel blades read as enemies (earlier reviews asked for steel), warm hue band, side-grunt legs, idle-only animation, spawn overlap, ripple as dirt |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
