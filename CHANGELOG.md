@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.88
+- Grunt legs are angled shins from a knee pixel at staggered reaches, so side facings show legs, not rows of dashes.
+- Elite badges keep clear of the CACHE label; elite floor diamonds step aside inside the Juggernaut's lane.
+- The bulwark glint is a short 3px specular band instead of a scratch across the face.
+
 ## v4.2.87
 - Removed the fresh-scorch glow disc, whose partial alpha went through the dither pass as a red/grey checker blob.
 - Grunt feet are 2x2 stubs with a 1px gap from the hull, so turned facings show separate feet instead of streaks.

@@ -1431,6 +1431,9 @@ func (g *Game) drawEliteDiamonds(w *World) {
 		if e.MaxShield > 0 && e.Shield > 0 {
 			continue // the blue shield gauge arc already frames it: no extra blue corner marks
 		}
+		if inChargeLane(w, e) {
+			continue // the boss lane is the loudest cue while it winds up
+		}
 		// elite floor diamond: drawn under the sprite, so its corners poke out past the hull.
 		// Diamonds mean "elite" (caches are octagons, the reticle owns the L-corners).
 		hw := tightHalf(e)
@@ -1466,8 +1469,8 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 				}
 			}
 			for _, k := range w.caches {
-				if k.Pos.Dist(Vec{cx, cy}) < cacheR+16 {
-					clear = false
+				if k.Pos.Dist(Vec{cx, cy}) < cacheR+16 || (math.Abs(cx-k.Pos.X) < 52 && cy < k.Pos.Y && k.Pos.Y-cy < cacheR+48) {
+					clear = false // the octagon and the CACHE label above it
 				}
 			}
 			if clear {
