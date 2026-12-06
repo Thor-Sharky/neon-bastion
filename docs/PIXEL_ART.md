@@ -539,6 +539,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.63 | **81** | Plates over badges fixed, elite overlap mostly fixed. Pip box and badge placed from the padded radius, so they floated loose |
 | v4.2.64 | **80.3** | Pip size and loose badges confirmed fixed. The shield badge sitting on its own gauge arc remained, plus recurring notes (hue overlap, blade size, vignette texture, animation depth) |
 | v4.2.65 | (fix) | Shielded elites' badges sit outside the gauge arc |
+| v4.2.66 | (open notes) | Violet-white strike markers, 11x11 bladed shurikens with a light core, Bayer-gradient vignette, gunner recoil and muzzle-flash frames |
 
 **Convergence.** From v4.2.20 to v4.2.35, forty-six fresh reviewers scored between 71.8 and 81.1. Over the last
 twenty rounds (v4.2.45 to v4.2.64) the band tightened to 77-81.1 (mean about 80), with grid

@@ -344,11 +344,16 @@ def gunner(f=0):
     c = Canvas(20)
     pts = [(10 + 9 * math.cos(math.radians(a)), 11 + 9 * math.sin(math.radians(a))) for a in range(-90, 270, 72)]
     c.body("poly", pts, 4)
-    c.body("rect", (9, 0, 10, 8), 5)
+    recoil = f >= 4                                     # frames 4-5: the kick after a shot
+    c.body("rect", (9, 2 if recoil else 0, 10, 9 if recoil else 8), 5)   # barrel slides back 2px
     c.body("ellipse", (5, 6, 14, 15), 3)
     c.lights.append((c._shape("ellipse", (7, 8, 12, 13)), ramp_for("gold", f), True))
-    charge = [1, 3, 5, 7][f]                            # barrel charges up (same hue every frame)
-    c.light("rect", (9, 8 - charge, 10, 8), "gold", True)
+    if recoil:
+        if f == 4:
+            c.light("rect", (8, 0, 11, 1), "white", True)  # muzzle flash
+    else:
+        charge = [1, 3, 5, 7][f]                        # barrel charges up (same hue every frame)
+        c.light("rect", (9, 8 - charge, 10, 8), "gold", True)
     c.light("points", [(3, 15), (16, 15)], "gold")
     return c
 
@@ -582,7 +587,8 @@ SPRITES = {
 FRAMES = 4
 FRAMES_OF = {"grunt": 6, "runner": 6, "bomber": 6,   # lead units get longer cycles
              "splitter": 8, "phaser": 8,               # spinners get in-between frames
-             "tank": 8, "mite": 8}                     # heavy treads and legs too
+             "tank": 8, "mite": 8,                     # heavy treads and legs too
+             "gunner": 6}                              # charge 0-3, recoil + muzzle flash 4-5
 
 # Hand-placed pixel fixes, applied to every frame after rendering. Each entry replaces a
 # row with a hand-cleaned version (same legend as the debug dump: digits are metal ramp
@@ -686,9 +692,9 @@ def floor():
                 continue
             d = min(x, y, W - 1 - x, H - 1 - y)
             # graded falloff: full, 75%, 50%, 25% ordered dither as it nears the edge
-            b = [(0, 0), (1, 0), (0, 1), (1, 1)].index((x % 2, y % 2))
-            dens = 4 if d < 6 else 3 if d < 14 else 2 if d < 22 else 1 if d < 30 else 0
-            if b < dens:
+            bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]][y % 4][x % 4]
+            t = max(0.0, 1 - d / 32.0) * 16                 # smooth 4x4 ordered-dither falloff
+            if bayer < t:
                 px[x, y] = M[0] + (255,)
                 continue
             # (light pool removed: the ordered dither read as a screen-door mesh at 2x)

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.66
+
+**Fixes for the open review notes** (v4.2.64 scored 80.3/100):
+- The orbital-strike ring and aim brackets are pale violet-white, apart from the magenta mites.
+- Orbital blades are larger 11x11 shurikens with a light core.
+- The floor vignette is a smooth 4x4 Bayer falloff, so it reads as fading light instead of a grating texture.
+- Gunners get two more frames: a 2 px barrel recoil with a muzzle flash right after each shot, then a settle frame.
+
 ## v4.2.65
 
 **Sixty-fifth independent review pass** (scored v4.2.64 at 80.3/100). Fixes:

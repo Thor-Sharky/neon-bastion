@@ -395,6 +395,11 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	if e.Kind == EGunner && e.Pos.Dist(TowerPos) <= 205 {
 		// anticipation tied to gameplay: the barrel charge tracks the real shot timer
 		alt = min(3, int((1-math.Max(0, e.AtkCD)/2)*4))
+		if e.AtkCD > 1.84 {
+			alt = 4 // just fired: recoil with muzzle flash
+		} else if e.AtkCD > 1.7 {
+			alt = 5 // settling back
+		}
 	}
 	if e.Blink > 0 && math.Mod(g.t*30, 2) < 1 {
 		return // phaser blink flicker
@@ -497,23 +502,23 @@ var bladePix = [7]string{
 func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 	ice := color.RGBA{0xd6, 0xd0, 0xc8, 255}  // bright steel body: reads on the dark floor
 	edge := color.RGBA{0x3c, 0xc8, 0xe6, 255} // cyan hook tips: the tower's colour
-	x0, y0 := snap2(x)-9, snap2(y)-9
-	for r := 0; r < 9; r++ {
-		for c := 0; c < 9; c++ {
+	x0, y0 := snap2(x)-11, snap2(y)-11
+	for r := 0; r < 11; r++ {
+		for c := 0; c < 11; c++ {
 			ch := bladePixV2[r][c] // pinwheel: hooked arms read as a spinning blade
 			if ch == '.' {
 				continue
 			}
 			cc, rr := c, r
 			for k := 0; k < rot; k++ {
-				cc, rr = 8-rr, cc
+				cc, rr = 10-rr, cc
 			}
 			col := ice
 			switch ch {
 			case 'o':
 				col = edge
 			case '*':
-				col = color.RGBA{0x70, 0x70, 0x86, 255} // steel hub: a white centre read as a "+"
+				col = color.RGBA{0xff, 0xff, 0xff, 255} // light core
 			case 'k':
 				col = color.RGBA{0x17, 0x14, 0x2a, 255} // dark rim
 			}
@@ -530,14 +535,16 @@ func chargeCol(t float64, i int) color.RGBA {
 	return color.RGBA{0xff, 0x8a, 0x8a, 255}
 }
 
-var bladePixV2 = [9]string{
-	"..koooo..",
-	"..k##k...",
-	"ok.##....",
-	"o###*##k.",
-	"k##***##k",
-	".k##*###o",
-	"....##.ko",
-	"...k##k..",
-	"...oook..",
+var bladePixV2 = [11]string{
+	"...koooo...",
+	"...k###k...",
+	"ok..###....",
+	"o#..###..k.",
+	"o####*####k",
+	"k###***###k",
+	"k####*####o",
+	".k..###..#o",
+	"....###..ko",
+	"...k###k...",
+	"...ooook...",
 }
