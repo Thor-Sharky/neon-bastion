@@ -35,6 +35,7 @@ type R struct{ X, Y, W, H float64 }
 func (r R) In(x, y float64) bool { return x >= r.X && y >= r.Y && x < r.X+r.W && y < r.Y+r.H }
 
 type Game struct {
+	tipR R // last drawn enemy tooltip, so damage numbers stay off its edge
 	meta  *Meta
 	snd   *Sound
 	w     *World

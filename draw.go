@@ -222,6 +222,9 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 			if !t.Big && w.underCallout(t.Pos) {
 				continue // the announcement band wins; no half-hidden numbers behind it
 			}
+			if !t.Big && g.tipR.W > 0 && t.Pos.X+sx > g.tipR.X-30 && t.Pos.X+sx < g.tipR.X+g.tipR.W+30 && t.Pos.Y+sy > g.tipR.Y-12 && t.Pos.Y+sy < g.tipR.Y+g.tipR.H+12 {
+				continue // the hovered tooltip wins: no numbers sliced by its edge
+			}
 			size := 16.0
 			if t.Big {
 				size = 24
@@ -256,6 +259,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	if g.ov == OvNone {
 		g.drawBanners(screen) // warnings never linger under a modal
 	}
+	g.tipR = R{}
 	g.drawEnemyTip(screen)
 	g.drawTopBar(screen)
 	g.drawPanel(screen)
@@ -561,6 +565,7 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			pw := snap2(monoW(msg, 16) + 24)
 			// slide the plate to whichever span along the rule is clear of units
 			px := ArenaW / 2
+			anyClear := false
 			for _, cand := range []float64{ArenaW / 2, pw/2 + 16, ArenaW - pw/2 - 16} {
 				clear := true
 				for _, e := range w.enemies {
@@ -571,7 +576,15 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 				}
 				if clear {
 					px = cand
+					anyClear = true
 					break
+				}
+			}
+			if !anyClear {
+				// every span has a unit under it: the warning steps back to the bare rule
+				// instead of covering a unit (it has already shown for a moment)
+				if w.waveFlash < 1.8 {
+					goto bannerDone
 				}
 			}
 			rect(dst, snap2(px-pw/2), y, pw, 26, color.RGBA{40, 6, 10, 230})

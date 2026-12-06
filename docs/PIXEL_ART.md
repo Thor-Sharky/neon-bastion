@@ -559,7 +559,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.80 | 78.3 | Kill ring, blue stack, lane, cycles fixed; three bracket kinds alike, tooltip without leader, washer-like blades, small idle motion, gunner/bomber hue |
 | v4.2.81 | 76 | Bracket confusion and washer blades fixed; tooltip fell back to a far slot with a long leader, crosshair-like blade hub, weak frame animation, small glyphs |
 | v4.2.82 | (fixes) | Grid-searched near tooltip, solid blade hub, diamonds above lane, solid number plates |
-| v4.2.83 | (fixes) | Bulwark core iris, runner wing-light chase |
+| v4.2.83 | 79.5 | Blade hub, lane layering, plates, bulwark anim fixed; tooltip slicing a number, faint strike cursor, confetti embers, warning over units |
+| v4.2.84 | (fixes) | Outlined crosshair, numbers yield to tooltip, clustered embers, warning yields to units |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

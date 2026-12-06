@@ -773,13 +773,17 @@ def explosion(size, seed):
                         col = G[3]                    # 2-art-px shockwave ring, clear of the fireball
                 elif f == 3:
                     # breakup: sparse dark-red embers on a 2px lattice, no solid fill
-                    hsh = ((x // 2) * 73856093 ^ (y // 2) * 19349663) % 7
-                    if bd < 0.35 and hsh < 5:
-                        col = G[4] if bd < 0.15 else O[3]     # still-hot heart of the breakup
-                    elif bd < 0.7 and hsh < 3:
+                    # a few large ember clusters (4px cells) that cool outward: no confetti
+                    hsh = ((x // 4) * 73856093 ^ (y // 4) * 19349663) % 5
+                    edge = (x % 4 == 3 and y % 4 == 3)        # round off each cluster's corner
+                    if edge:
+                        col = None
+                    elif bd < 0.4 and hsh < 3:
+                        col = O[3]
+                    elif bd < 0.8 and hsh < 2:
                         col = O[2]
-                    elif bd < 1.0 and hsh < 2:
-                        col = R[3]
+                    elif bd < 1.0 and hsh < 1:
+                        col = R[2]
                 elif f == 4:
                     if bd < 0.3 and rnd.random() < 0.5:
                         col = O[2]

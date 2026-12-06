@@ -659,6 +659,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 			}
 		}
 	}
+	g.tipR = R{x, y, tw + 28, h}
 	holoPanel(out, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // opaque when clear: no ghosts behind it
 	mono(out, title, 16, x+14, y+14, colText, AlignL)
 	for k, l := range lines {
@@ -757,14 +758,21 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		x, y := snap(g.mx), snap(g.my)
 		// a violet crosshair: four ticks pointing in from the strike radius plus a centre dot.
 		// L-corners belong to the target reticle only, diamonds to elites.
-		pm := color.RGBA{0xb0, 0x7c, 0xff, 255} // matches the strike ring
-		d := snap2(float64(strikeR) * 0.8)
+		pm := color.RGBA{0xe2, 0xc8, 0xff, 255} // bright violet, same family as the strike ring
+		dk := color.RGBA{0x0b, 0x0a, 0x16, 255}
+		d := snap2(float64(strikeR) * 0.6)
 		x, y = snap2(x), snap2(y)
-		rect(dst, x-d, y-1, 12, 2, pm)
-		rect(dst, x+d-12, y-1, 12, 2, pm)
-		rect(dst, x-1, y-d, 2, 12, pm)
-		rect(dst, x-1, y+d-12, 2, 12, pm)
-		rect(dst, x-1, y-1, 2, 2, pm)
+		for pass := 0; pass < 2; pass++ { // dark outline first, then 2-art-px violet strokes
+			c, o := dk, 2.0
+			if pass == 1 {
+				c, o = pm, 0
+			}
+			rect(dst, x-d-o, y-2-o, 16+2*o, 4+2*o, c)
+			rect(dst, x+d-16-o, y-2-o, 16+2*o, 4+2*o, c)
+			rect(dst, x-2-o, y-d-o, 4+2*o, 16+2*o, c)
+			rect(dst, x-2-o, y+d-16-o, 4+2*o, 16+2*o, c)
+			rect(dst, x-2-o, y-2-o, 4+2*o, 4+2*o, c)
+		}
 	}
 }
 

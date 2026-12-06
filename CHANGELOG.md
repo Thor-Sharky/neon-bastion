@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.84
+- Strike-aim crosshair: bright violet 2-art-px ticks with a dark outline and a centre dot.
+- Damage numbers hide under the hovered tooltip instead of being sliced by its edge.
+- Kill embers are a few rounded 4px clusters cooling outward, not confetti.
+- When every span of the boss warning would cover a unit, the plate steps back to the bare rule after its first moment.
+
 ## v4.2.83
 - Bulwark core iris opens from 4px to 8px in step with its sliding plates.
 - Runner wing lights chase with the bank: the lifting wing's strip runs hot.
