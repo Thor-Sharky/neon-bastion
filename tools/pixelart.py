@@ -364,7 +364,7 @@ def tank(f=0):
     # edge, never a diagonal hairline across the plate (which read as a scratch)
     path = [(7, 4), (10, 4), (13, 4), (16, 4), (19, 4), (5, 7), (5, 12), (5, 17)]
     sx, sy = path[f % 8]
-    c.mark("rect", (sx, sy, sx + 1, sy + 1), PALETTE["white"][0])
+    c.mark("rect", (sx, sy, sx + 1, sy + 1), PALETTE["blue"][4])   # ice-blue spark: white is reserved
     return c
 
 def gunner(f=0):
@@ -378,7 +378,7 @@ def gunner(f=0):
     c.lights.append((c._shape("ellipse", (7, 8, 12, 13)), ramp_for("gold", f), True))
     if recoil:
         if f == 4:
-            c.light("rect", (8, 0, 11, 1), "white", True)  # muzzle flash
+            c.light("rect", (8, 0, 11, 1), "orange", True)  # muzzle flash: pale orange, white is reserved
     else:
         charge = [1, 3, 5, 7][f]                        # barrel charges up (same hue every frame)
         c.light("rect", (9, 8 - charge, 10, 8), "gold", True)
@@ -739,7 +739,7 @@ def explosion(size, seed):
     cx = cy = (size - 1) / 2
     # one dominant puff near the centre plus three half-size satellites: a shaped fireball, not a lumpy blob
     blobs = [(rnd.uniform(-0.05, 0.05) * size, rnd.uniform(-0.05, 0.05) * size, 0.36 * size)]
-    blobs += [(rnd.uniform(-0.28, 0.28) * size, rnd.uniform(-0.28, 0.28) * size, rnd.uniform(0.14, 0.18) * size) for _ in range(3)]
+    blobs += [(0.24 * size, -0.18 * size, 0.16 * size), (0.30 * size, 0.06 * size, 0.12 * size)]   # two satellites off one side: a clear dominant shape
     W = PALETTE["white"][0]
     G, O, R, Mt = PALETTE["gold"], PALETTE["orange"], PALETTE["red"], PALETTE["metal"]
     for f in range(6):
@@ -794,8 +794,12 @@ def explosion(size, seed):
                     lx, lyy = x % 4, y % 4
                     if lx == 3 or lyy == 3 or (lx == 0 and lyy == 0):
                         col = None                    # 3x3 rounded clusters with a gap between
-                    elif (bd < 0.35 and hsh < 3) or (bd < 0.7 and hsh < 2):
-                        hot = bd < 0.35
+                    elif True:
+                        # decide per cluster (from its centre) so no cluster is clipped to a lone pixel
+                        dc = math.hypot((x // 4) * 4 + 1 - cx, (y // 4) * 4 + 1 - cy) / (size / 2)
+                        if not ((dc < 0.35 and hsh < 3) or (dc < 0.7 and hsh < 2)):
+                            continue
+                        hot = dc < 0.35               # embers centred on the blast, not on the drifting puffs
                         if lx + lyy >= 3:
                             col = R[2]                # shaded bottom-right of each ember
                         else:

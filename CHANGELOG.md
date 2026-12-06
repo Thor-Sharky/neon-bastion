@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.99
+- The bulwark's bevel spark is ice blue and the gunner's muzzle flash pale orange: white stays reserved for the reticle and hit flashes.
+- Explosions have two satellite puffs off one side of the main puff, and embers are whole shaded clusters centred on the blast (no lone pixels).
+
 ## v4.2.98
 - White is reserved for the reticle and hit flashes: the Juggernaut wind-up ring is salmon and red, and the tooltip leader is slate.
 - A hit flash covers the whole unit, glowing core included.
