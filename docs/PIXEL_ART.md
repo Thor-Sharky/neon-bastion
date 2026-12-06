@@ -584,7 +584,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.105 | (fixes) | Yellow-gold bombers with a dark band |
 | v4.2.106 | 76 | Gunner/bomber, warning rule fixed; darker grunts lost their value range, stacked elite markers, bars touching sprites, units on the cache frame |
 | v4.2.107 | (fixes) | Grunt value range restored, bar gap, wider cache clearance |
-| v4.2.108 | (fixes) | Dimmer floor diamond under badged elites |
+| v4.2.108 | 75.3 | Grunt shading, cache clearance, bar gap fixed; flash blobs in busy frames, shield ownership in clusters, subtle cycles, units on the tower hull, blue markers |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
