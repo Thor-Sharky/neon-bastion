@@ -589,7 +589,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.110 | (fixes) | Leader gaps over other units |
 | v4.2.111 | 80.3 | Leader and mite cycle fixed; grunt/runner cycles small, dimmed diamond read grey, blue shield family, bar placement, faint lane bars |
 | v4.2.112 | (fixes) | Full-colour elite diamond restored |
-| v4.2.113 | (fixes) | Grunt contact dip and hip swing, runner spine roll |
+| v4.2.113 | 80 | Grunt and runner cycles now read as motion; shield-elite marker attachment, same-yellow affix diamonds near cache gold, side-leg noise, wind-up ring crowding, flat embers |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
