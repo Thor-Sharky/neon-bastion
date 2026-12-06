@@ -353,7 +353,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		if p.Shard {
 			if f > 0.25 {
 				sz := math.Min(4, math.Max(2, math.Round(p.Size*f/2)*2))
-				sc := color.RGBA{0xff, 0x9a, 0x40, 255} // hull chips glow orange, then cool to grey
+				sc := p.Col // hull chips fly off in the dead unit's own colour, then cool to grey
 				if f < 0.55 {
 					sc = color.RGBA{0x70, 0x70, 0x86, 255}
 				}

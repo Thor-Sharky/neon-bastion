@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.129
+- Kill debris flies off in the dead unit's own colour (crimson chips from grunts, green from splitters...) before cooling to grey, so each death reads as that enemy breaking apart.
+
 ## v4.2.128
 - Kill explosions get an irregular, lobed fireball silhouette and a shockwave broken into arcs, instead of concentric circles and a perfect ring.
 
