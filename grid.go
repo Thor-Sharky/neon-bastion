@@ -82,8 +82,8 @@ func (g *FieldGrid) Update() {
 func (g *FieldGrid) Draw(dst, glow *ebiten.Image, base color.RGBA, off Vec, t float64) {
 	for i := range g.rest {
 		e := math.Min(1, g.d[i].Len()/11)
-		if e < 0.3 {
-			continue
+		if e < 0.5 {
+			continue // only strongly excited nodes: faint ones read as loose dirt specks
 		}
 		p := g.rest[i].Add(g.d[i]).Add(off)
 		x, y := math.Round(p.X/2)*2-1, math.Round(p.Y/2)*2-1

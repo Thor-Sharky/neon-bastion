@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.115
+- Damage numbers and callouts no longer draw over the results screen or other modals.
+- Overdrive arcs sit on a radius inside the orbital blades' orbit instead of crossing them.
+- Only strongly excited floor-grid nodes show, so faint ones no longer read as loose cyan specks.
+
 ## v4.2.114
 - Hot kill embers keep a yellow top-left core, cooling to orange and dark red.
 - The Juggernaut wind-up ring sits outside its full hull footprint and health bar as it tightens.

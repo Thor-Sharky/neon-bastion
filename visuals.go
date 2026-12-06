@@ -105,9 +105,9 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		for s := 0; s < segs && !hide; s++ {
 			a := t*0.5 + float64(s)*2*math.Pi/float64(segs)
 			b := a + math.Pi/float64(segs)*0.8
-			arc(dst, x, y, R+22, a, b, 2, scaleC(rc, 0.55))  // shaded outer edge
-			arc(dst, x, y, R+19, a, b, 4, rc)                // body, 2 art px
-			hx, hy := x+math.Cos(b)*(R+20), y+math.Sin(b)*(R+20) // bright leading pixel
+			arc(dst, x, y, R+13, a, b, 2, scaleC(rc, 0.55))  // shaded outer edge (clear of the blade orbit)
+			arc(dst, x, y, R+10, a, b, 4, rc)                // body, 2 art px
+			hx, hy := x+math.Cos(b)*(R+11), y+math.Sin(b)*(R+11) // bright leading pixel
 			rect(dst, snap2(hx)-2, snap2(hy)-2, 4, 4, colWhite)
 		}
 	}
