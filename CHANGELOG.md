@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.107
+- Grunt hulls are back to their full value range (the darker hull flattened their shading).
+- Health bars sit a clear art pixel above each sprite's top edge.
+- Units keep further from the cache octagon, so nothing merges with its frame.
+
 ## v4.2.106
 - The bomber's dark hazard band now actually shows (it sits above the core instead of under the core's glow).
 - Juggernaut lane edges are a desaturated salmon, apart from crimson grunts.

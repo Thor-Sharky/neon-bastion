@@ -1116,7 +1116,7 @@ func (w *World) separateEnemies() {
 				continue
 			}
 			d := a.Pos.Sub(k.Pos)
-			min := cacheR + 8 + spriteRadius(a)
+			min := cacheR + 16 + spriteRadius(a) // clear of the octagon frame, not touching it
 			if l := d.Len(); l > 0.01 && l < min {
 				a.Pos = a.Pos.Add(d.Mul((min - l) / l * 0.3))
 			}

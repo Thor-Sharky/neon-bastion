@@ -526,7 +526,7 @@ func (g *Game) drawEnemyHP(dst *ebiten.Image, e *Enemy) {
 		bw = 72 // (no name label here: text drawn into the world buffer came out 2x and offset)
 	}
 	x := e.Pos.X - bw/2
-	y := e.Pos.Y - e.Size - 9
+	y := snap2(e.Pos.Y - tightHalf(e) - 8) // a clear art-pixel gap above the sprite's top edge
 	f := math.Max(0, e.HP/e.MaxHP)
 	rect(dst, x-1, y-1, bw+2, 5, color.RGBA{0, 0, 0, 200})
 	hc := colGood // stepped, saturated health colours: a lerp landed on muddy olive and grey
