@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.83
+- Bulwark core iris opens from 4px to 8px in step with its sliding plates.
+- Runner wing lights chase with the bank: the lifting wing's strip runs hot.
+
 ## v4.2.82
 - Enemy tooltip searches a grid of nearby slots (counting caches as cover) and never jumps across the arena; it only turns see-through on a real overlap. Brighter leader and body text.
 - Orbital blade hub is solid steel with a single dark pivot dot (no crosshair look).

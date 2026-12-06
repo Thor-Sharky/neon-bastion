@@ -305,8 +305,10 @@ def runner(f=0):
     right = [(c.mx(x), y) for x, y in [(7, 0), (5, 7), (0, 13 - rf), (3, 15 - rf), (6, 12)]]
     c.body("poly", left + list(reversed(right)), 4)
     c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
-    c.light("line", [(4, 9), (1, 13)], "green", False)
-    c.light("line", [(11, 9), (14, 13)], "green", False)
+    # wing lights chase with the bank: the lifting wing's strip runs hot, the other dims
+    hotl = f % 6 in (1, 2, 3)
+    c.lights.append((c._shape("line", [(4, 9), (1, 13 - lf // 2)]), PALETTE["green"] if hotl else PALETTE["green"][:-2], False))
+    c.lights.append((c._shape("line", [(11, 9), (14, 13 - rf // 2)]), PALETTE["green"][:-2] if hotl else PALETTE["green"], False))
     c.light("rect", (7, 12, 8, 15), "green")
     c.light("rect", (7, 5, 8, 6), "green")
     return c
@@ -336,7 +338,8 @@ def tank(f=0):
         c.lights.append((c._shape("rect", r), PALETTE["blue"] if i == f // 2 else PALETTE["blue"][:-2], i == f // 2))
     c.mark("line", [(10, 10), (17, 10)], PALETTE["blue"][1])   # core glow spills onto the socket rim
     c.mark("line", [(10, 10), (10, 17)], PALETTE["blue"][1])
-    c.lights.append((c._shape("rect", (11, 11, 16, 16)), ramp_for("blue", f), True))
+    ci = 1 - op                                         # the core iris opens with the plates: 4px -> 6px -> 8px
+    c.lights.append((c._shape("rect", (11 + ci, 11 + ci, 16 - ci, 16 - ci)), ramp_for("blue", f), True))
     c.mark("line", [(5, 4), (21, 4)], M[6])             # lit upper and left bevel
     c.mark("line", [(5, 5), (5, 22)], M[6])
     c.mark("line", [(6, 23), (22, 23)], M[2])           # deep lower and right bevel
