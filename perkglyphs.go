@@ -63,25 +63,25 @@ func drawPerkGlyph(dst *ebiten.Image, id string, cx, cy, cell float64, c color.R
 
 // affixPix are 7x7 badges for elite affixes (fast, regen, shield, split), drawn one art
 // pixel per cell beside the unit instead of letter tags.
-var affixPix = [][7]string{
+var affixPix = [][5]string{
 	{},
-	{"....##.", "...##..", "..##...", ".#####.", "...##..", "..##...", ".#....."}, // lightning bolt with a point
-	{".##.##.", "#######", "#######", "#######", ".#####.", "..###..", "...#..."}, // heart: regen (a cross matched the cache)
-	{"#######", "#.....#", "#.....#", "#.....#", ".#...#.", "..#.#..", "...#..."}, // shield: flat top, straight sides, V point
-	{"##...##", "##...##", ".......", ".......", ".......", "##...##", "##...##"}, // split: four cells
+	{"...#.", "..#..", ".###.", "..#..", ".#..."}, // lightning bolt
+	{".#.#.", "#####", "#####", ".###.", "..#.."}, // heart: regen
+	{"#####", "#...#", "#...#", ".#.#.", "..#.."}, // shield outline with a V point
+	{"##.##", "##.##", ".....", "##.##", "##.##"}, // split: four cells
 }
 
 func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) {
 	if aff <= 0 || aff >= len(affixPix) {
 		return
 	}
-	x0, y0 := snap2(x-3.5*cell), snap2(y-3.5*cell)
+	x0, y0 := snap2(x-2.5*cell), snap2(y-2.5*cell) // compact 5x5 glyph: about grunt-eye size, not grunt size
 	// affix-coloured plate with a dark rim and a dark glyph: reads as "elite: <affix>",
 	// not as a white speech bubble
 	dark := color.RGBA{0x0b, 0x0a, 0x16, 255}
-	cx, cy := x0+3.5*cell, y0+3.5*cell
-	fillPoly(dst, regPoly(cx, cy, 10*cell, -math.Pi/2, 4), dark) // diamond plate: never a chat bubble
-	fillPoly(dst, regPoly(cx, cy, 9*cell, -math.Pi/2, 4), c)  // big enough that the glyph sits on colour
+	cx, cy := x0+2.5*cell, y0+2.5*cell
+	fillPoly(dst, regPoly(cx, cy, 7*cell, -math.Pi/2, 4), dark) // diamond plate: never a chat bubble
+	fillPoly(dst, regPoly(cx, cy, 6*cell, -math.Pi/2, 4), c)
 	for j, row := range affixPix[aff] {
 		for i, ch := range row {
 			if ch == '#' || ch == 'o' {

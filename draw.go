@@ -558,14 +558,23 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			rect(dst, 0, y+12, bw, 2, bc)
 			msg := "WARNING // " + bossNames[bt] + " INBOUND  -  " + strings.ToUpper(bossHint[bt])
 			pw := snap2(monoW(msg, 16) + 24)
-			pa := uint8(230)
-			for _, e := range w.enemies {
-				if !e.Dead && math.Abs(e.Pos.X-ArenaW/2) < pw/2+e.Size && math.Abs(e.Pos.Y-(y+13)) < 13+e.Size {
-					pa = 90 // a unit is under the plate: let it show through
+			// slide the plate to whichever span along the rule is clear of units
+			px := ArenaW / 2
+			for _, cand := range []float64{ArenaW / 2, pw/2 + 16, ArenaW - pw/2 - 16} {
+				clear := true
+				for _, e := range w.enemies {
+					if !e.Dead && math.Abs(e.Pos.X-cand) < pw/2+e.Size && math.Abs(e.Pos.Y-(y+13)) < 13+e.Size {
+						clear = false
+						break
+					}
+				}
+				if clear {
+					px = cand
+					break
 				}
 			}
-			rect(dst, snap2(ArenaW/2-pw/2), y, pw, 26, color.RGBA{40, 6, 10, pa})
-			mono(dst, msg, 16, ArenaW/2, y+13, bc, AlignC)
+			rect(dst, snap2(px-pw/2), y, pw, 26, color.RGBA{40, 6, 10, 230})
+			mono(dst, msg, 16, px, y+13, bc, AlignC)
 		} else {
 			bw := 380.0
 			x := ArenaW/2 - bw/2

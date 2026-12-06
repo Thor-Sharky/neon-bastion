@@ -38,7 +38,7 @@ PALETTE = {
     "plum":  [hx(c) for c in ["2a2a44", "3e3e62", "5a5a86", "8484ac", "b4b4d4"]],
     "slate": [hx(c) for c in ["1e3a1e", "2e5a2a", "4e8a3e", "82c060", "c4f0a0"]],
 }
-HULL = {"grunt": "rust", "bomber": "gold", "mite": "magenta",
+HULL = {"grunt": "rust", "bomber": "gold", "mite": "magenta", "gunner": "orange",
         "tank": "plum", "phaser": "blue",
         "runner": "slate", "splitter": "slate"}   # teal pods with red slit eyes: apart from grunt mauve
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.75
+
+**Seventy-fourth independent review pass** (scored v4.2.74 at 81/100). Fixes:
+- Elite badges are compact: 5x5 glyphs on a smaller diamond plate, so five badges no longer clutter a scene.
+- The Juggernaut's charge lane gets an outlined end cap where it stops.
+- The boss warning plate slides along its rule to the clearest span instead of printing text over a unit.
+- Gunners wear an orange hull, clearly hostile and apart from the tower's steel.
+
 ## v4.2.74
 
 **Seventy-third independent review pass** (scored v4.2.73 at 80.3/100). Fixes:
