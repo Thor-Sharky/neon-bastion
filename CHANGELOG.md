@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.69
+
+**Sixty-eighth independent review pass** (scored v4.2.68 at 73.5/100). Fixes:
+- Bulwark cores and armour lights are steel-blue instead of violet, so the many bulwarks no longer flood the arena with the strike colour.
+- Enemy tooltips use a neutral frame instead of the unit's colour.
+
 ## v4.2.68
 
 **Sixty-seventh independent review pass** (scored v4.2.67 at 80.3/100). Fixes:

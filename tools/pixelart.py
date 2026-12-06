@@ -326,10 +326,10 @@ def tank(f=0):
         c.body("rect", (x, y, x + 5, y + 5), 5)
     sides = [(12, 1, 15, 3), (22, 12, 24, 15), (12, 24, 15, 26), (3, 12, 5, 15)]
     for i, r in enumerate(sides):                       # lights chase clockwise
-        c.lights.append((c._shape("rect", r), PALETTE["violet"] if i == f // 2 else PALETTE["violet"][:-2], i == f // 2))
-    c.mark("line", [(10, 10), (17, 10)], PALETTE["violet"][1])   # core glow spills onto the socket rim
-    c.mark("line", [(10, 10), (10, 17)], PALETTE["violet"][1])
-    c.lights.append((c._shape("rect", (11, 11, 16, 16)), ramp_for("violet", f), True))
+        c.lights.append((c._shape("rect", r), PALETTE["blue"] if i == f // 2 else PALETTE["blue"][:-2], i == f // 2))
+    c.mark("line", [(10, 10), (17, 10)], PALETTE["blue"][1])   # core glow spills onto the socket rim
+    c.mark("line", [(10, 10), (10, 17)], PALETTE["blue"][1])
+    c.lights.append((c._shape("rect", (11, 11, 16, 16)), ramp_for("blue", f), True))
     c.mark("line", [(5, 4), (21, 4)], M[6])             # lit upper and left bevel
     c.mark("line", [(5, 5), (5, 22)], M[6])
     c.mark("line", [(6, 23), (22, 23)], M[2])           # deep lower and right bevel

@@ -586,10 +586,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		}
 	}
 
-	c := enemyDefs[e.Kind].Col
-	if e.Boss {
-		c = bossCols[e.BossType]
-	}
+	c := colDim // neutral frame: unit colours (often violet) stay for the units themselves
 	x, y = snap2(x), snap2(y) // panel origin on the 2px grid
 	holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // fully opaque: no ghosts behind it
 	mono(dst, title, 16, x+14, y+14, colText, AlignL)
