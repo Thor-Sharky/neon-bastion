@@ -528,7 +528,8 @@ func (g *Game) drawEnemyHP(dst *ebiten.Image, e *Enemy) {
 	x := e.Pos.X - bw/2
 	y := snap2(e.Pos.Y - tightHalf(e) - 8) // a clear art-pixel gap above the sprite's top edge
 	f := math.Max(0, e.HP/e.MaxHP)
-	rect(dst, x-1, y-1, bw+2, 5, color.RGBA{0, 0, 0, 200})
+	rect(dst, x-1, y-1, bw+2, 5, color.RGBA{0x0b, 0x0a, 0x16, 255}) // solid rim
+	rect(dst, x, y, bw, 3, color.RGBA{0x26, 0x21, 0x3e, 255})        // empty track: the fill reads as a fraction
 	hc := colGood // stepped, saturated health colours: a lerp landed on muddy olive and grey
 	if f < 0.3 {
 		hc = colBad

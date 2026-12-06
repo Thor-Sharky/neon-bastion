@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.119
+- Health bars sit in a solid dark rim with an empty track, so the fill reads as a fraction (the old translucent backing dithered away).
+
 ## v4.2.118
 - Supply caches are deep amber, leaving saturated yellow to bombers and fast elites.
 - A damage number leaves quickly once its unit dies instead of floating alone.
