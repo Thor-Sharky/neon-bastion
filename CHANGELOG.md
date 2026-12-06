@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.93
+- Grunt legs redrawn as two clean legs per side, each a staircase of two 2x2 blocks with a 1px gap from the shell, stepping in turn.
+
 ## v4.2.92
 - Grunt shins are 2px thick, so legs read as limbs rather than hairs.
 - The tooltip weighs covering any unit far above walking a little further, so it no longer sits over a neighbour.

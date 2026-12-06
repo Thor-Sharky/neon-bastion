@@ -568,7 +568,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.89 | 80.3 | CACHE label fixed; lumpy fireball puffs, low-contrast runner/phaser, uniform grunt horde, thin animation |
 | v4.2.90 | (fixes) | Dominant-puff fireball, brighter runner/phaser hulls |
 | v4.2.91 | 78 | Glint, runner/phaser contrast, fireball shape fixed; scratchy grunt legs, avoidable tooltip overlap, heavy gold diamond, double ring beat, thin cycles |
-| v4.2.92 | (fixes) | 2px grunt shins, unit-averse tooltip, 1px elite diamond, single ring beat |
+| v4.2.92 | 79.3 | Tooltip, diamond weight, ring beat fixed; grunt legs still broken dashes, stacked elite badges, flat embers, busy mite |
+| v4.2.93 | (fixes) | Block-staircase grunt legs |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

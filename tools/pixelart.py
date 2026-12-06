@@ -289,16 +289,17 @@ def grunt(f=0):
         R(5, 4, 6, 6)                                     # shorter inner prong
     # three 2px leg stubs per side step in alternating tripods (1px per frame), under the hull
     for side in (0, 1):
-        for k, ly0 in enumerate((10, 13, 16)):
+        for k, ly0 in enumerate((9, 14)):
+            # two clean legs per side, each a staircase of two 2x2 blocks (thigh by the
+            # shell with a 1px gap, foot stepping out and down); the pairs step in turn
             st = [0, 1, 1, 0, -1, -1][(f + 3 * ((k + side) % 2)) % 6]
-            # a staggered foot: a 1x3 shin angling out from a knee pixel by the hull, with a
-            # 1px gap; the three feet sit at different reaches so they never form rows
-            reach = [1, 0, 1][k]
             X = (lambda x: x) if side == 0 else c.mx
-            sh = 3 if k < 2 else 2                      # rear legs a value step darker: depth in the horde
-            c.body("line", [(X(3), ly0 + st), (X(2 - reach), ly0 + 2 + st)], sh)
-            c.body("line", [(X(4), ly0 + st), (X(3 - reach), ly0 + 2 + st)], sh)   # 2px-thick shin: limbs, not hairs
-            c.body("points", [(X(3), ly0 - 1 + st)], sh)
+            sh = 3 if k == 0 else 2                     # rear legs a value step darker: depth in the horde
+            def B(x0, y0):
+                xa, xb = sorted((X(x0), X(x0 + 1)))
+                c.body("rect", (xa, y0, xb, y0 + 1), sh)
+            B(2, ly0 + st)
+            B(0, ly0 + 1 + st + (1 if st > 0 else 0))
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))
