@@ -298,6 +298,9 @@ def grunt(f=0):
             def B(x0, y0):
                 xa, xb = sorted((X(x0), X(x0 + 1)))
                 c.body("rect", (xa, y0, xb, y0 + 1), sh)
+                # one solid tone per leg: edge shading split each 2px block into a light and
+                # a dark 1px dash, which read as broken scratches side-on
+                c.mark("rect", (xa, y0, xb, y0 + 1), M[5] if k == 0 else M[4])
             B(3, ly0)                                   # thigh joined to the shell at the hip
             B(1, ly0 + 1 + st)                          # shin sweeps 2px fore and aft, one bend
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)

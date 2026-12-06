@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.97
+- Grunt legs are one solid tone per leg: edge shading had split each 2px block into a light and a dark dash, which read as scratches side-on.
+
 ## v4.2.96
 - Juggernaut lane edges are warning red, flashing to salmon; pure white is kept for the target reticle and hit flashes.
 
