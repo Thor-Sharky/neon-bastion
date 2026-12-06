@@ -291,10 +291,11 @@ def grunt(f=0):
     for side in (0, 1):
         for k, ly0 in enumerate((10, 13, 16)):
             st = [0, 1, 1, 0, -1, -1][(f + 3 * ((k + side) % 2)) % 6]
+            # 2x2 stubs with a 1px gap from the hull, so turned facings show separate feet
             if side == 0:
-                c.body("rect", (2, ly0 + st, 5, ly0 + 1 + st), 2)
+                c.body("rect", (2, ly0 + st, 3, ly0 + 1 + st), 3)
             else:
-                c.body("rect", (14, ly0 + st, 17, ly0 + 1 + st), 2)
+                c.body("rect", (16, ly0 + st, 17, ly0 + 1 + st), 3)
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))

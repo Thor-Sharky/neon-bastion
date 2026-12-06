@@ -663,11 +663,11 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	holoPanel(out, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // opaque when clear: no ghosts behind it
 	mono(out, title, 16, x+14, y+14, colText, AlignL)
 	for k, l := range lines {
-		drawTextOutlined(out, l, 16, false, x+14, y+34+float64(k)*18, color.RGBA{0x9e, 0x9c, 0xa8, 255}, AlignL) // lighter body text
+		drawTextOutlined(out, l, 16, false, x+14, y+34+float64(k)*18, color.RGBA{0xb8, 0xc0, 0xd8, 255}, AlignL) // light body text
 	}
 	if covering {
 		op := &ebiten.DrawImageOptions{}
-		op.ColorScale.ScaleAlpha(0.45)
+		op.ColorScale.ScaleAlpha(0.85) // mostly opaque: text stays readable over a brief overlap
 		dst.DrawImage(tipBuf, op)
 	}
 }

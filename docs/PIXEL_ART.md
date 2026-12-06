@@ -562,7 +562,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.83 | 79.5 | Blade hub, lane layering, plates, bulwark anim fixed; tooltip slicing a number, faint strike cursor, confetti embers, warning over units |
 | v4.2.84 | (fixes) | Outlined crosshair, numbers yield to tooltip, clustered embers, warning yields to units |
 | v4.2.85 | 77.3 | Tooltip, warning, blades fixed; thin runner/bomber cycles, checker debris (dithered hit flash), hairline rings, flat OD arcs, small glyphs |
-| v4.2.86 | (fixes) | Solid hit flash, dotted pixel rings, shaded OD arcs, runner blink, full glint sweep, smaller hub, tighter embers |
+| v4.2.86 | 79.5 | Orange ring, hit sprite, tank cycle, hub size fixed; side-grunt leg streaks, decal checker blob, see-through tooltip text, eye-like hub |
+| v4.2.87 | (fixes) | No decal glow disc, gapped grunt feet, rivet hub, 85% tooltip with lighter text |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

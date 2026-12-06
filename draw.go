@@ -298,9 +298,8 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 				rect(g.spr, snap2(d.Pos.X+math.Cos(a)*d.Size)-1, snap2(d.Pos.Y+math.Sin(a)*d.Size)-1, 2, 2, color.RGBA{0x26, 0x21, 0x3e, 255})
 			}
 		}
-		if f > 0.85 {
-			circle(fx, d.Pos.X, d.Pos.Y, d.Size*0.35, alpha(d.Col, (f-0.85)*6))
-		}
+		// (the fresh-decal glow disc was removed: its partial alpha went through the dither
+		// pass as a red/grey checker blob)
 	}
 	// singularity
 	if w.holeT > 0 {

@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.87
+- Removed the fresh-scorch glow disc, whose partial alpha went through the dither pass as a red/grey checker blob.
+- Grunt feet are 2x2 stubs with a 1px gap from the hull, so turned facings show separate feet instead of streaks.
+- Orbital blade hub is a grey rivet (no white ring with a dark pupil).
+- A tooltip that must overlap stays 85% opaque, with lighter body text.
+
 ## v4.2.86
 - Hit flash is a solid white frame: the 60% flash was dithered into a broken checker over the sprite.
 - Blast and pulse rings are rings of art-pixel dots instead of anti-aliased hairlines.

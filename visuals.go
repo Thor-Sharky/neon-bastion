@@ -524,10 +524,8 @@ func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 			d := math.Hypot(dx, dy)
 			var col color.RGBA
 			switch {
-			case d < 0.5:
-				col = dark // single pivot dot on a solid steel hub
-			case d <= 1.5:
-				col = colWhite
+			case d <= 1.0:
+				col = color.RGBA{0x9e, 0x9c, 0xa8, 255} // grey rivet hub: a white ring with a dark dot read as an eye
 			case d <= 2.3:
 				col = dark // hub collar
 			case d <= 5.2:
