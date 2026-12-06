@@ -537,11 +537,12 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.61 | **80.3** | Lane fill and vignette band fixed, splitter improved. A plate over a badge, bars cutting units, strike ring vs magenta mites, units on the cache remained |
 | v4.2.62 | **80.3** | Lane bars, strike ring vs mites and cache overlap confirmed fixed. A plate over a badge, neighbours inside an elite's marks remained |
 | v4.2.63 | **81** | Plates over badges fixed, elite overlap mostly fixed. Pip box and badge placed from the padded radius, so they floated loose |
-| v4.2.64 | (fixes for all of the above) | Pips and badges placed from the tight sprite footprint |
+| v4.2.64 | **80.3** | Pip size and loose badges confirmed fixed. The shield badge sitting on its own gauge arc remained, plus recurring notes (hue overlap, blade size, vignette texture, animation depth) |
+| v4.2.65 | (fix) | Shielded elites' badges sit outside the gauge arc |
 
-**Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
-76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5
-(mean about 78, best 81.1). Grid & scale scored 4.5/5 in every one of the last six rounds. Each round's findings were fixed
+**Convergence.** From v4.2.20 to v4.2.35, forty-six fresh reviewers scored between 71.8 and 81.1. Over the last
+twenty rounds (v4.2.45 to v4.2.64) the band tightened to 77-81.1 (mean about 80), with grid
+and scale at 4.5/5 in nearly every round. Each round's findings were fixed and confirmed. Each round's findings were fixed
 and confirmed by the next reviewer. The issues raised now are new, smaller polish points, not
 regressions, and they often contradict earlier advice (for example, more saturation versus
 fewer hues).

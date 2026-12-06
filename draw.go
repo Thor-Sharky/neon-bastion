@@ -1403,6 +1403,9 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 			continue
 		}
 		hw := tightHalf(e)
+		if e.MaxShield > 0 {
+			hw += 12 // shielded: sit outside the shield gauge arc, not on it
+		}
 		// try the four corners and take the first one clear of other units and caches
 		corners := [][2]float64{{hw + 12, -hw - 12}, {-hw - 12, -hw - 12}, {hw + 12, hw + 8}, {-hw - 12, hw + 8}} // close to the hull, clear of its bar
 		x, y := e.Pos.X+corners[0][0], e.Pos.Y+corners[0][1]
