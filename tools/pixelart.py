@@ -287,6 +287,14 @@ def grunt(f=0):
         R(3 - o, 1 + o // 2, 4 - o, 6)                    # outer prong swings out as it opens
         R(5 - o, 0 + o // 2, 5 - o, 1 + o // 2)           # hooked tip curls inward: a claw, not a bar
         R(5, 4, 6, 6)                                     # shorter inner prong
+    # three 2px leg stubs per side step in alternating tripods (1px per frame), under the hull
+    for side in (0, 1):
+        for k, ly0 in enumerate((10, 13, 16)):
+            st = [0, 1, 1, 0, -1, -1][(f + 3 * ((k + side) % 2)) % 6]
+            if side == 0:
+                c.body("rect", (2, ly0 + st, 5, ly0 + 1 + st), 2)
+            else:
+                c.body("rect", (14, ly0 + st, 17, ly0 + 1 + st), 2)
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))
@@ -301,8 +309,8 @@ def runner(f=0):
     # banking cycle: the left wing lifts while the right one dips, then they swap
     lf = [0, 2, 4, 4, 2, 0][f % 6]                       # 4px swing: the bank reads at 1x
     rf = [4, 2, 0, 0, 2, 4][f % 6]
-    left = [(7, 0), (5, 7), (0, 13 - lf), (3, 15 - lf), (6, 12)]
-    right = [(c.mx(x), y) for x, y in [(7, 0), (5, 7), (0, 13 - rf), (3, 15 - rf), (6, 12)]]
+    left = [(7, 0), (5, 7), (0 + lf // 4, 13 - lf), (3, 15 - lf), (6, 12)]          # the lifting wing also tucks in 1px
+    right = [(c.mx(x), y) for x, y in [(7, 0), (5, 7), (0 + rf // 4, 13 - rf), (3, 15 - rf), (6, 12)]]
     c.body("poly", left + list(reversed(right)), 4)
     c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
     # wing lights chase with the bank: the lifting wing's strip runs hot, the other dims

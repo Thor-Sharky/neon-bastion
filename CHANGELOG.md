@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.85
+- Grunts walk on three 2px leg stubs per side that step in alternating tripods.
+- Runner wings tuck in as they lift, so the bank changes the silhouette.
+- Orbital blades are 15x15 art-px saw discs with a hub collar and eight raked teeth: they read as saws at play scale.
+
 ## v4.2.84
 - Strike-aim crosshair: bright violet 2-art-px ticks with a dark outline and a centre dot.
 - Damage numbers hide under the hovered tooltip instead of being sliced by its edge.

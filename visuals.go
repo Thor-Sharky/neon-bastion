@@ -513,28 +513,31 @@ func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 	shade := color.RGBA{0x70, 0x70, 0x86, 255}
 	edge := color.RGBA{0x3c, 0xc8, 0xe6, 255}
 	dark := color.RGBA{0x17, 0x14, 0x2a, 255}
-	x0, y0 := snap2(x)-11, snap2(y)-11
-	for r := 0; r < 11; r++ {
-		for c := 0; c < 11; c++ {
-			dx, dy := float64(c-5), float64(r-5)
+	// 15x15 art px: big enough to read as a saw at play scale, not a sparkle
+	x0, y0 := snap2(x)-15, snap2(y)-15
+	for r := 0; r < 15; r++ {
+		for c := 0; c < 15; c++ {
+			dx, dy := float64(c-7), float64(r-7)
 			d := math.Hypot(dx, dy)
 			var col color.RGBA
 			switch {
 			case d < 0.5:
 				col = dark // single pivot dot on a solid steel hub
-			case d <= 2.2:
+			case d <= 2.3:
 				col = colWhite
-			case d <= 3.9:
+			case d <= 3.0:
+				col = dark // hub collar
+			case d <= 5.2:
 				col = ice
-				if dx+dy > 1 {
+				if dx+dy > 1.5 {
 					col = shade
 				}
-			case d <= 5.9:
+			case d <= 7.6:
 				// raked sawteeth: wide at the rim, narrowing and leaning as they go out
-				a := math.Mod(math.Atan2(dy, dx)*180/math.Pi+720+float64(rot)*15-(d-3.9)*14, 60)
-				if a < 40*(6.0-d)/2.1 {
+				a := math.Mod(math.Atan2(dy, dx)*180/math.Pi+720+float64(rot)*15-(d-5.2)*12, 45)
+				if a < 30*(7.8-d)/2.6 {
 					col = edge
-				} else if d <= 4.6 {
+				} else if d <= 6.0 {
 					col = dark // dark rim between the teeth keeps the disc solid on any floor
 				} else {
 					continue
