@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.127
+- Runners trail two solid, darker afterimage silhouettes on the art grid, so their speed reads at a glance.
+
 ## v4.2.126
 - The 11px coin sprite is shifted by one pixel so its 2x corner lands on an even pixel: a full-arena 2x2 scan now finds no art off the grid (only the intentional UI-grid text labels).
 

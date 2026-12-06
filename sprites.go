@@ -325,6 +325,26 @@ func drawSprWhite(dst *ebiten.Image, s *Sprite, x, y, size, rot float64, fr int,
 	colorm.DrawImage(dst, img, cm, op)
 }
 
+// drawSprFlat draws the sprite's silhouette in one solid colour (afterimages).
+func drawSprFlat(dst *ebiten.Image, s *Sprite, x, y, rot float64, fr int, c color.RGBA) {
+	img := s.frame(rot, fr, false)
+	if img == nil {
+		return
+	}
+	w, h := float64(img.Bounds().Dx()), float64(img.Bounds().Dy())
+	var cm colorm.ColorM
+	cm.Scale(0, 0, 0, 1)
+	cm.Translate(float64(c.R)/255, float64(c.G)/255, float64(c.B)/255, 0)
+	op := &colorm.DrawImageOptions{Filter: ebiten.FilterNearest}
+	if xf.on {
+		op.GeoM.Scale(xf.k, xf.k)
+		op.GeoM.Translate(math.Floor((x+xf.ox)*xf.s-w/2)*xf.k+xf.px, math.Floor((y+xf.oy)*xf.s-h/2)*xf.k+xf.py)
+	} else {
+		op.GeoM.Translate(math.Floor(x-w/2), math.Floor(y-h/2))
+	}
+	colorm.DrawImage(dst, img, cm, op)
+}
+
 // drawSprShadow drops a hard 1px-offset shadow below the sprite.
 func drawSprShadow(dst *ebiten.Image, s *Sprite, x, y, size, rot float64) {
 	var cs ebiten.ColorScale

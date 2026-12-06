@@ -452,6 +452,12 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 			}
 		}
 	}
+	if e.Kind == ERunner && !e.Boss {
+		// speed afterimages: two solid, darker silhouettes trailing behind, on the art grid
+		back := TowerPos.Sub(e.Pos).Norm().Mul(-1)
+		drawSprFlat(dst, s, snap2(px+back.X*14), snap2(py+back.Y*14), rot, alt, color.RGBA{0x17, 0x14, 0x2a, 255})
+		drawSprFlat(dst, s, snap2(px+back.X*7), snap2(py+back.Y*7), rot, alt, color.RGBA{0x37, 0x34, 0x52, 255})
+	}
 	drawSprShadow(dst, s, e.Pos.X, e.Pos.Y, 0, rot)
 	drawSprRim(dst, s, px, py, rot, alt)
 	drawSpr(dst, s, px, py, 0, rot, alt, plainCS(), ebiten.BlendSourceOver)
