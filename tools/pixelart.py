@@ -337,7 +337,7 @@ def tank(f=0):
     k = 10 + 3 * f                                      # a glint sweeps diagonally across the armour
     pts = [(x, k - x) for x in range(5, 23) if 4 <= k - x <= 23 and not (9 <= x <= 18 and 8 <= k - x <= 19)]
     if pts:
-        c.mark("points", pts, M[6])
+        c.mark("points", pts, M[7])                     # a bright glint that travels across the plates
     return c
 
 def gunner(f=0):
@@ -424,7 +424,7 @@ def splitter(f=0):
 
 def bomber(f=0):
     c = Canvas(18, 20)
-    flex = [0, 1, 2, 3, 2, 1][f % 6]                     # wings flex as it dives
+    flex = [0, 2, 3, 4, 3, 2][f % 6]                     # wings beat deeply as it dives
     poly_sym(c, [(8, 0), (5, 8), (0, 13 - flex), (2, 16 - flex), (6, 14)], 4)
     c.body("ellipse", (5, 7, 12, 14), 3)
     # the core keeps its shape every frame and pulses in value only

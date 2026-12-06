@@ -382,7 +382,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 	for _, c := range w.caches {
 		p := c.Pos.Add(Vec{0, math.Round(math.Sin(g.t*4+c.Age)) * 2})
 		pr := cacheR + 4 + 2*math.Round(math.Sin(g.t*4)) // pulses in size; always a diamond
-		strokePoly(g.spr, regPoly(p.X, p.Y, pr, -math.Pi/2, 4), 4, cacheCol, true) // 2 art px, under units
+		strokePoly(g.spr, regPoly(p.X, p.Y, pr, math.Pi/8, 8), 4, cacheCol, true) // octagon: diamonds mean "elite" only
 		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
 		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, 0, 0.7)
 	}
@@ -1445,7 +1445,7 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		// tether: a 1-art-px affix-coloured line from the badge to its owner's hull
 		cx := e.Pos.X + math.Copysign(hw, x-e.Pos.X)
 		cy := e.Pos.Y + math.Copysign(hw, y-e.Pos.Y)
-		line(dst, Vec{cx, cy}, Vec{x, y}, 2, affixCols[e.Affix])
+		line(dst, Vec{cx, cy}, Vec{x, y}, 4, affixCols[e.Affix]) // 2 art px: visible at 1x
 		drawAffixPix(dst, e.Affix, x, y, 2, affixCols[e.Affix])
 	}
 }

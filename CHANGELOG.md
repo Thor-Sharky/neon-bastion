@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.73
+
+**Seventy-second independent review pass** (scored v4.2.72 at 75/100). Fixes:
+- The charge lane's edges are continuous again, with a dark outline, and drawn on the layer under the sprites. The lane reads as one shape and units sit on top of it, which settles both earlier review requests.
+- Badge tethers are 2 art px, visible at 1x.
+- The supply-cache frame is an octagon, so diamonds mean "elite" only.
+- Bomber wings beat deeper (4 px), and the bulwark's travelling glint is brighter.
+
 ## v4.2.72
 
 **Seventy-first independent review pass** (scored v4.2.71 at 77.5/100). Fixes:

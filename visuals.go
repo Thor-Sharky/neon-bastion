@@ -239,22 +239,13 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			if on {
 				ec = colWhite
 			}
-			// edges drawn in short segments that break wherever a unit sits on them
+			// continuous edges with a dark outline, drawn on the layer under the sprites:
+			// the lane reads as one shape and units still sit on top of it
+			end := e.Pos.Add(dir.Mul(L))
 			for _, side := range []float64{1, -1} {
 				off := perp.Mul(side)
-				for s := 0.0; s < L; s += 8 {
-					a := e.Pos.Add(dir.Mul(s)).Add(off)
-					hidden := false
-					for _, o := range g.w.enemies {
-						if o != e && !o.Dead && o.Pos.Dist(a) < spriteRadius(o) {
-							hidden = true
-							break
-						}
-					}
-					if !hidden {
-						line(dst, a, a.Add(dir.Mul(math.Min(8, L-s))), 4, ec)
-					}
-				}
+				line(dst, e.Pos.Add(off), end.Add(off), 8, color.RGBA{0x0b, 0x0a, 0x16, 255})
+				line(dst, e.Pos.Add(off), end.Add(off), 4, ec)
 			}
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
 			rr := e.Size*(1.3+0.5*math.Min(1, e.Tele)) + 12 // just outside the silhouette

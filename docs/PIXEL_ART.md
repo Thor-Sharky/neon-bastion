@@ -548,6 +548,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.71 | **77.5** | All three previous findings confirmed fixed (pips, grey flashes, lane bars). New notes recycle earlier themes (badge ownership, lane clutter, animation depth) |
 | v4.2.72 | **75** | Grunt contrast fixed, ownership and lane clutter improved. The reviewer asks to undo v4.2.70's fix (keep lane edges continuous under units), which review 69 had asked for the other way round |
 
+| v4.2.73 | (fixes) | Continuous outlined lane edges under the sprites (satisfies both earlier asks), 2-px tethers, octagon cache frame, deeper bomber wing beat, brighter bulwark glint |
+
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
 Badge placement went the same way earlier (far = "floating", near = "covering"). The scores for
