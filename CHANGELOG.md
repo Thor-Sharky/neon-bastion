@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.74
+
+**Seventy-third independent review pass** (scored v4.2.73 at 80.3/100). Fixes:
+- Elite badges sit out along the diagonal past the corner L mark, so all four marks stay visible. The tether is 3 art px in a darker shade of the affix colour so it reads against the floor.
+- The boss warning plate turns see-through while a unit is under it.
+- Gunners get a hostile red keel, so they never read as a friendly turret.
+
 ## v4.2.73
 
 **Seventy-second independent review pass** (scored v4.2.72 at 75/100). Fixes:

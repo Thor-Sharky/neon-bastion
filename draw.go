@@ -558,7 +558,13 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			rect(dst, 0, y+12, bw, 2, bc)
 			msg := "WARNING // " + bossNames[bt] + " INBOUND  -  " + strings.ToUpper(bossHint[bt])
 			pw := snap2(monoW(msg, 16) + 24)
-			rect(dst, snap2(ArenaW/2-pw/2), y, pw, 26, color.RGBA{40, 6, 10, 230})
+			pa := uint8(230)
+			for _, e := range w.enemies {
+				if !e.Dead && math.Abs(e.Pos.X-ArenaW/2) < pw/2+e.Size && math.Abs(e.Pos.Y-(y+13)) < 13+e.Size {
+					pa = 90 // a unit is under the plate: let it show through
+				}
+			}
+			rect(dst, snap2(ArenaW/2-pw/2), y, pw, 26, color.RGBA{40, 6, 10, pa})
 			mono(dst, msg, 16, ArenaW/2, y+13, bc, AlignC)
 		} else {
 			bw := 380.0
@@ -1419,7 +1425,7 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		if inChargeLane(w, e) {
 			continue // during a boss wind-up the lane owns that space: corner marks stay, badge waits
 		}
-		corners := [][2]float64{{hw + 10, -hw - 10}, {-hw - 10, -hw - 10}, {hw + 10, hw + 8}, {-hw - 10, hw + 8}} // touching the corner mark
+		corners := [][2]float64{{hw + 16, -hw - 16}, {-hw - 16, -hw - 16}, {hw + 16, hw + 14}, {-hw - 16, hw + 14}} // out along the diagonal, past the L mark
 		x, y := e.Pos.X+corners[0][0], e.Pos.Y+corners[0][1]
 		for _, c := range corners {
 			cx, cy := e.Pos.X+c[0], e.Pos.Y+c[1]
@@ -1445,7 +1451,7 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		// tether: a 1-art-px affix-coloured line from the badge to its owner's hull
 		cx := e.Pos.X + math.Copysign(hw, x-e.Pos.X)
 		cy := e.Pos.Y + math.Copysign(hw, y-e.Pos.Y)
-		line(dst, Vec{cx, cy}, Vec{x, y}, 4, affixCols[e.Affix]) // 2 art px: visible at 1x
+		line(dst, Vec{cx, cy}, Vec{x, y}, 6, scaleC(affixCols[e.Affix], 0.65)) // 3 art px, darker shade: reads on the floor
 		drawAffixPix(dst, e.Affix, x, y, 2, affixCols[e.Affix])
 	}
 }

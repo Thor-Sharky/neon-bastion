@@ -356,6 +356,7 @@ def gunner(f=0):
         charge = [1, 3, 5, 7][f]                        # barrel charges up (same hue every frame)
         c.light("rect", (9, 8 - charge, 10, 8), "gold", True)
     c.light("points", [(3, 15 + dip), (16, 15 + dip)], "gold" if f < 4 else "orange")   # side pods flare on recoil
+    c.mark("line", [(4, 17 + dip), (15, 17 + dip)], PALETTE["red"][2])   # hostile red keel: never reads as a friendly turret
     return c
 
 
