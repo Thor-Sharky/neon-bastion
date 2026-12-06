@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.91
+- The bulwark's glint is a 2x2 spark running along its lit bevels instead of a diagonal line across the plate.
+- Grunt rear legs are a value step darker, giving the horde depth.
+
 ## v4.2.90
 - Explosions build from one dominant central puff plus three half-size satellites, so the fireball has a shape instead of a lumpy blob.
 - Runner and phaser hulls are one ramp step brighter so the small grey units hold on the dark floor.

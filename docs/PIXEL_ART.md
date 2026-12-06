@@ -567,6 +567,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.88 | 81.1 | Lane/diamond tangle and badge-on-label fixed; units still on the CACHE label, flat fireball merging, warm hues, thin glint |
 | v4.2.89 | 80.3 | CACHE label fixed; lumpy fireball puffs, low-contrast runner/phaser, uniform grunt horde, thin animation |
 | v4.2.90 | (fixes) | Dominant-puff fireball, brighter runner/phaser hulls |
+| v4.2.91 | (fixes) | Bevel spark on the bulwark, darker grunt rear legs |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

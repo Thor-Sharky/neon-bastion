@@ -295,8 +295,9 @@ def grunt(f=0):
             # 1px gap; the three feet sit at different reaches so they never form rows
             reach = [1, 0, 1][k]
             X = (lambda x: x) if side == 0 else c.mx
-            c.body("line", [(X(3), ly0 + st), (X(2 - reach), ly0 + 2 + st)], 3)
-            c.body("points", [(X(3), ly0 - 1 + st)], 3)
+            sh = 3 if k < 2 else 2                      # rear legs a value step darker: depth in the horde
+            c.body("line", [(X(3), ly0 + st), (X(2 - reach), ly0 + 2 + st)], sh)
+            c.body("points", [(X(3), ly0 - 1 + st)], sh)
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))
@@ -354,12 +355,11 @@ def tank(f=0):
     c.mark("line", [(5, 5), (5, 22)], M[6])
     c.mark("line", [(6, 23), (22, 23)], M[2])           # deep lower and right bevel
     c.mark("line", [(22, 5), (22, 22)], M[2])
-    k = 6 + 5 * f                                       # a glint sweeps diagonally across the armour over all 8 frames
-    pts = [(x, k - x) for x in range(5, 23) if 4 <= k - x <= 23 and not (9 <= x <= 18 and 8 <= k - x <= 19)]
-    pts = pts[:3]                                       # a short specular band, not a scratch across the face
-    pts += [(x + 1, y) for x, y in pts if x + 1 <= 22 and not (9 <= x + 1 <= 18 and 8 <= y <= 19)]   # 2px wide
-    if pts:
-        c.mark("points", pts, M[7])                     # a bright glint that travels across the plates
+    # a 2x2 spark runs along the lit top bevel and down the left one: light catching an
+    # edge, never a diagonal hairline across the plate (which read as a scratch)
+    path = [(7, 4), (10, 4), (13, 4), (16, 4), (19, 4), (5, 7), (5, 12), (5, 17)]
+    sx, sy = path[f % 8]
+    c.mark("rect", (sx, sy, sx + 1, sy + 1), PALETTE["white"][0])
     return c
 
 def gunner(f=0):
