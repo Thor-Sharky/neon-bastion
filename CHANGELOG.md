@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.116
+- The range ring's dots are a brighter teal, and floor-grid ripples are blue-grey, so the range edge no longer dissolves into the ripple.
+- Juggernaut lane cross-bars are one value step brighter so the lane reads at 1x.
+
 ## v4.2.115
 - Damage numbers and callouts no longer draw over the results screen or other modals.
 - Overdrive arcs sit on a radius inside the orbital blades' orbit instead of crossing them.

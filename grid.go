@@ -87,7 +87,7 @@ func (g *FieldGrid) Draw(dst, glow *ebiten.Image, base color.RGBA, off Vec, t fl
 		}
 		p := g.rest[i].Add(g.d[i]).Add(off)
 		x, y := math.Round(p.X/2)*2-1, math.Round(p.Y/2)*2-1
-		rect(dst, x, y, 2, 2, alpha(lerpC(base, colWhite, e*0.4), 0.25+0.35*e))
+		rect(dst, x, y, 2, 2, alpha(lerpC(base, color.RGBA{0x70, 0x70, 0x86, 255}, 0.6), 0.25+0.35*e)) // blue-grey: never the range ring's teal
 		if e > 0.75 && glow != nil {
 			rect(glow, x, y, 2, 2, alpha(base, (e-0.75)*0.8))
 		}

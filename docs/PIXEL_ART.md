@@ -591,7 +591,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.112 | (fixes) | Full-colour elite diamond restored |
 | v4.2.113 | 80 | Grunt and runner cycles now read as motion; shield-elite marker attachment, same-yellow affix diamonds near cache gold, side-leg noise, wind-up ring crowding, flat embers |
 | v4.2.114 | 79.3 | Noisy grunt legs, under-animated bulwark/bomber, big tooltip, numbers over the results modal, stray specks, OD arcs crossing blades |
-| v4.2.115 | (fixes) | No texts over modals, OD arcs inside the blade orbit, fewer grid specks |
+| v4.2.115 | 72.6 | Range ring lost in the floor ripple, side-facing grunts, elite clutter, dashed OD arcs, small cycles, faint lane bars |
+| v4.2.116 | (fixes) | Brighter range ring, blue-grey ripple, brighter lane bars |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

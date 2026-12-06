@@ -186,7 +186,7 @@ func (g *Game) drawRangeField(dst *ebiten.Image, w *World) {
 	n := int(2 * math.Pi * r / 14) // evenly spaced single art pixels at fixed angular steps
 	for i := 0; i < n; i++ {
 		a := float64(i)/float64(n)*math.Pi*2 + g.t*0.05
-		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x1a, 0x8a, 0xa8, 255})
+		rect(dst, math.Round((TowerPos.X+math.Cos(a)*r)/2)*2-1, math.Round((TowerPos.Y+math.Sin(a)*r)/2)*2-1, 2, 2, color.RGBA{0x3c, 0xc8, 0xe6, 255}) // brighter teal: reads apart from the floor ripple
 	}
 	// (radar blips removed: they lingered as empty rings around blinking phasers)
 }
@@ -235,7 +235,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 					}
 				}
 				if !blocked {
-					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 4, scaleC(colBad, 0.45)) // 2 art px, low value under the units
+					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 4, scaleC(colBad, 0.6)) // 2 art px, readable at 1x but under the units
 				}
 			}
 			ec := color.RGBA{0xe0, 0x70, 0x8a, 255} // desaturated salmon edges, flashing lighter: they stay
