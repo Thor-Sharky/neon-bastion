@@ -302,6 +302,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			sr := spriteRadius(e) + 8 // centred on the hull, sweeping symmetrically from the top
 			arc(dst, e.Pos.X, e.Pos.Y, sr, -math.Pi/2-0.55*math.Pi*f, -math.Pi/2+0.55*math.Pi*f, 6, color.RGBA{0x0b, 0x0a, 0x16, 255}) // dark under-stroke
 			arc(dst, e.Pos.X, e.Pos.Y, sr, -math.Pi/2-0.55*math.Pi*f, -math.Pi/2+0.55*math.Pi*f, 4, affixCols[AffShield]) // open gauge (max 270°) so it never reads as a target ring
+			arc(dst, e.Pos.X, e.Pos.Y, sr+1, -math.Pi/2-0.55*math.Pi*f, -math.Pi/2+0.55*math.Pi*f, 2, color.RGBA{0xd0, 0xe8, 0xff, 255}) // ice-blue outer highlight: apart from the hull's own blues
 		}
 		lead := true
 		for _, o := range g.w.enemies {

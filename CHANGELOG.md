@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.111
+- The shield gauge arc gets an ice-blue outer highlight, so it reads apart from the bulwark's own blues.
+- Mite legs take a 2px stride.
+
 ## v4.2.110
 - The tooltip's dotted leader leaves a gap where it passes over another unit, so it never seems to point at the wrong one.
 

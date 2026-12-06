@@ -400,7 +400,7 @@ def mite(f=0):
             # two thick legs per side, the pairs stepping in turn: a compact scuttler,
             # not a splat of hairline legs
             phase = (k + (0 if s < 0 else 1)) % 2
-            dy = [0, 0, -1, -1, 0, 0, 1, 1][(f + 4 * phase) % 8]
+            dy = [0, -1, -2, -1, 0, 1, 2, 1][(f + 4 * phase) % 8]   # 2px leg stride: the scuttle reads at 1x
             x0, x1 = 7 + s * 2, 7 + s * 6
             c.body("line", [(x0, y), (x1, y + dy + (k * 2 - 1))], 4)
             c.body("line", [(x0, y + 1), (x1, y + 1 + dy + (k * 2 - 1))], 4)
