@@ -197,11 +197,25 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 	g.drawStrikeWorld(screen)
 	xf = xform{}
 	for _, c := range w.caches {
+		// the label takes whichever side (above, below) is free of units, their floor
+		// diamonds and badges; with both sides busy it waits, like the callouts do
+		busy := func(ly float64) bool {
+			for _, e := range w.enemies {
+				r := spriteRadius(e)
+				if e.Elite {
+					r = math.Max(r, tightHalf(e)*1.6+12) // floor diamond reach
+				}
+				if !e.Dead && math.Abs(e.Pos.X-c.Pos.X) < 40+r && math.Abs(e.Pos.Y-ly) < 10+r {
+					return true
+				}
+			}
+			return false
+		}
 		ly := c.Pos.Y - cacheR - 18
-		for _, e := range w.enemies {
-			if !e.Dead && math.Abs(e.Pos.X-c.Pos.X) < 40+e.Size && math.Abs(e.Pos.Y-ly) < 12+e.Size {
-				ly = c.Pos.Y + cacheR + 18 // a unit is above: label goes underneath
-				break
+		if busy(ly) {
+			ly = c.Pos.Y + cacheR + 18
+			if busy(ly) {
+				continue
 			}
 		}
 		mono(screen, "CACHE", 16, snap2(c.Pos.X), snap2(ly), cacheCol, AlignC) // 2x label, matches the art pixel

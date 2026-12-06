@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.89
+- The CACHE label takes whichever side of the crate is free of units, elite diamonds and badges, and waits when both are busy.
+- The fireball frame has a full value ramp (white, pale gold, orange, red-orange rim), so overlapping blasts keep their edges.
+- The bulwark glint is a 2px-wide short band.
+
 ## v4.2.88
 - Grunt legs are angled shins from a knee pixel at staggered reaches, so side facings show legs, not rows of dashes.
 - Elite badges keep clear of the CACHE label; elite floor diamonds step aside inside the Juggernaut's lane.

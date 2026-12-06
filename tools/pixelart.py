@@ -356,7 +356,8 @@ def tank(f=0):
     c.mark("line", [(22, 5), (22, 22)], M[2])
     k = 6 + 5 * f                                       # a glint sweeps diagonally across the armour over all 8 frames
     pts = [(x, k - x) for x in range(5, 23) if 4 <= k - x <= 23 and not (9 <= x <= 18 and 8 <= k - x <= 19)]
-    pts = pts[:3]                                       # a short 3px specular band, not a scratch across the face
+    pts = pts[:3]                                       # a short specular band, not a scratch across the face
+    pts += [(x + 1, y) for x, y in pts if x + 1 <= 22 and not (9 <= x + 1 <= 18 and 8 <= y <= 19)]   # 2px wide
     if pts:
         c.mark("points", pts, M[7])                     # a bright glint that travels across the plates
     return c
@@ -759,14 +760,16 @@ def explosion(size, seed):
                     elif d < 0.46:
                         col = O[3]
                 elif f == 1:
+                    # a real value ramp: white heart, pale gold, orange body, red-orange rim,
+                    # so overlapping blasts keep their edges
                     if bd < 0.22:
                         col = W
-                    elif bd < 0.55:
+                    elif bd < 0.5:
                         col = G[4]
                     elif bd < 0.75:
-                        col = G[4]
+                        col = O[3]
                     elif bd < 1.0:
-                        col = G[3]
+                        col = R[3]
                     elif d < 0.95 and abs(d - 0.85) < 0.06:
                         col = O[3]
                 elif f == 2:

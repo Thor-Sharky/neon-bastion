@@ -564,7 +564,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.85 | 77.3 | Tooltip, warning, blades fixed; thin runner/bomber cycles, checker debris (dithered hit flash), hairline rings, flat OD arcs, small glyphs |
 | v4.2.86 | 79.5 | Orange ring, hit sprite, tank cycle, hub size fixed; side-grunt leg streaks, decal checker blob, see-through tooltip text, eye-like hub |
 | v4.2.87 | 79.3 | Checker debris, tooltip, eye hub fixed; side legs as dash rows, badge on CACHE label, lane through elite diamonds, scratch-like glint |
-| v4.2.88 | (fixes) | Angled staggered grunt legs, badge clear of cache label, diamonds yield to lane, short glint |
+| v4.2.88 | 81.1 | Lane/diamond tangle and badge-on-label fixed; units still on the CACHE label, flat fireball merging, warm hues, thin glint |
+| v4.2.89 | (fixes) | Free-side CACHE label, ramped fireball, 2px glint band |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
