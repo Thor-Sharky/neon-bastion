@@ -550,7 +550,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 
 
 | v4.2.73 | **80.3** | Lane (continuous under sprites), cache vs badge and bulwark animation confirmed fixed. Tether too faint, badge over an L mark, grey gunner, warning plate over a unit remained |
-| v4.2.74 | (fixes) | Badges out past the L mark with a 3-px darker tether, see-through warning plate over units, red gunner keel |
+| v4.2.74 | **81** | Tether visibility and badge-vs-corner confirmed fixed; gunner and warning plate improved. Remaining notes: badge size and ownership in clusters, lane end cap, gunner hue, tooltip side, plate text over units |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
