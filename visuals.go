@@ -147,6 +147,14 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		}
 	}
 	drawSprE(dst, sprTurret, tp.X, tp.Y, 0, rot, 0, 0.35)
+	// the turret's sensor eye is redrawn unrotated on the art grid: free-angle rotation of
+	// its tiny light broke it into a red/cyan checker
+	ey := tp.Sub(dir.Mul(19))
+	ex, eyy := snap2(ey.X), snap2(ey.Y)
+	rect(g.spr, ex-6, eyy-4, 12, 8, color.RGBA{0x12, 0x50, 0x6a, 255})
+	rect(g.spr, ex-4, eyy-6, 8, 12, color.RGBA{0x12, 0x50, 0x6a, 255})
+	rect(g.spr, ex-4, eyy-4, 8, 8, color.RGBA{0x3c, 0xc8, 0xe6, 255})
+	rect(g.spr, ex-4, eyy-4, 4, 4, color.RGBA{0x9c, 0xf2, 0xff, 255})
 	if w.recoil > 0.04 {
 		for _, side := range []float64{-1, 1} {
 			perp := Vec{-dir.Y, dir.X}.Mul(side * 14)

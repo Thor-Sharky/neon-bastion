@@ -845,6 +845,8 @@ def main():
     flames = {"runner": ((7, 8, 16), [2, 3, 4, 3, 1, 2]), "bomber": ((7, 10, 16), [1, 3, 2, 4, 3, 2])}
     for name, fn in SPRITES.items():
         lift = 1 if name in ANIMATED else 0
+        if name in ("base", "turret", "core"):
+            lift = 1                                     # the tower is the focal point: one step brighter than the floor-level grey
         if name == "bomber":
             lift = 2                                     # bombers pushed to bright yellow-gold: apart from gunner orange
         if name in ("gunner", "runner", "phaser"):

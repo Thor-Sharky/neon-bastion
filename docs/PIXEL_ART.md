@@ -609,6 +609,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.127 | 78.5 | Grid confirmed clean; grunt leg noise, small cycles, generic explosion shape, elite marker pile-up, OD arcs/cursor legibility |
 | v4.2.128 | 78.5 | Explosion now 'better than generic'; side-facing grunt legs, orange overload, loose badges, competing telegraphs, muddy tower |
 | v4.2.129 | (fixes) | Enemy-coloured kill debris |
+| v4.2.130 | (fixes) | Brighter tower, clean unrotated turret eye |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

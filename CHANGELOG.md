@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.130
+- The tower (base, core, turret) is rendered one value step brighter, so the focal point has a clear light/dark split.
+- The turret's sensor eye is redrawn unrotated on the art grid as a clean cyan gem (free rotation broke it into a red/cyan checker).
+
 ## v4.2.129
 - Kill debris flies off in the dead unit's own colour (crimson chips from grunts, green from splitters...) before cooling to grey, so each death reads as that enemy breaking apart.
 
