@@ -133,7 +133,7 @@ func (g *Game) drawControls(dst *ebiten.Image) {
 		mono(dst, kn, 16, r.X+r.W-16, r.Y+r.H/2, kc, AlignR)
 	}
 	g.hbtn(dst, ctrlBtn(), "< BACK", 16, colAccent, true, false)
-	g.hbtn(dst, setCloseBtn(), "SAVE & CLOSE", 16, colGood, true, false)
+	g.hbtn(dst, setCloseBtn(), "SAVE / CLOSE", 16, colGood, true, false)
 	g.hbtn(dst, ctrlResetBtn(), "RESET KEYS", 16, colBad, true, false)
 	_ = color.RGBA{}
 }

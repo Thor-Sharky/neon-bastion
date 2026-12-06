@@ -247,7 +247,7 @@ func (g *Game) drawPerkChips(dst *ebiten.Image) {
 
 func (g *Game) drawGoal(dst *ebiten.Image) {
 	nm := nextMilestone(g.meta)
-	if nm == nil || g.ov != OvNone {
+	if nm == nil || g.ov != OvNone || g.settings {
 		return // the ticker hides under modals instead of poking out above them
 	}
 	s := "NEXT GOAL: " + strings.ToUpper(nm.Desc)
@@ -669,7 +669,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 					}
 				}
 				if !over {
-					rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, colDim) // slate, not white: white is reserved for the reticle
+					rect(dst, snap2(q.X), snap2(q.Y), 2, 2, colDim) // on even pixels; slate, not white (white is the reticle's)
 				}
 			}
 		}
@@ -761,7 +761,13 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 			a := float64(i) / float64(n) * 2 * math.Pi
 			rect(dst, snap2(p.X+math.Cos(a)*strikeR)-1, snap2(p.Y+math.Sin(a)*strikeR)-1, 2, 2, mc)
 		}
-		ringC(dst, p.X, p.Y, strikeR*(0.3+0.7*k), 4, mc) // 2 art px
+		// shrinking inner ring as 2-art-px dots on the grid (an anti-aliased circle was finer than the art)
+		ir := strikeR * (0.3 + 0.7*k)
+		ni := int(2 * math.Pi * ir / 6)
+		for i := 0; i < ni; i++ {
+			a := float64(i) / float64(ni) * 2 * math.Pi
+			rect(dst, snap2(p.X+math.Cos(a)*ir)-2, snap2(p.Y+math.Sin(a)*ir)-2, 4, 4, mc)
+		}
 		rect(dst, snap2(p.X)-8, snap2(p.Y)-1, 16, 2, colWhite)
 		rect(dst, snap2(p.X)-1, snap2(p.Y)-8, 2, 16, colWhite)
 		if k < 0.5 { // the beam only drops in the last moment

@@ -434,11 +434,15 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 			if len(p.Trail) > 1 {
 				strokePoly(fx, p.Trail, 3, alpha(p.Col, 0.5), false)
 			}
-			circle(fx, p.Pos.X, p.Pos.Y, 4, p.Col)
-			circle(fx, p.Pos.X, p.Pos.Y, 2, colWhite)
+			// art-pixel orbs (snapped blocks), not anti-aliased circles finer than the sprites
+			ox, oy := snap2(p.Pos.X), snap2(p.Pos.Y)
+			rect(fx, ox-4, oy-2, 8, 4, p.Col)
+			rect(fx, ox-2, oy-4, 4, 8, p.Col)
+			rect(fx, ox-2, oy-2, 2, 2, colWhite)
 		case 2:
-			circle(fx, p.Pos.X, p.Pos.Y, 5, alpha(p.Col, 0.5))
-			circle(fx, p.Pos.X, p.Pos.Y, 3, p.Col)
+			ox, oy := snap2(p.Pos.X), snap2(p.Pos.Y)
+			rect(fx, ox-4, oy-4, 8, 8, p.Col)
+			rect(fx, ox-2, oy-2, 2, 2, colWhite)
 		default:
 			if len(p.Trail) > 1 {
 				line(fx, p.Trail[0], p.Pos, 4, alpha(p.Col, 0.2))

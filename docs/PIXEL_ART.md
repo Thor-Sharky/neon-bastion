@@ -601,6 +601,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.122 | (fixes) | Faster boss push-apart |
 | v4.2.122 QA | 86 (polish) | Bug-only pass: off-grid divider and strike beam, cramped EQUIPPED button, ticker above modal, tether over diamond |
 | v4.2.123 | (fixes) | All QA defects above fixed |
+| v4.2.123 QA | 86 (polish) | Full-res strike ring and projectile orbs, odd-x leader dots, & glyph, ticker behind settings |
+| v4.2.124 | (fixes) | All of the above fixed |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

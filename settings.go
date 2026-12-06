@@ -177,7 +177,7 @@ func (g *Game) drawSettings(dst *ebiten.Image) {
 			fillPoly(dst, chamferPts(sx+2, sy-7, 20, 14, 4), colDim)
 		}
 	}
-	g.hbtn(dst, setCloseBtn(), "SAVE & CLOSE", 16, colGood, true, false)
+	g.hbtn(dst, setCloseBtn(), "SAVE / CLOSE", 16, colGood, true, false)
 	g.hbtn(dst, ctrlBtn(), "CONTROLS", 16, colAccent, true, false)
 	g.hbtn(dst, wipeBtn(), "WIPE SAVE DATA", 16, colBad, true, false)
 	if g.wipeOpen {
