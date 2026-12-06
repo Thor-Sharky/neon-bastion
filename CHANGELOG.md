@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.122
+- Bosses push small units off their hull twice as fast, so a unit walking in beside a Juggernaut never stays stacked on it.
+
 ## v4.2.121
 - Splitter pods drop their loose dark shadow pixels, and the phaser's blink charge shows short ticks pointing at the unit instead of floating squares.
 

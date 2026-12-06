@@ -1137,10 +1137,10 @@ func (w *World) separateEnemies() {
 			if l := d.Len(); l > 0.01 && l < min {
 				push := d.Mul((min - l) / l * 0.15)
 				switch {
-				case a.Boss: // bosses hold their line; small units slide off them
-					b.Pos = b.Pos.Sub(push.Mul(2))
+				case a.Boss: // bosses hold their line; small units slide off them fast enough
+					b.Pos = b.Pos.Sub(push.Mul(4)) // that walking in beside one never leaves them stacked
 				case b.Boss:
-					a.Pos = a.Pos.Add(push.Mul(2))
+					a.Pos = a.Pos.Add(push.Mul(4))
 				default:
 					a.Pos = a.Pos.Add(push)
 					b.Pos = b.Pos.Sub(push)
