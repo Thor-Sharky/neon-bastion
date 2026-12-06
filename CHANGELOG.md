@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.72
+
+**Seventy-first independent review pass** (scored v4.2.71 at 77.5/100). Fixes:
+- Each elite badge touches its owner's corner and is tied to the hull by a 1-art-px tether in the affix colour, so ownership is clear in a crowd.
+- During a boss wind-up, badges of units inside the charge lane wait; their corner marks stay.
+- The split affix is salmon, apart from the gold supply-cache diamond.
+- Deeper animation poses: the grunt lurches up to 2 px, bulwark plates slide 2 px, and the runner banks with a 4 px wing swing.
+- Grunts get brighter mid-tones and highlights for value contrast at 1x.
+
 ## v4.2.71
 
 **Seventieth independent review pass** (scored v4.2.70 at 80/100). Fixes:

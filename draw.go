@@ -1416,7 +1416,10 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 			hw += 12 // shielded: sit outside the shield gauge arc, not on it
 		}
 		// try the four corners and take the first one clear of other units and caches
-		corners := [][2]float64{{hw + 12, -hw - 12}, {-hw - 12, -hw - 12}, {hw + 12, hw + 8}, {-hw - 12, hw + 8}} // close to the hull, clear of its bar
+		if inChargeLane(w, e) {
+			continue // during a boss wind-up the lane owns that space: corner marks stay, badge waits
+		}
+		corners := [][2]float64{{hw + 10, -hw - 10}, {-hw - 10, -hw - 10}, {hw + 10, hw + 8}, {-hw - 10, hw + 8}} // touching the corner mark
 		x, y := e.Pos.X+corners[0][0], e.Pos.Y+corners[0][1]
 		for _, c := range corners {
 			cx, cy := e.Pos.X+c[0], e.Pos.Y+c[1]
@@ -1439,6 +1442,10 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		}
 		x = math.Max(ArenaX+20, math.Min(ArenaX+ArenaW-20, x)) // clamped inside the arena
 		y = math.Max(ArenaY+20, math.Min(ArenaY+ArenaH-20, y))
+		// tether: a 1-art-px affix-coloured line from the badge to its owner's hull
+		cx := e.Pos.X + math.Copysign(hw, x-e.Pos.X)
+		cy := e.Pos.Y + math.Copysign(hw, y-e.Pos.Y)
+		line(dst, Vec{cx, cy}, Vec{x, y}, 2, affixCols[e.Affix])
 		drawAffixPix(dst, e.Affix, x, y, 2, affixCols[e.Affix])
 	}
 }
@@ -1454,4 +1461,21 @@ func tightHalf(e *Enemy) float64 {
 		hw = math.Max(hw, float64(s.w)-2)
 	}
 	return hw
+}
+
+// inChargeLane reports whether e stands in an active boss charge lane.
+func inChargeLane(w *World, e *Enemy) bool {
+	for _, b := range w.enemies {
+		if !b.Boss || b.Dead || b.Tele <= 0 || b == e {
+			continue
+		}
+		dir := TowerPos.Sub(b.Pos).Norm()
+		rel := e.Pos.Sub(b.Pos)
+		along := rel.X*dir.X + rel.Y*dir.Y
+		side := math.Abs(rel.X*dir.Y - rel.Y*dir.X)
+		if along > 0 && along < TowerPos.Dist(b.Pos) && side < b.Size+e.Size {
+			return true
+		}
+	}
+	return false
 }

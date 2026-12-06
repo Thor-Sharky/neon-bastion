@@ -34,7 +34,7 @@ PALETTE = {
     "magenta": [hx(c) for c in ["2a0a2e", "5c1660", "a8289a", "ec4ad8", "ffa8f4"]],
     "white": [hx("ffffff")],
     # tinted hull ramps (steps 3-7; 0-2 are shared with metal) so enemy families read apart
-    "rust":  [hx(c) for c in ["3a0e20", "6a1a34", "a02c4c", "d45a70", "f4a8b4"]],
+    "rust":  [hx(c) for c in ["3a0e20", "7a1e3c", "b8385a", "e0708a", "f8c0cc"]],
     "plum":  [hx(c) for c in ["2a2a44", "3e3e62", "5a5a86", "8484ac", "b4b4d4"]],
     "slate": [hx(c) for c in ["1e3a1e", "2e5a2a", "4e8a3e", "82c060", "c4f0a0"]],
 }
@@ -276,7 +276,7 @@ def grunt(f=0):
     """Crab drone: a pointed hull with two pincers that snap open and shut as it walks."""
     c = Canvas(20)
     o = [0, 1, 2, 3, 2, 1][f % 6]                         # pincer opening per frame
-    ly = [0, 0, 1, 1, 1, 0][f % 6]                        # hull lurches 1px as the claws reach
+    ly = [0, 0, 1, 2, 1, 0][f % 6]                        # hull lurches up to 2px as the claws reach
     for side in (0, 1):
         X = (lambda x: x) if side == 0 else c.mx
         c.body("poly", [(X(6), 11), (X(3), 8), (X(3 - o), 3 - o // 2), (X(5 - o // 2), 2 + o), (X(5), 7), (X(7), 8)], 3)
@@ -292,8 +292,8 @@ def grunt(f=0):
 def runner(f=0):
     c = Canvas(16, 20)
     # banking cycle: the left wing lifts while the right one dips, then they swap
-    lf = [0, 1, 3, 3, 1, 0][f % 6]                       # 3px swing: the bank reads at 1x
-    rf = [3, 1, 0, 0, 1, 3][f % 6]
+    lf = [0, 2, 4, 4, 2, 0][f % 6]                       # 4px swing: the bank reads at 1x
+    rf = [4, 2, 0, 0, 2, 4][f % 6]
     left = [(7, 0), (5, 7), (0, 13 - lf), (3, 15 - lf), (6, 12)]
     right = [(c.mx(x), y) for x, y in [(7, 0), (5, 7), (0, 13 - rf), (3, 15 - rf), (6, 12)]]
     c.body("poly", left + list(reversed(right)), 4)
@@ -319,7 +319,7 @@ def tank(f=0):
     c.body("rect", (3, 1, 24, 26), 3)
     c.body("rect", (5, 4, 22, 23), 4)
     c.body("rect", (9, 8, 18, 19), 3)
-    op = [0, 0, 1, 1, 1, 1, 0, 0][f % 8]               # corner plates slide 1px open and shut
+    op = [0, 1, 2, 2, 2, 1, 0, 0][f % 8]               # corner plates slide 2px open and shut
     for i in range(4):
         x = (3 - op) if i % 2 == 0 else (19 + op)
         y = (1 - op) if i < 2 else (21 + op)
