@@ -814,6 +814,8 @@ def explosion(size, seed):
                         hot = dc < 0.35               # embers centred on the blast, not on the drifting puffs
                         if lx + lyy >= 3:
                             col = R[2]                # shaded bottom-right of each ember
+                        elif lx + lyy == 1 and hot:
+                            col = G[4]                # hot embers keep a yellow top-left core
                         else:
                             col = O[3] if hot else O[2]
                 elif f == 4:

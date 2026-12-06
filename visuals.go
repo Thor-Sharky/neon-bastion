@@ -253,7 +253,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			line(dst, end.Add(perp), end.Sub(perp), 6, color.RGBA{0x0b, 0x0a, 0x16, 255}) // end cap: the lane stops here
 			line(dst, end.Add(perp), end.Sub(perp), 2, ec)
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
-			rr := e.Size*(1.3+0.5*math.Min(1, e.Tele)) + 12 // just outside the silhouette
+			rr := spriteRadius(e) + 10 + 8*(1-math.Min(1, e.Tele)) // outside the hull and its health bar, tightening
 			n := int(2 * math.Pi * rr / 14)
 			for i := 0; i < n; i++ {
 				a := float64(i)/float64(n)*2*math.Pi + g.t

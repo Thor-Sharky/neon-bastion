@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.114
+- Hot kill embers keep a yellow top-left core, cooling to orange and dark red.
+- The Juggernaut wind-up ring sits outside its full hull footprint and health bar as it tightens.
+
 ## v4.2.113
 - Grunt walk: the hull dips on each contact frame and the thighs swing with the stride, so the cycle reads as stepping.
 - Runner: the spine rolls a pixel toward the lifting wing as it banks.
