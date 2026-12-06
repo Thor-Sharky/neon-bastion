@@ -345,7 +345,8 @@ func (g *Game) drawScreenFX(dst *ebiten.Image) {
 	w := g.w
 	// cash orbs
 	for _, o := range g.orbs {
-		drawSpr(dst, sprCoin, o.Pos.X, o.Pos.Y, 12, 0, 0, plainCS(), ebiten.BlendSourceOver)
+		// exactly 2x on even pixels: one coin pixel per art pixel, like every other sprite
+		drawSpr(dst, sprCoin, snap2(o.Pos.X), snap2(o.Pos.Y), float64(sprCoin.w)*2, 0, 0, plainCS(), ebiten.BlendSourceOver)
 	}
 	// low hull warning
 	f := w.hp / w.maxHP()

@@ -933,7 +933,7 @@ func (g *Game) drawHelp(dst *ebiten.Image) {
 		"COMMAND HUB: permanent upgrades, modules,\n" +
 		"tiers, protocols and milestones."
 	drawText(dst, left, 14, false, r.X+30, r.Y+76, colText, AlignL)
-	keys := [][2]string{{"1/2/3", "Switch tab / pick card"}, {"E", "Overdrive"}, {"S/CLICK", "Orbital strike"}, {"R", "Reroll a draft"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}, {"PAD A/B", "Click / Overdrive"}, {"PAD X/Y", "Frame / Strike"}}
+	keys := [][2]string{{"1/2/3", "Switch tab / pick card"}, {"E", "Overdrive"}, {"S/CLICK", "Orbital strike"}, {"R", "Reroll a draft"}, {"Q", "Buy amount"}, {"SPACE", "Pause"}, {"F", "Game speed"}, {"T", "Targeting mode"}, {"C", "Cycle frame"}, {"ESC", "Menu"}, {"F11", "Fullscreen"}, {"PAD A/B", "Click / Overdrive"}, {"PAD X/Y", "Frame / Strike"}}
 	for i, k := range keys {
 		y := r.Y + 82 + float64(i)*30
 		kx := r.X + 500

@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.125
+- Cash pickup orbs draw at exactly 2x on even pixels, like every other sprite (the last art element off the pixel grid).
+- The help screen lists C for cycling the tower frame.
+
 ## v4.2.124
 - Second QA pass, grid fixes: the incoming-strike inner ring is drawn as 2-art-px dots, bullet and missile orbs are snapped art-pixel blocks instead of anti-aliased circles, and the tooltip's leader dots sit on even pixels.
 - "SAVE & CLOSE" reads "SAVE / CLOSE" (the pixel font's ampersand looked like a dollar sign), and the NEXT GOAL ticker also hides behind the settings screen.
