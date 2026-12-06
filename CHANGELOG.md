@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.121
+- Splitter pods drop their loose dark shadow pixels, and the phaser's blink charge shows short ticks pointing at the unit instead of floating squares.
+
 ## v4.2.120
 - The reticle's red centre tick sits on the 2px art grid and hides during a hit flash, so the flash stays a clean white silhouette (the "red pixels inside the flash" were the tick).
 

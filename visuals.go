@@ -321,8 +321,11 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		rr := e.Size * (1.5 + e.Phase*2)
 		for k := 0; k < 4; k++ {
 			a := math.Pi/4 + float64(k)*math.Pi/2
-			px, py := snap2(e.Pos.X+math.Cos(a)*rr), snap2(e.Pos.Y+math.Sin(a)*rr)
-			rect(dst, px-2, py-2, 4, 4, def.Col)
+			// a short 2-art-px tick pointing at the unit, so it reads as "charging", not as dirt
+			for k2 := 0.0; k2 < 2; k2++ {
+				px, py := snap2(e.Pos.X+math.Cos(a)*(rr-k2*4)), snap2(e.Pos.Y+math.Sin(a)*(rr-k2*4))
+				rect(dst, px-2, py-2, 4, 4, def.Col)
+			}
 		}
 	}
 }
