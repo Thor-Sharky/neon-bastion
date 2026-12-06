@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.102
+- Enemy tooltip puts hull and shield on one line, so the panel is shorter and covers less of the lane.
+- Grunt legs sweep a 3px stride; the runner hull is one more step brighter so the smallest unit holds on the floor.
+
 ## v4.2.101
 - Spawn warp-in pips and the shield badge's shine are ice blue: no stray pure-white pixels outside the reticle and hit flashes.
 - Juggernaut lane edges are 1 art px, so the units inside stay louder than the lane.

@@ -525,10 +525,12 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	if e.Elite {
 		lines = append(lines, "ELITE: "+affixHint[e.Affix]+" - pays 4x cash")
 	}
-	lines = append(lines, fmt.Sprintf("Hull %s / %s", fmtNum(math.Max(0, e.HP)), fmtNum(e.MaxHP)))
+	hull := fmt.Sprintf("Hull %s / %s", fmtNum(math.Max(0, e.HP)), fmtNum(e.MaxHP))
 	if e.MaxShield > 0 {
-		lines = append(lines, fmt.Sprintf("Shield %s / %s", fmtNum(math.Max(0, e.Shield)), fmtNum(e.MaxShield)))
+		// hull and shield share one line: a shorter panel covers less of the lane
+		hull += fmt.Sprintf("   Shield %s / %s", fmtNum(math.Max(0, e.Shield)), fmtNum(e.MaxShield))
 	}
+	lines = append(lines, hull)
 	tw := monoW(title, 16)
 	for _, l := range lines {
 		tw = math.Max(tw, textW(l, 16, false))

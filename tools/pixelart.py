@@ -292,7 +292,7 @@ def grunt(f=0):
         for k, ly0 in enumerate((9, 14)):
             # two clean legs per side, each a staircase of two 2x2 blocks (thigh by the
             # shell with a 1px gap, foot stepping out and down); the pairs step in turn
-            st = [0, 1, 1, 0, -1, -1][(f + 3 * ((k + side) % 2)) % 6]
+            st = [0, 1, 2, 1, 0, -1][(f + 3 * ((k + side) % 2)) % 6]   # 3px stride: the gait reads at 1x
             X = (lambda x: x) if side == 0 else c.mx
             sh = 4 if k == 0 else 3                     # lit hull-coloured legs, rear one value darker
             def B(x0, y0):
@@ -828,7 +828,7 @@ def main():
     for name, fn in SPRITES.items():
         lift = 1 if name in ANIMATED else 0
         if name in ("gunner", "runner", "phaser"):
-            lift = 2                                     # small grey hulls one step brighter on the dark floor
+            lift = 3 if name == "runner" else 2   # the smallest grey hull gets one more step                                     # small grey hulls one step brighter on the dark floor
         if name not in ANIMATED:
             img, emi = fn().render(lift)
             img.save(os.path.join(OUT, name + ".png"))
