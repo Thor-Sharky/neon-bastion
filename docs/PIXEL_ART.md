@@ -541,6 +541,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.65 | (fix) | Shielded elites' badges sit outside the gauge arc |
 | v4.2.66 | **80.3** | Strike/mite colour fixed, blades, vignette and gunner mostly fixed. New notes reverse earlier ones (the badge was "floating" when far, "covering" when near) |
 | v4.2.67 | **80.3** | Blades no longer read as "+", gunner hull animates, vignette mesh mostly gone. Fifth straight reviewer at 80.3 |
+| v4.2.68 | (fixes) | Clear violet strike ring and aim cursor, indigo-grey bulwarks, top pips clear of the health bar |
 
 **Convergence.** From v4.2.20 to v4.2.35, forty-six fresh reviewers scored between 71.8 and 81.1. Over the last
 twenty rounds (v4.2.45 to v4.2.64) the band tightened to 77-81.1 (mean about 80), with grid

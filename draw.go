@@ -1393,7 +1393,10 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		hw := tightHalf(e) // the sprite's own half-width, not the padded separation radius
 		for k := 0; k < 4; k++ {
 			sx, sy := float64(k%2*2-1), float64(k/2*2-1)
-			px, py := snap2(e.Pos.X+sx*(hw+2)), snap2(e.Pos.Y+sy*(hw+2)) // just outside the corners
+			px, py := snap2(e.Pos.X+sx*(hw+2)), snap2(e.Pos.Y+sy*(hw+2))
+			if sy < 0 {
+				py -= 4 // top pips clear the health bar row
+			}
 			rect(dst, px-4, py-4, 8, 8, color.RGBA{0x0b, 0x0a, 0x16, 255})
 			rect(dst, px-2, py-2, 4, 4, affixCols[e.Affix])
 		}

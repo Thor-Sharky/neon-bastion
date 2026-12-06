@@ -664,7 +664,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		k := w.strikeT / 0.6
 		// incoming strike: a dotted impact edge, a shrinking inner ring and a centre cross
 		n := 36 // dots around the impact edge
-		mc := color.RGBA{0xe2, 0xc8, 0xff, 255} // pale violet-white: apart from the mites' magenta
+		mc := color.RGBA{0xb0, 0x7c, 0xff, 255} // clear violet: apart from the mites' magenta and from white marks
 		_ = charging // a lethal telegraph stays at full brightness, even during a boss charge
 		for i := 0; i < n; i++ {
 			a := float64(i) / float64(n) * 2 * math.Pi
@@ -681,7 +681,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused && !g.hoverEnemy() {
 		x, y := snap(g.mx), snap(g.my)
 		// four pale-magenta L brackets: the strike's colour, a cursor shape no marker uses
-		pm := color.RGBA{0xe2, 0xc8, 0xff, 255} // matches the strike ring, not the mites
+		pm := color.RGBA{0xb0, 0x7c, 0xff, 255} // matches the strike ring, not the mites
 		d := float64(strikeR) * 0.7
 		for _, q := range [][2]float64{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
 			cx, cy := snap2(x+q[0]*d), snap2(y+q[1]*d)

@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.68
+
+**Sixty-seventh independent review pass** (scored v4.2.67 at 80.3/100). Fixes:
+- The orbital-strike ring and aim brackets are a clear violet, so the aim cursor no longer reads as an empty white selection box.
+- Bulwarks wear an indigo-grey hull, leaving saturated violet for strikes and the UI.
+- An elite's top pips sit clear of its health-bar row.
+
 ## v4.2.67
 
 **Sixty-sixth independent review pass** (scored v4.2.66 at 80.3/100). Fixes:
