@@ -657,7 +657,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 			steps := int(math.Max(math.Abs(d.X), math.Abs(d.Y)) / 4)
 			for k := 0; k <= steps; k++ {
 				q := Vec{px, py}.Add(d.Mul(float64(k) / math.Max(1, float64(steps))))
-				rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, colText) // brighter than world lines: it belongs to the panel
+				rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, colDim) // slate, not white: white is reserved for the reticle
 			}
 		}
 	}
@@ -760,7 +760,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		x, y := snap(g.mx), snap(g.my)
 		// a violet crosshair: four ticks pointing in from the strike radius plus a centre dot.
 		// L-corners belong to the target reticle only, diamonds to elites.
-		pm := color.RGBA{0xe2, 0xc8, 0xff, 255} // bright violet, same family as the strike ring
+		pm := color.RGBA{0xb0, 0x7c, 0xff, 255} // saturated violet: the strike ring's own colour
 		dk := color.RGBA{0x0b, 0x0a, 0x16, 255}
 		d := snap2(float64(strikeR) * 0.6)
 		x, y = snap2(x), snap2(y)

@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.98
+- White is reserved for the reticle and hit flashes: the Juggernaut wind-up ring is salmon and red, and the tooltip leader is slate.
+- A hit flash covers the whole unit, glowing core included.
+- The strike-aim crosshair uses the strike ring's saturated violet.
+
 ## v4.2.97
 - Grunt legs are one solid tone per leg: edge shading had split each 2px block into a light and a dark dash, which read as scratches side-on.
 

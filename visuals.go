@@ -463,7 +463,9 @@ func (g *Game) drawEnemySprite(dst, glow *ebiten.Image, e *Enemy) {
 	if !e.Boss && (e.Kind == ETank || e.Kind == EGunner) {
 		ea = []float64{0.25, 1.0}[(int(g.t*3+e.Spin)%2+2)%2] // strong two-value core pulse
 	}
-	drawSprE(glow, s, px, py, 0, rot, alt, float32(ea))
+	if e.Hit <= 0.04 {
+		drawSprE(glow, s, px, py, 0, rot, alt, float32(ea)) // no glowing core through a hit flash
+	}
 	if e.Hit > 0.04 {
 		// short partial flash: the outline and core still read through it
 		drawSprWhite(dst, s, px, py, 0, rot, alt, 1) // solid: a partial alpha was dithered into a broken checker
@@ -554,8 +556,8 @@ func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 // chargeCol makes the boss charge telegraph pulse white and hot red, a pair no buff uses.
 func chargeCol(t float64, i int) color.RGBA {
 	if (int(t*8)+i)%2 == 0 {
-		return colWhite
+		return color.RGBA{0xff, 0x8a, 0x8a, 255} // salmon and warning red: white is reserved
 	}
-	return color.RGBA{0xff, 0x8a, 0x8a, 255}
+	return color.RGBA{0xec, 0x3a, 0x52, 255}
 }
 
