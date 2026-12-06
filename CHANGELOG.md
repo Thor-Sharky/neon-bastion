@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.118
+- Supply caches are deep amber, leaving saturated yellow to bombers and fast elites.
+- A damage number leaves quickly once its unit dies instead of floating alone.
+
 ## v4.2.117
 - Side-facing grunts are built from their own side view with one clean leg per side, instead of a rotated stack of leg strokes that read as a red smear.
 

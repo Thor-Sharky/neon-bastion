@@ -2133,6 +2133,8 @@ func (w *World) updateFX() {
 			t.Pos.Y -= 45 * dt
 			if t.Tgt != nil && !t.Tgt.Dead {
 				t.Pos.X = t.Tgt.Pos.X // keep the plate centred over its unit's bar
+			} else if t.Tgt != nil && t.Life > 0.2 {
+				t.Life = 0.2 // its unit died: the number leaves quickly instead of floating alone
 			}
 		}
 		w.texts[n] = *t

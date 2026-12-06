@@ -594,6 +594,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.115 | 72.6 | Range ring lost in the floor ripple, side-facing grunts, elite clutter, dashed OD arcs, small cycles, faint lane bars |
 | v4.2.116 | (fixes) | Brighter range ring, blue-grey ripple, brighter lane bars |
 | v4.2.117 | 81 | Side-facing grunts and range ring fixed; yellow-gold overload, small idle cycles, numbers drifting from dead units, edge clutter, flash on small units |
+| v4.2.118 | (fixes) | Deep-amber cache, numbers leave with their unit |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

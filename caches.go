@@ -87,4 +87,4 @@ func (w *World) CollectCache(p Vec) int {
 	return -1
 }
 
-var cacheCol = color.RGBA{0xf4, 0xb4, 0x2c, 255} // supply gold: green belongs to health
+var cacheCol = color.RGBA{0xc8, 0x7a, 0x14, 255} // deep amber: saturated yellow belongs to bombers and elites
