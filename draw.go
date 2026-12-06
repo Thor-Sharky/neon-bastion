@@ -1440,7 +1440,7 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 			cx, cy := e.Pos.X+c[0], e.Pos.Y+c[1]
 			clear := true
 			for _, o := range w.enemies {
-				if o != e && !o.Dead && o.Pos.Dist(Vec{cx, cy}) < spriteRadius(o)+10 {
+				if o != e && !o.Dead && o.Pos.Dist(Vec{cx, cy}) < spriteRadius(o)+18 { // a clear margin from neighbours
 					clear = false
 					break
 				}

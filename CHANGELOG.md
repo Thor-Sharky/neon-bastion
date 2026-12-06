@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.76
+
+**Seventy-fifth independent review pass** (scored v4.2.75 at 79/100). Fixes:
+- The tower loses its dim damaged-hull arc, which read as an off-centre artifact. The top bar shows hull.
+- Elite badges keep a wider margin from neighbouring units, so they never sit beside a same-coloured unit.
+- The target reticle uses 1-art-px corners just outside the sprite, so it never hides small units.
+- Runners wear an indigo-grey hull with green lights, apart from the acid-green splitters.
+- Mites squash 2 px as their legs push.
+
 ## v4.2.75
 
 **Seventy-fourth independent review pass** (scored v4.2.74 at 81/100). Fixes:

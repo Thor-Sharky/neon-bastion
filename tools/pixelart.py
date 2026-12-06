@@ -40,7 +40,7 @@ PALETTE = {
 }
 HULL = {"grunt": "rust", "bomber": "gold", "mite": "magenta", "gunner": "orange",
         "tank": "plum", "phaser": "blue",
-        "runner": "slate", "splitter": "slate"}   # teal pods with red slit eyes: apart from grunt mauve
+        "runner": "plum", "splitter": "slate"}    # runner indigo-grey with green lights; splitter acid green
 
 
 FACED = {"grunt", "runner", "gunner", "mite", "bomber", "phaser", "juggernaut", "boss", "warden"}
@@ -373,7 +373,7 @@ def mite(f=0):
             c.body("line", [(x0, y), (xm, y - 1 + dy)], 4)
             c.body("line", [(x0, y + 1), (xm, y + dy)], 4)      # 2px-thick legs: single pixels flickered as noise
             c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 4)
-    sq = [0, 0, 1, 1, 0, 0, 1, 1][f % 8]               # body squashes as the legs push
+    sq = [0, 1, 2, 1, 0, 1, 2, 1][f % 8]               # body squashes 2px as the legs push
     c.body("ellipse", (4 - sq, 2 + sq, 9 + sq, 12 - sq), 5)
     c.body("ellipse", (5, 0, 8, 4), 6)
     c.lights.append((c._shape("rect", (6, 1, 7, 2)), ramp_for("orange", f), True))

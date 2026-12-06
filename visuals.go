@@ -156,9 +156,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	}
 	// hull integrity arc (state shown on the tower itself)
 	// hull arc only once the tower is damaged: at full health the top bar says it all
-	if f := w.hp / w.maxHP(); f < 0.999 {
-		arc(dst, x, y, R+8, -math.Pi/2, -math.Pi/2+2*math.Pi*f, 2, scaleC(pal(lerpC(colBad, colGood, f)), 0.7)) // quieter than the threats
-	}
+	// (no hull arc on the tower: the top bar shows hull, and a dim arc read as an artifact)
 	if w.shockT > 0 {
 		ringC(dst, x, y, 60, 4, alpha(modDefs[4].Col, w.shockT*1.5))
 	}
@@ -484,13 +482,13 @@ func (g *Game) drawLock(dst *ebiten.Image, w *World) {
 		return
 	}
 	c := colWhite // white brackets: grunts share the old red
-	r := snap2(e.Size*1.15 + 4 + 2*math.Round(math.Sin(g.t*8))) // hugs the hitbox: one unit, never a pack
+	r := snap2(tightHalf(e) + 6 + 2*math.Round(math.Sin(g.t*8))) // just outside the sprite: never hides the unit
 	l := math.Max(6, r*0.5)
 	x, y := snap(e.Pos.X), snap(e.Pos.Y)
 	for _, s := range [][2]float64{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
 		cx, cy := x+s[0]*r, y+s[1]*r
-		rect(dst, math.Min(cx, cx-s[0]*l), cy-1, l, 3, c)
-		rect(dst, cx-1, math.Min(cy, cy-s[1]*l), 3, l, c)
+		rect(dst, math.Min(cx, cx-s[0]*l), cy-1, l, 2, c) // 1 art px corners
+		rect(dst, cx-1, math.Min(cy, cy-s[1]*l), 2, l, c)
 	}
 	rect(dst, x-1, y-1, 3, 3, colBad) // red inner tick
 }
