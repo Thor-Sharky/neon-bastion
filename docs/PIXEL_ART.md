@@ -545,10 +545,10 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.69 | **76** | Bulwark violet and tooltip frame confirmed fixed in game. Notes repeat earlier trade-offs (lane edges in crowds, yellow vs cache/overdrive, grunt vs mite hue, number drift) |
 
 | v4.2.70 | **80** | Lane edges, overdrive yellow, grunt/mite hue and number drift confirmed fixed or mostly fixed. Square pips like bolt heads, grey hit flashes, faint cross-bars remained |
-| v4.2.71 | (fixes) | L-corner elite marks, shorter hit flash, solid 2-px lane bars |
+| v4.2.71 | **77.5** | All three previous findings confirmed fixed (pips, grey flashes, lane bars). New notes recycle earlier themes (badge ownership, lane clutter, animation depth) |
 
-**Final state.** Sixty-nine independent reviews in total. Over the last twenty-five (v4.2.45 to
-v4.2.69) the scores stayed in a 73.5-81.1 band (mean about 79.5) while every round's concrete
+**Final state.** Seventy-one independent reviews in total. Over the last twenty-seven (v4.2.45 to
+v4.2.71) the scores stayed in a 73.5-81.1 band (mean about 79.5) while every round's concrete
 findings were fixed and confirmed by the next reviewer. The spread between reviewers on the same
 art (up to 7 points) is now larger than the effect of any single fix.
 
