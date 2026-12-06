@@ -373,7 +373,7 @@ def mite(f=0):
         for k, y in enumerate((4, 7, 10)):
             # tripod gait: legs 0 and 2 of one side move with leg 1 of the other
             phase = (k + (0 if s < 0 else 1)) % 2
-            dy = [0, -1, -2, -1, 0, 1, 2, 1][(f + 4 * phase) % 8]   # alternating tripods, 2px stride over 8 frames
+            dy = [0, 0, -1, -1, 0, 0, 1, 1][(f + 4 * phase) % 8]   # alternating tripods in 1px steps: scuttles, never pops
             x0 = 7 + s * 2
             xm = 7 + s * 4
             x1 = 7 + s * 6
@@ -416,8 +416,10 @@ def splitter(f=0):
     cx, cy = 12, 12
     # the three pods orbit 15 degrees per frame: 8 frames make a seamless 120-degree turn,
     # and each pod breathes in and out on its own phase
-    pods = [(round(cx + (6 + [0, 1, 1, 0, 0, -1, -1, 0][(f + 2 * i) % 8]) * math.cos(math.radians(-90 + 120 * i + 15 * f))),
-             round(cy + (6 + [0, 1, 1, 0, 0, -1, -1, 0][(f + 2 * i) % 8]) * math.sin(math.radians(-90 + 120 * i + 15 * f)))) for i in range(3)]
+    # (pods now sway a few degrees and breathe 1px instead of orbiting: rounding made the orbit jump)
+    sway = [0, 4, 8, 4, 0, -4, -8, -4][f % 8]
+    pods = [(round(cx + (6 + [0, 1, 1, 0, 0, -1, -1, 0][(f + 2 * i) % 8]) * math.cos(math.radians(-90 + 120 * i + sway))),
+             round(cy + (6 + [0, 1, 1, 0, 0, -1, -1, 0][(f + 2 * i) % 8]) * math.sin(math.radians(-90 + 120 * i + sway)))) for i in range(3)]
     c.body("ellipse", (cx - 4, cy - 4, cx + 4, cy + 4), 3)
     for i, (x, y) in enumerate(pods):
         c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 5)
@@ -756,16 +758,16 @@ def explosion(size, seed):
                 elif f == 2:
                     # the fireball opens into a hot ring around a still-bright core, with a
                     # thin shockwave racing ahead of it: a shape with falloff, not a stain
-                    if bd < 0.18:
+                    if bd < 0.22:
                         col = W
-                    elif bd < 0.42:
+                    elif bd < 0.45:
                         col = G[4]
-                    elif bd < 0.72:
+                    elif bd < 0.68:
                         col = O[3]
-                    elif bd < 0.95:
+                    elif bd < 0.82:
                         col = R[3]
-                    elif abs(d - 0.95) < 0.05:
-                        col = O[3]
+                    elif abs(d - 0.92) < 0.08:
+                        col = G[3]                    # 2-art-px shockwave ring, clear of the fireball
                 elif f == 3:
                     # breakup: sparse dark-red embers on a 2px lattice, no solid fill
                     hsh = ((x // 2) * 73856093 ^ (y // 2) * 19349663) % 7
@@ -828,7 +830,7 @@ def main():
                 img.save(os.path.join(OUT, name + ".png"))
                 sheet_items.append(img)
     floor().save(os.path.join(OUT, "floor.png"))
-    for tag, size, seed in (("s", 12, 3), ("l", 24, 5)):
+    for tag, size, seed in (("s", 18, 3), ("l", 32, 5)):   # ~1.5x the unit footprint
         for i, fr in enumerate(explosion(size, seed)):
             fr.save(os.path.join(OUT, "boom_%s_%d.png" % (tag, i)))
     if "--sheet" in sys.argv:

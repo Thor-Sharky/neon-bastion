@@ -221,7 +221,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			// a band as wide as the boss: a faint fill always, bright edges that flash
 			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)
 			// no fill: red cross-bars march toward the hull, so units inside keep their rims
-			for s := math.Mod(g.t*120, 18); s < L; s += 18 {
+			for s := math.Mod(g.t*120, 36); s < L; s += 36 { // half as many bars: the lane stays legible around units
 				c := e.Pos.Add(dir.Mul(s))
 				blocked := false
 				for _, o := range g.w.enemies {
@@ -231,7 +231,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 					}
 				}
 				if !blocked {
-					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 4, colBad) // 2 art px, solid
+					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 4, scaleC(colBad, 0.65)) // 2 art px, dimmed under the units
 				}
 			}
 			ec := color.RGBA{0xff, 0xa8, 0xa8, 255} // edges always visible: pale pink, flashing to white

@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.80
+- Explosions are 1.5x larger with a 2-art-px gold shockwave ring that sits clear of the fireball.
+- Shield badge: a navy plate with a light-blue shield, so it no longer merges into the blue gauge arc.
+- Mite legs step 1px at a time and splitter pods sway and breathe instead of a jumpy orbit.
+- The Juggernaut lane uses half as many cross-bars, dimmed, so units inside stay legible.
+
 ## v4.2.79
 - Enemy tooltip scores every slot by how much unit area it would cover (plus distance) and takes the best, so it stays near the hovered unit on open floor.
 - Shielded elites drop the blue corner marks while the shield gauge arc frames them; the shield badge glyph is a solid shield with a white shine.

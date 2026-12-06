@@ -81,11 +81,17 @@ func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) 
 	dark := color.RGBA{0x0b, 0x0a, 0x16, 255}
 	cx, cy := x0+2.5*cell, y0+2.5*cell
 	fillPoly(dst, regPoly(cx, cy, 7*cell, -math.Pi/2, 4), dark) // diamond plate: never a chat bubble
-	fillPoly(dst, regPoly(cx, cy, 6*cell, -math.Pi/2, 4), c)
+	plate, ink := c, dark
+	if aff == 3 {
+		// shield: a navy plate with a light-blue shield on it, so the badge does not merge
+		// into the royal-blue gauge arc beside it
+		plate, ink = color.RGBA{0x1a, 0x3c, 0x8a, 255}, color.RGBA{0x7a, 0xb8, 0xff, 255}
+	}
+	fillPoly(dst, regPoly(cx, cy, 6*cell, -math.Pi/2, 4), plate)
 	for j, row := range affixPix[aff] {
 		for i, ch := range row {
 			if ch == '#' || ch == 'o' {
-				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, dark)
+				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, ink)
 			} else if ch == 'w' {
 				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, colWhite)
 			}
