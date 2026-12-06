@@ -772,7 +772,7 @@ func fmtStat(u Upg, v float64) string {
 func (g *Game) drawPanel(screen *ebiten.Image) {
 	w := g.w
 	rect(screen, PX, ArenaY, ScreenW-PX, ScreenH-ArenaY, color.RGBA{6, 8, 20, 255})
-	line(screen, Vec{PX, ArenaY}, Vec{PX, ScreenH}, 2, alpha(colAccent, 0.5))
+	rect(screen, PX-2, ArenaY, 2, ScreenH-ArenaY, scaleC(colAccent, 0.5)) // divider on the 2px grid, solid
 	tabs := []string{"ATTACK", "DEFENSE", "UTILITY"}
 	tcol := []color.RGBA{colBad, colGood, colGold}
 	for i, name := range tabs {
@@ -1221,7 +1221,7 @@ func (g *Game) drawHub(screen *ebiten.Image) {
 				eb := equipBtn(i)
 				lbl := "EQUIP"
 				if on {
-					lbl = "EQUIPPED"
+					lbl = "ACTIVE" // fits the button with the same padding as EQUIP
 				}
 				g.hbtn(screen, eb, "", 8, colCore, true, on)
 				mono(screen, lbl, 8, eb.X+eb.W/2, eb.Y+eb.H/2, colText, AlignC)
@@ -1512,8 +1512,12 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		y = math.Max(ArenaY+20, math.Min(ArenaY+ArenaH-20, y))
 		placed = append(placed, Vec{x, y})
 		// tether: a 1-art-px affix-coloured line from the badge to its owner's hull
-		cx := e.Pos.X + math.Copysign(hw, x-e.Pos.X)
-		cy := e.Pos.Y + math.Copysign(hw, y-e.Pos.Y)
+		reach := hw
+		if e.pips && !(e.MaxShield > 0 && e.Shield > 0) {
+			reach = (tightHalf(e)*1.6 + 6) * 0.6 // start just outside the floor diamond's edge, never across it
+		}
+		cx := e.Pos.X + math.Copysign(reach, x-e.Pos.X)
+		cy := e.Pos.Y + math.Copysign(reach, y-e.Pos.Y)
 		line(dst, Vec{cx, cy}, Vec{x, y}, 6, scaleC(affixCols[e.Affix], 0.65)) // 3 art px, darker shade: reads on the floor
 		drawAffixPix(dst, e.Affix, x, y, 2, affixCols[e.Affix])
 	}

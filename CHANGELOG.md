@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.123
+- Grid fixes from a QA pass: the arena/panel divider and the orbital-strike beam now sit on the 2px grid as solid pixels.
+- The module button reads ACTIVE (fits with even padding), the NEXT GOAL ticker hides under modals, and an elite's badge tether starts outside its floor diamond instead of crossing it.
+
 ## v4.2.122
 - Bosses push small units off their hull twice as fast, so a unit walking in beside a Juggernaut never stays stacked on it.
 

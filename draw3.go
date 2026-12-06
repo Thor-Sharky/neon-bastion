@@ -247,8 +247,8 @@ func (g *Game) drawPerkChips(dst *ebiten.Image) {
 
 func (g *Game) drawGoal(dst *ebiten.Image) {
 	nm := nextMilestone(g.meta)
-	if nm == nil {
-		return
+	if nm == nil || g.ov != OvNone {
+		return // the ticker hides under modals instead of poking out above them
 	}
 	s := "NEXT GOAL: " + strings.ToUpper(nm.Desc)
 	r := fmt.Sprintf("+%s", fmtNum(nm.Cores))
@@ -765,7 +765,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		rect(dst, snap2(p.X)-8, snap2(p.Y)-1, 16, 2, colWhite)
 		rect(dst, snap2(p.X)-1, snap2(p.Y)-8, 2, 16, colWhite)
 		if k < 0.5 { // the beam only drops in the last moment
-			line(dst, Vec{p.X, p.Y - 160}, p, 4, alpha(colMag, 0.6))
+			rect(dst, snap2(p.X)-2, snap2(p.Y-160), 4, 160, colMag) // solid 2-art-px beam on the grid
 		}
 	}
 	// aiming reticle at the cursor

@@ -599,6 +599,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.120 | (fixes) | On-grid reticle tick, hidden during hit flashes |
 | v4.2.121 | 76 | Steel blades read as enemies (earlier reviews asked for steel), warm hue band, side-grunt legs, idle-only animation, spawn overlap, ripple as dirt |
 | v4.2.122 | (fixes) | Faster boss push-apart |
+| v4.2.122 QA | 86 (polish) | Bug-only pass: off-grid divider and strike beam, cramped EQUIPPED button, ticker above modal, tether over diamond |
+| v4.2.123 | (fixes) | All QA defects above fixed |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
