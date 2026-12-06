@@ -2211,7 +2211,11 @@ func spriteRadius(e *Enemy) float64 {
 		s = sprBoss[e.BossType]
 	}
 	if s != nil {
-		r = math.Max(r, float64(s.w)*0.9)
+		k := 0.9
+		if e.Boss {
+			k = 1.15 // boss hulls are square-ish: cover their corners so nothing overlaps them
+		}
+		r = math.Max(r, float64(s.w)*k)
 	}
 	if e.Elite {
 		r += 8 // elite pips and shield arc are part of the footprint

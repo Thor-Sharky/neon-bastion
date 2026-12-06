@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.100
+- Boss footprints cover their square hulls' corners, so units no longer overlap the Juggernaut.
+
 ## v4.2.99
 - The bulwark's bevel spark is ice blue and the gunner's muzzle flash pale orange: white stays reserved for the reticle and hit flashes.
 - Explosions have two satellite puffs off one side of the main puff, and embers are whole shaded clusters centred on the blast (no lone pixels).

@@ -576,6 +576,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.97 | 81 | Side legs and lane edges fixed; white still used by leader and wind-up ring, core glowing through hit flash, faint cursor, warm hue band |
 | v4.2.98 | 79 | Leader, wind-up ring, hit flash, cursor fixed; white spark and muzzle, grunt silhouette at 1x, boss footprint, thin cycles, muddy puffs |
 | v4.2.99 | (fixes) | Ice-blue spark, orange muzzle, two-satellite puff, whole ember clusters |
+| v4.2.100 | (fixes) | Boss footprint covers hull corners |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
