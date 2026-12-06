@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.90
+- Explosions build from one dominant central puff plus three half-size satellites, so the fireball has a shape instead of a lumpy blob.
+- Runner and phaser hulls are one ramp step brighter so the small grey units hold on the dark floor.
+
 ## v4.2.89
 - The CACHE label takes whichever side of the crate is free of units, elite diamonds and badges, and waits when both are busy.
 - The fireball frame has a full value ramp (white, pale gold, orange, red-orange rim), so overlapping blasts keep their edges.

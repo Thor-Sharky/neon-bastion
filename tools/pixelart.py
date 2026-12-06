@@ -735,7 +735,9 @@ def explosion(size, seed):
     rnd = random.Random(seed)
     frames = []
     cx = cy = (size - 1) / 2
-    blobs = [(rnd.uniform(-0.3, 0.3) * size, rnd.uniform(-0.3, 0.3) * size, rnd.uniform(0.18, 0.3) * size) for _ in range(5)]
+    # one dominant puff near the centre plus three half-size satellites: a shaped fireball, not a lumpy blob
+    blobs = [(rnd.uniform(-0.05, 0.05) * size, rnd.uniform(-0.05, 0.05) * size, 0.36 * size)]
+    blobs += [(rnd.uniform(-0.28, 0.28) * size, rnd.uniform(-0.28, 0.28) * size, rnd.uniform(0.14, 0.18) * size) for _ in range(3)]
     W = PALETTE["white"][0]
     G, O, R, Mt = PALETTE["gold"], PALETTE["orange"], PALETTE["red"], PALETTE["metal"]
     for f in range(6):
@@ -819,8 +821,8 @@ def main():
     flames = {"runner": ((7, 8, 16), [2, 3, 4, 3, 1, 2]), "bomber": ((7, 10, 16), [1, 3, 2, 4, 3, 2])}
     for name, fn in SPRITES.items():
         lift = 1 if name in ANIMATED else 0
-        if name == "gunner":
-            lift = 2                                     # grey hull one step brighter on the dark floor
+        if name in ("gunner", "runner", "phaser"):
+            lift = 2                                     # small grey hulls one step brighter on the dark floor
         if name not in ANIMATED:
             img, emi = fn().render(lift)
             img.save(os.path.join(OUT, name + ".png"))
