@@ -497,7 +497,10 @@ func (g *Game) drawLock(dst *ebiten.Image, w *World) {
 		rect(dst, math.Min(cx, cx-s[0]*l), cy-1, l, 2, c) // 1 art px corners
 		rect(dst, cx-1, math.Min(cy, cy-s[1]*l), 2, l, c)
 	}
-	rect(dst, x-1, y-1, 3, 3, colBad) // red inner tick
+	if e.Hit <= 0.04 {
+		// 2x2 art-grid tick, hidden during a hit flash so the flash stays a clean silhouette
+		rect(dst, snap2(e.Pos.X)-2, snap2(e.Pos.Y)-2, 4, 4, colBad)
+	}
 }
 
 var bladePix = [7]string{

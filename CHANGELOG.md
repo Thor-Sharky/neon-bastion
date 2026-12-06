@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.120
+- The reticle's red centre tick sits on the 2px art grid and hides during a hit flash, so the flash stays a clean white silhouette (the "red pixels inside the flash" were the tick).
+
 ## v4.2.119
 - Health bars sit in a solid dark rim with an empty track, so the fill reads as a fraction (the old translucent backing dithered away).
 
