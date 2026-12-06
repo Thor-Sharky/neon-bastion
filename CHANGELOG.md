@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.82
+- Enemy tooltip searches a grid of nearby slots (counting caches as cover) and never jumps across the arena; it only turns see-through on a real overlap. Brighter leader and body text.
+- Orbital blade hub is solid steel with a single dark pivot dot (no crosshair look).
+- Elite floor diamonds draw above the Juggernaut lane; damage numbers get solid, wider plates.
+
 ## v4.2.81
 - Elites are marked by a floor diamond in their affix colour under the sprite; L-corners now belong only to the target reticle.
 - The strike-aim cursor is a violet crosshair instead of corner brackets.

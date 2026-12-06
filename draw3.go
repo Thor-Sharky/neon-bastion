@@ -577,8 +577,21 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		// a crowd never ends up under the panel while open floor is available
 		cands = append(cands, [2]float64{8, ArenaY + 8}, [2]float64{ArenaW - pw - 8, ArenaY + 8},
 			[2]float64{8, ScreenH - h - 8}, [2]float64{ArenaW - pw - 8, ScreenH - h - 8})
+		// plus a grid of slots around the unit, so open floor nearby is always found
+		for gy := box.Y - h - 200; gy <= box.Y+box.H+200; gy += 24 {
+			for gx := box.X - pw - 200; gx <= box.X+box.W+200; gx += 32 {
+				cands = append(cands, [2]float64{gx, gy})
+			}
+		}
 		cover := func(px, py float64) float64 {
 			a := 0.0
+			for _, k := range w.caches {
+				ox := math.Min(px+pw, k.Pos.X+cacheR+12) - math.Max(px, k.Pos.X-cacheR-12)
+				oy := math.Min(py+h, k.Pos.Y+cacheR+24) - math.Max(py, k.Pos.Y-cacheR-24)
+				if ox > 0 && oy > 0 {
+					a += ox * oy
+				}
+			}
 			for _, o := range w.enemies {
 				if o.Dead || o == e {
 					continue
@@ -597,7 +610,11 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 			if c[0] < 4 || c[0]+pw > ArenaW-4 || c[1] < ArenaY+4 || c[1]+h > ScreenH-4 || hit(box, c[0], c[1]) || hit(tower, c[0], c[1]) {
 				continue
 			}
-			sc := cover(c[0], c[1]) + 2*math.Hypot(c[0]+pw/2-e.Pos.X, c[1]+h/2-e.Pos.Y) + float64(k) // stay near the unit unless that covers others
+			dd := math.Hypot(c[0]+pw/2-e.Pos.X, c[1]+h/2-e.Pos.Y)
+			sc := cover(c[0], c[1]) + 2*dd + float64(k)
+			if dd > pw/2+260 {
+				sc += 1e7 // far slots only when nothing near fits at all: a long leader reads as a tracer
+			}
 			if sc < best {
 				best, x, y = sc, c[0], c[1]
 			}
@@ -609,7 +626,14 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	out := dst
 	covering := false
 	for _, o := range w.enemies {
-		if or := spriteRadius(o); !o.Dead && o != e && hit(R{o.Pos.X - or, o.Pos.Y - or, 2 * or, 2 * or}, x, y) {
+		if o.Dead || o == e {
+			continue
+		}
+		// only a real overlap (a quarter of a small unit) turns the panel see-through
+		or := tightHalf(o)
+		ox := math.Min(x+pw, o.Pos.X+or) - math.Max(x, o.Pos.X-or)
+		oy := math.Min(y+h, o.Pos.Y+or) - math.Max(y, o.Pos.Y-or)
+		if ox > 6 && oy > 6 && ox*oy > 100 {
 			covering = true // no clear slot: the panel turns see-through rather than hide a unit
 		}
 	}
@@ -631,14 +655,14 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 			n := int(l / 4)
 			for k := 0; k < n; k++ {
 				q := Vec{px, py}.Add(end.Sub(Vec{px, py}).Mul(float64(k) / float64(n)))
-				rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, c)
+				rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, colText) // brighter than world lines: it belongs to the panel
 			}
 		}
 	}
 	holoPanel(out, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // opaque when clear: no ghosts behind it
 	mono(out, title, 16, x+14, y+14, colText, AlignL)
 	for k, l := range lines {
-		drawTextOutlined(out, l, 16, false, x+14, y+34+float64(k)*18, colDim, AlignL)
+		drawTextOutlined(out, l, 16, false, x+14, y+34+float64(k)*18, color.RGBA{0x9e, 0x9c, 0xa8, 255}, AlignL) // lighter body text
 	}
 	if covering {
 		op := &ebiten.DrawImageOptions{}

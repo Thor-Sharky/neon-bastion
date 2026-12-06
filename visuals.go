@@ -520,10 +520,10 @@ func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
 			d := math.Hypot(dx, dy)
 			var col color.RGBA
 			switch {
-			case d <= 1.0:
-				col = colWhite
+			case d < 0.5:
+				col = dark // single pivot dot on a solid steel hub
 			case d <= 2.2:
-				col = dark
+				col = colWhite
 			case d <= 3.9:
 				col = ice
 				if dx+dy > 1 {

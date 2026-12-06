@@ -244,7 +244,7 @@ func (g *Game) drawGame(screen *ebiten.Image) {
 			}
 			if !t.Big {
 				bw := snap2(monoW(t.Text, size) + 8)
-				rect(screen, x-bw/2, y-8, bw, 16, alpha(colBG, 0.8)) // firm backing plate
+				rect(screen, x-bw/2-2, y-10, bw+4, 20, colBG) // solid, slightly wider backing plate
 				for _, o := range [][2]float64{{-2, 0}, {2, 0}, {0, -2}, {0, 2}} {
 					mono(screen, t.Text, size, x+o[0], y+o[1], colBG, AlignC) // 1 art px outline
 				}
@@ -386,10 +386,10 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
 		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, 0, 0.7)
 	}
-	g.drawEliteDiamonds(w)
 	for _, e := range w.enemies {
 		g.drawEnemyFX(g.spr, e) // status rings sit under the bodies
 	}
+	g.drawEliteDiamonds(w) // above the charge lane, still under the bodies
 	for _, e := range w.enemies { // ground units first, bosses on top
 		if !e.Boss {
 			g.drawEnemySprite(g.spr, fx, e)
