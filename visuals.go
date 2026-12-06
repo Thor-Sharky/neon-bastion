@@ -504,31 +504,45 @@ var bladePix = [7]string{
 	"...#...",
 }
 
-// drawBladePix draws the orbital blade, rotated by rot quarter turns, one art pixel per cell.
+// drawBladePix draws the orbital blade: a solid steel saw disc lit from the top left
+// (shadowed lower right, white hub) with six cyan teeth sticking out of its rim. The
+// teeth step 15 degrees per frame while the lighting stays put, so it reads as a saw
+// spinning, not as a washer or pickup. One art pixel per cell.
 func drawBladePix(dst *ebiten.Image, x, y float64, rot int) {
-	ice := color.RGBA{0xd6, 0xd0, 0xc8, 255}  // bright steel body: reads on the dark floor
-	edge := color.RGBA{0x3c, 0xc8, 0xe6, 255} // cyan hook tips: the tower's colour
+	ice := color.RGBA{0xd6, 0xd0, 0xc8, 255}
+	shade := color.RGBA{0x70, 0x70, 0x86, 255}
+	edge := color.RGBA{0x3c, 0xc8, 0xe6, 255}
+	dark := color.RGBA{0x17, 0x14, 0x2a, 255}
 	x0, y0 := snap2(x)-11, snap2(y)-11
 	for r := 0; r < 11; r++ {
 		for c := 0; c < 11; c++ {
-			ch := bladePixV2[r][c] // pinwheel: hooked arms read as a spinning blade
-			if ch == '.' {
+			dx, dy := float64(c-5), float64(r-5)
+			d := math.Hypot(dx, dy)
+			var col color.RGBA
+			switch {
+			case d <= 1.0:
+				col = colWhite
+			case d <= 2.2:
+				col = dark
+			case d <= 3.9:
+				col = ice
+				if dx+dy > 1 {
+					col = shade
+				}
+			case d <= 5.9:
+				// raked sawteeth: wide at the rim, narrowing and leaning as they go out
+				a := math.Mod(math.Atan2(dy, dx)*180/math.Pi+720+float64(rot)*15-(d-3.9)*14, 60)
+				if a < 40*(6.0-d)/2.1 {
+					col = edge
+				} else if d <= 4.6 {
+					col = dark // dark rim between the teeth keeps the disc solid on any floor
+				} else {
+					continue
+				}
+			default:
 				continue
 			}
-			cc, rr := c, r
-			for k := 0; k < rot; k++ {
-				cc, rr = 10-rr, cc
-			}
-			col := ice
-			switch ch {
-			case 'o':
-				col = edge
-			case '*':
-				col = color.RGBA{0xff, 0xff, 0xff, 255} // light core
-			case 'k':
-				col = color.RGBA{0x17, 0x14, 0x2a, 255} // dark rim
-			}
-			rect(dst, x0+float64(cc)*2, y0+float64(rr)*2, 2, 2, col)
+			rect(dst, x0+float64(c)*2, y0+float64(r)*2, 2, 2, col)
 		}
 	}
 }
@@ -541,16 +555,3 @@ func chargeCol(t float64, i int) color.RGBA {
 	return color.RGBA{0xff, 0x8a, 0x8a, 255}
 }
 
-var bladePixV2 = [11]string{
-	"....o......",
-	"...o###....",
-	"..#######o.",
-	"..##...##..",
-	".##.....##o",
-	"o##..*..##.",
-	".##.....##.",
-	"..##...##..",
-	".o#######..",
-	"....###o...",
-	"......o....",
-}

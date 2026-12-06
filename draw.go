@@ -386,6 +386,7 @@ func (g *Game) drawWorld(fx *ebiten.Image, w *World) {
 		drawSpr(g.spr, sprCache, p.X, p.Y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
 		drawSprE(fx, sprCache, p.X, p.Y, 0, 0, 0, 0.7)
 	}
+	g.drawEliteDiamonds(w)
 	for _, e := range w.enemies {
 		g.drawEnemyFX(g.spr, e) // status rings sit under the bodies
 	}
@@ -1400,7 +1401,8 @@ func iconGear(dst *ebiten.Image, cx, cy float64, c color.RGBA, t float64) {
 
 // drawBadges puts each elite's affix badge above every sprite and the reticle, at the
 // owner's top-right, or top-left when a neighbour already occupies that corner.
-func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
+// drawEliteDiamonds draws the elite floor diamonds on the sprite layer, before the bodies.
+func (g *Game) drawEliteDiamonds(w *World) {
 	for _, e := range w.enemies {
 		if e.Dead || !e.Elite || !e.pips {
 			continue
@@ -1408,23 +1410,17 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		if e.MaxShield > 0 && e.Shield > 0 {
 			continue // the blue shield gauge arc already frames it: no extra blue corner marks
 		}
-		hw := tightHalf(e) // the sprite's own half-width, not the padded separation radius
-		for k := 0; k < 4; k++ {
-			sx, sy := float64(k%2*2-1), float64(k/2*2-1)
-			px, py := snap2(e.Pos.X+sx*(hw+2)), snap2(e.Pos.Y+sy*(hw+2))
-			if sy < 0 {
-				py -= 4 // top pips clear the health bar row
-			}
-			// L-shaped corner marks that open toward the unit: a square dot read as a stray bolt
-			dk := color.RGBA{0x0b, 0x0a, 0x16, 255}
-			hx, vy := -sx*6, -sy*6 // arms point back along the hull edges
-			rect(dst, math.Min(px, px+hx)-2, py-2, math.Abs(hx)+4, 4, dk)
-			rect(dst, px-2, math.Min(py, py+vy)-2, 4, math.Abs(vy)+4, dk)
-			rect(dst, math.Min(px, px+hx), py, math.Abs(hx), 2, affixCols[e.Affix])
-			rect(dst, px, math.Min(py, py+vy), 2, math.Abs(vy), affixCols[e.Affix])
-			rect(dst, px, py, 2, 2, affixCols[e.Affix])
-		}
+		// elite floor diamond: drawn under the sprite, so its corners poke out past the hull.
+		// Diamonds mean "elite" (caches are octagons, the reticle owns the L-corners).
+		hw := tightHalf(e)
+		R := snap2(hw*1.6 + 6)
+		p := Vec{snap2(e.Pos.X), snap2(e.Pos.Y)}
+		strokePoly(g.spr, regPoly(p.X, p.Y, R, -math.Pi/2, 4), 8, color.RGBA{0x0b, 0x0a, 0x16, 255}, true)
+		strokePoly(g.spr, regPoly(p.X, p.Y, R, -math.Pi/2, 4), 4, affixCols[e.Affix], true)
 	}
+}
+
+func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 	for _, e := range w.enemies {
 		if e.Dead || !e.Elite || !e.badge {
 			continue

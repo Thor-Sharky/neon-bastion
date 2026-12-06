@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.81
+- Elites are marked by a floor diamond in their affix colour under the sprite; L-corners now belong only to the target reticle.
+- The strike-aim cursor is a violet crosshair instead of corner brackets.
+- The enemy tooltip draws a dotted leader to the unit it describes.
+- Orbital blades are solid steel saw discs, lit top-left, with six raked cyan teeth that turn as they spin.
+
 ## v4.2.80
 - Explosions are 1.5x larger with a 2-art-px gold shockwave ring that sits clear of the fireball.
 - Shield badge: a navy plate with a light-blue shield, so it no longer merges into the blue gauge arc.

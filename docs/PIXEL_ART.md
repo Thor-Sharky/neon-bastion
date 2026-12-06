@@ -556,7 +556,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.77 | (fixes) | Ring+core+shockwave explosions, plates track their unit, tooltip avoids full footprints, OD ring hidden in boss charge, 3-px mite squash, solid shield glyph |
 | v4.2.78 | 75.7 | Core noise, olive arc, explosion blobs fixed; tooltip still on a unit, blue pile-up on shield elites, comb-like side claws, faint embers, mite pose pops |
 | v4.2.79 | 81.1 | Tooltip and claws fixed; mite/splitter cycles pop, small kill ring, blue stack on shield elites, busy charge lane |
-| v4.2.80 | (fixes) | 1.5x explosions with clear shockwave, navy shield badge, 1px mite steps, swaying splitter, sparser dimmed lane bars |
+| v4.2.80 | 78.3 | Kill ring, blue stack, lane, cycles fixed; three bracket kinds alike, tooltip without leader, washer-like blades, small idle motion, gunner/bomber hue |
+| v4.2.81 | (fixes) | Elite floor diamonds, crosshair strike cursor, tooltip leader, raked-tooth saw blades |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

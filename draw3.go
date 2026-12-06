@@ -620,6 +620,21 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		tipBuf.Clear()
 		out = tipBuf
 	}
+	// a stepped leader from the panel's nearest edge to the hovered unit, so it is clear
+	// which unit the panel describes
+	{
+		px := math.Max(x, math.Min(e.Pos.X, x+tw+28))
+		py := math.Max(y, math.Min(e.Pos.Y, y+h))
+		dv := Vec{e.Pos.X - px, e.Pos.Y - py}
+		if l := dv.Len(); l > tightHalf(e)+10 {
+			end := Vec{px, py}.Add(dv.Mul((l - tightHalf(e) - 6) / l))
+			n := int(l / 4)
+			for k := 0; k < n; k++ {
+				q := Vec{px, py}.Add(end.Sub(Vec{px, py}).Mul(float64(k) / float64(n)))
+				rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, c)
+			}
+		}
+	}
 	holoPanel(out, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // opaque when clear: no ghosts behind it
 	mono(out, title, 16, x+14, y+14, colText, AlignL)
 	for k, l := range lines {
@@ -716,14 +731,16 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 	// aiming reticle at the cursor
 	if ready && g.mx < ArenaW && g.my > ArenaY && g.ov == OvNone && !g.paused && !g.hoverEnemy() {
 		x, y := snap(g.mx), snap(g.my)
-		// four pale-magenta L brackets: the strike's colour, a cursor shape no marker uses
-		pm := color.RGBA{0xb0, 0x7c, 0xff, 255} // matches the strike ring, not the mites
-		d := float64(strikeR) * 0.7
-		for _, q := range [][2]float64{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
-			cx, cy := snap2(x+q[0]*d), snap2(y+q[1]*d)
-			rect(dst, cx-math.Max(0, q[0])*8, cy-1, 8, 2, pm)
-			rect(dst, cx-1, cy-math.Max(0, q[1])*8, 2, 8, pm)
-		}
+		// a violet crosshair: four ticks pointing in from the strike radius plus a centre dot.
+		// L-corners belong to the target reticle only, diamonds to elites.
+		pm := color.RGBA{0xb0, 0x7c, 0xff, 255} // matches the strike ring
+		d := snap2(float64(strikeR) * 0.8)
+		x, y = snap2(x), snap2(y)
+		rect(dst, x-d, y-1, 12, 2, pm)
+		rect(dst, x+d-12, y-1, 12, 2, pm)
+		rect(dst, x-1, y-d, 2, 12, pm)
+		rect(dst, x-1, y+d-12, 2, 12, pm)
+		rect(dst, x-1, y-1, 2, 2, pm)
 	}
 }
 
