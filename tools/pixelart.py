@@ -294,12 +294,12 @@ def grunt(f=0):
             # shell with a 1px gap, foot stepping out and down); the pairs step in turn
             st = [0, 1, 1, 0, -1, -1][(f + 3 * ((k + side) % 2)) % 6]
             X = (lambda x: x) if side == 0 else c.mx
-            sh = 3 if k == 0 else 2                     # rear legs a value step darker: depth in the horde
+            sh = 4 if k == 0 else 3                     # lit hull-coloured legs, rear one value darker
             def B(x0, y0):
                 xa, xb = sorted((X(x0), X(x0 + 1)))
                 c.body("rect", (xa, y0, xb, y0 + 1), sh)
-            B(2, ly0 + st)
-            B(0, ly0 + 1 + st + (1 if st > 0 else 0))
+            B(3, ly0)                                   # thigh joined to the shell at the hip
+            B(1, ly0 + 1 + st)                          # shin sweeps 2px fore and aft, one bend
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))

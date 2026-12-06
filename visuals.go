@@ -235,7 +235,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 					}
 				}
 				if !blocked {
-					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 4, scaleC(colBad, 0.65)) // 2 art px, dimmed under the units
+					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 4, scaleC(colBad, 0.45)) // 2 art px, low value under the units
 				}
 			}
 			ec := color.RGBA{0xff, 0xa8, 0xa8, 255} // edges always visible: pale pink, flashing to white

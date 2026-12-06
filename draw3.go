@@ -652,9 +652,11 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 		dv := Vec{e.Pos.X - px, e.Pos.Y - py}
 		if l := dv.Len(); l > tightHalf(e)+10 {
 			end := Vec{px, py}.Add(dv.Mul((l - tightHalf(e) - 6) / l))
-			n := int(l / 4)
-			for k := 0; k < n; k++ {
-				q := Vec{px, py}.Add(end.Sub(Vec{px, py}).Mul(float64(k) / float64(n)))
+			// fixed 1-on 1-off art-pixel rhythm along the major axis: even dots
+			d := end.Sub(Vec{px, py})
+			steps := int(math.Max(math.Abs(d.X), math.Abs(d.Y)) / 4)
+			for k := 0; k <= steps; k++ {
+				q := Vec{px, py}.Add(d.Mul(float64(k) / math.Max(1, float64(steps))))
 				rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, colText) // brighter than world lines: it belongs to the panel
 			}
 		}

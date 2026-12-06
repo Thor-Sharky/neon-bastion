@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.95
+- Grunt legs are hull-coloured, joined to the shell at the hip, with one bend and a 2px shin sweep; rear legs one value darker.
+- Juggernaut lane cross-bars drop to a low value under the units.
+- The tooltip leader uses an even 1-on 1-off art-pixel rhythm.
+
 ## v4.2.94
 - Floor vignette steps the outermost plates down one value as whole plates: no dither grain behind units.
 - Mites are compact scuttlers with two thick legs per side and a gentle squash.
