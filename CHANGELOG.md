@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.128
+- Kill explosions get an irregular, lobed fireball silhouette and a shockwave broken into arcs, instead of concentric circles and a perfect ring.
+
 ## v4.2.127
 - Runners trail two solid, darker afterimage silhouettes on the art grid, so their speed reads at a glance.
 

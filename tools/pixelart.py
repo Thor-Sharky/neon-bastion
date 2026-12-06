@@ -768,7 +768,9 @@ def explosion(size, seed):
                     grow = [0.7, 0.95, 1.05, 1.0, 0.8, 0.6][f]
                     ex = cx + bx * (1 + f * 0.15)
                     ey = cy + by * (1 + f * 0.15) - f * size * 0.03
-                    bd = min(bd, math.hypot(x - ex, y - ey) / (br * grow))
+                    ang = math.atan2(y - ey, x - ex)
+                    lobe = 1 + 0.18 * math.sin(ang * 5 + br) + 0.08 * math.sin(ang * 9 + f)   # irregular, lobed edge
+                    bd = min(bd, math.hypot(x - ex, y - ey) / (br * grow * lobe))
                 col = None
                 if f == 0:
                     if d < 0.18:
@@ -799,8 +801,8 @@ def explosion(size, seed):
                         col = O[3]
                     elif bd < 0.82:
                         col = R[3]
-                    elif abs(d - 0.92) < 0.08:
-                        col = G[3]                    # 2-art-px shockwave ring, clear of the fireball
+                    elif abs(d - 0.92) < 0.08 and math.sin(math.atan2(y - cy, x - cx) * 6) > -0.4:
+                        col = G[3]                    # broken shockwave arcs, clear of the fireball
                 elif f == 3:
                     # breakup: sparse dark-red embers on a 2px lattice, no solid fill
                     # a few large ember clusters (4px cells) that cool outward: no confetti
