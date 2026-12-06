@@ -199,7 +199,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		rr := e.Size * (3 - 2*f)
 		for k := 0; k < 4; k++ {
 			a := float64(k) * math.Pi / 2
-			rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-1, snap2(e.Pos.Y+math.Sin(a)*rr)-1, 2, 2, colWhite)
+			rect(dst, snap2(e.Pos.X+math.Cos(a)*rr)-1, snap2(e.Pos.Y+math.Sin(a)*rr)-1, 2, 2, color.RGBA{0xd0, 0xe8, 0xff, 255}) // ice blue: white is reserved
 		}
 	}
 	// engine trail for fast movers: a few stepped pixels behind them
@@ -247,11 +247,11 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			end := e.Pos.Add(dir.Mul(L))
 			for _, side := range []float64{1, -1} {
 				off := perp.Mul(side)
-				line(dst, e.Pos.Add(off), end.Add(off), 8, color.RGBA{0x0b, 0x0a, 0x16, 255})
-				line(dst, e.Pos.Add(off), end.Add(off), 4, ec)
+				line(dst, e.Pos.Add(off), end.Add(off), 6, color.RGBA{0x0b, 0x0a, 0x16, 255})
+				line(dst, e.Pos.Add(off), end.Add(off), 2, ec) // 1 art px: the units inside stay louder
 			}
-			line(dst, end.Add(perp), end.Sub(perp), 8, color.RGBA{0x0b, 0x0a, 0x16, 255}) // end cap: the lane stops here
-			line(dst, end.Add(perp), end.Sub(perp), 4, ec)
+			line(dst, end.Add(perp), end.Sub(perp), 6, color.RGBA{0x0b, 0x0a, 0x16, 255}) // end cap: the lane stops here
+			line(dst, end.Add(perp), end.Sub(perp), 2, ec)
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
 			rr := e.Size*(1.3+0.5*math.Min(1, e.Tele)) + 12 // just outside the silhouette
 			n := int(2 * math.Pi * rr / 14)

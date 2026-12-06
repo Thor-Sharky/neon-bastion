@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.101
+- Spawn warp-in pips and the shield badge's shine are ice blue: no stray pure-white pixels outside the reticle and hit flashes.
+- Juggernaut lane edges are 1 art px, so the units inside stay louder than the lane.
+
 ## v4.2.100
 - Boss footprints cover their square hulls' corners, so units no longer overlap the Juggernaut.
 

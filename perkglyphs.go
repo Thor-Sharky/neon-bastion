@@ -93,7 +93,7 @@ func drawAffixPix(dst *ebiten.Image, aff int, x, y, cell float64, c color.RGBA) 
 			if ch == '#' || ch == 'o' {
 				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, ink)
 			} else if ch == 'w' {
-				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, colWhite)
+				rect(dst, x0+float64(i)*cell, y0+float64(j)*cell, cell, cell, color.RGBA{0xd0, 0xe8, 0xff, 255}) // ice-blue shine
 			}
 		}
 	}
