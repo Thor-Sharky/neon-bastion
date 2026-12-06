@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.78
+- Grunt pincers rebuilt from 2px-wide blocks, so side facings no longer break into 1px hairs mid-stride.
+- Phasers are neutral steel with violet lights; royal blue is reserved for shields.
+- The tower core no longer free-rotates (rotation broke it into checker noise).
+- When no clear spot exists, the enemy tooltip turns see-through instead of hiding a unit.
+
 ## v4.2.77
 - Explosions: the fireball opens into a hot ring around a white core with a thin shockwave, then breaks into scattered embers (no flat red clumps).
 - Damage numbers stay centred over the unit they belong to while it moves.

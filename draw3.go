@@ -594,12 +594,33 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 
 	c := colDim // neutral frame: unit colours (often violet) stay for the units themselves
 	x, y = snap2(x), snap2(y) // panel origin on the 2px grid
-	holoPanel(dst, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // fully opaque: no ghosts behind it
-	mono(dst, title, 16, x+14, y+14, colText, AlignL)
+	out := dst
+	covering := false
+	for _, o := range w.enemies {
+		if or := spriteRadius(o); !o.Dead && o != e && hit(R{o.Pos.X - or, o.Pos.Y - or, 2 * or, 2 * or}, x, y) {
+			covering = true // no clear slot: the panel turns see-through rather than hide a unit
+		}
+	}
+	if covering {
+		if tipBuf == nil {
+			tipBuf = ebiten.NewImage(ScreenW, ScreenH)
+		}
+		tipBuf.Clear()
+		out = tipBuf
+	}
+	holoPanel(out, x, y, tw+28, h, 8, color.RGBA{8, 12, 30, 255}, c) // opaque when clear: no ghosts behind it
+	mono(out, title, 16, x+14, y+14, colText, AlignL)
 	for k, l := range lines {
-		drawTextOutlined(dst, l, 16, false, x+14, y+34+float64(k)*18, colDim, AlignL)
+		drawTextOutlined(out, l, 16, false, x+14, y+34+float64(k)*18, colDim, AlignL)
+	}
+	if covering {
+		op := &ebiten.DrawImageOptions{}
+		op.ColorScale.ScaleAlpha(0.45)
+		dst.DrawImage(tipBuf, op)
 	}
 }
+
+var tipBuf *ebiten.Image
 
 var bossTip = []string{
 	"Summons mites every few seconds",

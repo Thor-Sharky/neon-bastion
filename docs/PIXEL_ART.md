@@ -554,6 +554,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.75 | **79** | All four previous findings confirmed fixed (badge size, lane end cap, gunner colour, warning plate). New notes: an arc near the tower, badge placement beside a same-hue unit, reticle thickness, runner/splitter and bomber/gunner hue pairs, animation depth |
 | v4.2.76 | 79.5 | Reticle, runner/splitter hue fixed; tooltip over units, off-centre damage plates, blobby explosions, olive arc during boss charge, subtle mite squash |
 | v4.2.77 | (fixes) | Ring+core+shockwave explosions, plates track their unit, tooltip avoids full footprints, OD ring hidden in boss charge, 3-px mite squash, solid shield glyph |
+| v4.2.78 | (fixes) | Blocky 2px grunt pincers, steel phaser, unrotated tower core, see-through tooltip fallback |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

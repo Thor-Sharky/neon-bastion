@@ -39,7 +39,7 @@ PALETTE = {
     "slate": [hx(c) for c in ["1e3a1e", "2e5a2a", "4e8a3e", "82c060", "c4f0a0"]],
 }
 HULL = {"grunt": "rust", "bomber": "gold", "mite": "magenta", "gunner": "orange",
-        "tank": "plum", "phaser": "blue",
+        "tank": "plum",                    # phaser stays neutral steel: royal blue belongs to shields
         "runner": "plum", "splitter": "slate"}    # runner indigo-grey with green lights; splitter acid green
 
 
@@ -275,11 +275,17 @@ def ramp_for(name, f):
 def grunt(f=0):
     """Crab drone: a pointed hull with two pincers that snap open and shut as it walks."""
     c = Canvas(20)
-    o = [0, 1, 2, 3, 2, 1][f % 6]                         # pincer opening per frame
+    o = [0, 1, 2, 2, 2, 1][f % 6]                         # pincer opening per frame (2px max: wider tips broke into hairs when turned)
     ly = [0, 0, 1, 2, 1, 0][f % 6]                        # hull lurches up to 2px as the claws reach
     for side in (0, 1):
         X = (lambda x: x) if side == 0 else c.mx
-        c.body("poly", [(X(6), 11), (X(3), 8), (X(3 - o), 3 - o // 2), (X(5 - o // 2), 2 + o), (X(5), 7), (X(7), 8)], 3)
+        def R(x0, y0, x1, y1):
+            xa, xb = sorted((X(x0), X(x1)))
+            c.body("rect", (xa, y0, xb, y1), 3)
+        # blocky pincer built from 2px-wide parts so every facing keeps solid clusters
+        c.body("poly", [(X(7), 8), (X(6), 11), (X(3), 10), (X(3), 6), (X(5), 6)], 3)   # arm
+        R(3 - o, 1 + o // 2, 4 - o, 6)                    # outer prong swings out as it opens
+        R(5, 3, 6, 6)                                     # inner prong
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))

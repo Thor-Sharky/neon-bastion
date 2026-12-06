@@ -120,7 +120,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 	// base platform, reactor core and turret
 	drawSprShadow(g.spr, sprBase, x, y, 0, 0)
 	drawSpr(g.spr, sprBase, x, y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver)
-	drawSpr(g.spr, sprCore, x, y, 0, t*0.5, 0, plainCS(), ebiten.BlendSourceOver)
+	drawSpr(g.spr, sprCore, x, y, 0, 0, 0, plainCS(), ebiten.BlendSourceOver) // unrotated: free rotation broke the core into checker noise
 
 	rec := math.Min(6, math.Max(0, w.recoil)*40)
 	dir := Vec{math.Cos(w.angle), math.Sin(w.angle)}
