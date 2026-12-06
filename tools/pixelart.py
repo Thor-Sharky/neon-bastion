@@ -833,6 +833,8 @@ def main():
     flames = {"runner": ((7, 8, 16), [2, 3, 4, 3, 1, 2]), "bomber": ((7, 10, 16), [1, 3, 2, 4, 3, 2])}
     for name, fn in SPRITES.items():
         lift = 1 if name in ANIMATED else 0
+        if name == "grunt":
+            lift = 0                                     # grunts one step darker: packed crabs keep their edges
         if name in ("gunner", "runner", "phaser"):
             lift = 3 if name == "runner" else 2   # the smallest grey hull gets one more step                                     # small grey hulls one step brighter on the dark floor
         if name not in ANIMATED:

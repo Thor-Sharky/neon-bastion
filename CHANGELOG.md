@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.104
+- Grunt hulls are one value darker, so packed grunts keep their edges and the red cores pop.
+- The strike-aim crosshair is pale magenta-white, leaving violet to phaser cores and the strike ring itself.
+
 ## v4.2.103
 - Grunt legs get a knee bridge, so side facings stay joined at full stride instead of breaking into dashes.
 - Elite tooltips skip the flavour line, so the panel is three lines.

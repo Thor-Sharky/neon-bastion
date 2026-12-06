@@ -764,7 +764,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		x, y := snap(g.mx), snap(g.my)
 		// a violet crosshair: four ticks pointing in from the strike radius plus a centre dot.
 		// L-corners belong to the target reticle only, diamonds to elites.
-		pm := color.RGBA{0xb0, 0x7c, 0xff, 255} // saturated violet: the strike ring's own colour
+		pm := color.RGBA{0xff, 0xa8, 0xf4, 255} // pale magenta-white: phaser cores keep violet
 		dk := color.RGBA{0x0b, 0x0a, 0x16, 255}
 		d := snap2(float64(strikeR) * 0.6)
 		x, y = snap2(x), snap2(y)
