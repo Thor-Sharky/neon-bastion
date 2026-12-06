@@ -272,7 +272,7 @@ def ramp_for(name, f):
     return r if cut is None else r[:cut]
 
 
-def grunt(f=0):
+def grunt(f=0, side_view=False):
     """Crab drone: a pointed hull with two pincers that snap open and shut as it walks."""
     c = Canvas(20)
     o = [0, 1, 2, 2, 2, 1][f % 6]                         # pincer opening per frame (2px max: wider tips broke into hairs when turned)
@@ -289,7 +289,9 @@ def grunt(f=0):
         R(5, 4, 6, 6)                                     # shorter inner prong
     # three 2px leg stubs per side step in alternating tripods (1px per frame), under the hull
     for side in (0, 1):
-        for k, ly0 in enumerate((9, 14)):
+        # side facings show one clean leg per side: two pairs rotated into a stack of
+        # short strokes read as a red smear at 1x
+        for k, ly0 in enumerate((11,) if side_view else (9, 14)):
             # two clean legs per side, each a staircase of two 2x2 blocks (thigh by the
             # shell with a 1px gap, foot stepping out and down); the pairs step in turn
             st = [0, 1, 2, 1, 0, -1][(f + 3 * ((k + side) % 2)) % 6]   # 3px stride: the gait reads at 1x
@@ -862,7 +864,7 @@ def main():
             emi.save(os.path.join(OUT, "%s_f%de.png" % (name, f)))
             if name in FACED:
                 for q in (1, 2, 3):                          # pre-shaded facings: light stays top-left
-                    c2 = fn(f)
+                    c2 = fn(f, side_view=True) if name == "grunt" and q in (1, 3) else fn(f)
                     if name in flames:
                         (x0, x1, y0), lens = flames[name]
                         c2.light("rect", (x0, y0, x1, y0 + lens[f] - 1), "orange" if f % 2 else "gold")

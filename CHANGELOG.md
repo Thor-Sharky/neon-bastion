@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.117
+- Side-facing grunts are built from their own side view with one clean leg per side, instead of a rotated stack of leg strokes that read as a red smear.
+
 ## v4.2.116
 - The range ring's dots are a brighter teal, and floor-grid ripples are blue-grey, so the range edge no longer dissolves into the ripple.
 - Juggernaut lane cross-bars are one value step brighter so the lane reads at 1x.
