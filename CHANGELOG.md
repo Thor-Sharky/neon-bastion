@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.108
+- An elite that shows its affix badge draws its floor diamond at a dimmer value, so the markers on one unit no longer compete.
+
 ## v4.2.107
 - Grunt hulls are back to their full value range (the darker hull flattened their shading).
 - Health bars sit a clear art pixel above each sprite's top edge.
