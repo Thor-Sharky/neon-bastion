@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.79
+- Enemy tooltip scores every slot by how much unit area it would cover (plus distance) and takes the best, so it stays near the hovered unit on open floor.
+- Shielded elites drop the blue corner marks while the shield gauge arc frames them; the shield badge glyph is a solid shield with a white shine.
+- Explosion embers are 2px clusters on an orange-to-red ramp with a hot centre, not faint red specks.
+- Grunt claws get an inward-hooked tip and a shorter inner prong; mites squash in one pose family without popping.
+
 ## v4.2.78
 - Grunt pincers rebuilt from 2px-wide blocks, so side facings no longer break into 1px hairs mid-stride.
 - Phasers are neutral steel with violet lights; royal blue is reserved for shields.

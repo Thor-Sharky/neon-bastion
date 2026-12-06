@@ -285,7 +285,8 @@ def grunt(f=0):
         # blocky pincer built from 2px-wide parts so every facing keeps solid clusters
         c.body("poly", [(X(7), 8), (X(6), 11), (X(3), 10), (X(3), 6), (X(5), 6)], 3)   # arm
         R(3 - o, 1 + o // 2, 4 - o, 6)                    # outer prong swings out as it opens
-        R(5, 3, 6, 6)                                     # inner prong
+        R(5 - o, 0 + o // 2, 5 - o, 1 + o // 2)           # hooked tip curls inward: a claw, not a bar
+        R(5, 4, 6, 6)                                     # shorter inner prong
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))
@@ -379,8 +380,8 @@ def mite(f=0):
             c.body("line", [(x0, y), (xm, y - 1 + dy)], 4)
             c.body("line", [(x0, y + 1), (xm, y + dy)], 4)      # 2px-thick legs: single pixels flickered as noise
             c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 4)
-    sq = [-1, 1, 3, 1, -1, 1, 3, 1][f % 8]             # body stretches 1px then squashes 3px as the legs push
-    c.body("ellipse", (4 - sq, 2 + sq, 9 + sq, 12 - sq), 5)
+    sq = [0, 1, 2, 1, 0, 1, 2, 1][f % 8]               # body squashes (4px wider, 3px flatter) as the legs push; one pose family, no pops
+    c.body("ellipse", (4 - sq, 2 + sq * 3 // 2, 9 + sq, 12 - sq * 3 // 2 + (sq > 1)), 5)
     c.body("ellipse", (5, 0, 8, 4), 6)
     c.lights.append((c._shape("rect", (6, 1, 7, 2)), ramp_for("orange", f), True))
     c.light("points", [(6, 7), (7, 8), (6, 9)], "orange", False)
@@ -767,10 +768,13 @@ def explosion(size, seed):
                         col = O[3]
                 elif f == 3:
                     # breakup: sparse dark-red embers on a 2px lattice, no solid fill
-                    if bd < 0.3:
-                        col = O[3] if ((x // 2) * 83492791 ^ (y // 2) * 2971215073) % 3 else None
-                    elif bd < 1.0 and ((x // 2) * 73856093 ^ (y // 2) * 19349663) % 7 < 2:
-                        col = R[2]
+                    hsh = ((x // 2) * 73856093 ^ (y // 2) * 19349663) % 7
+                    if bd < 0.35 and hsh < 5:
+                        col = G[4] if bd < 0.15 else O[3]     # still-hot heart of the breakup
+                    elif bd < 0.7 and hsh < 3:
+                        col = O[2]
+                    elif bd < 1.0 and hsh < 2:
+                        col = R[3]
                 elif f == 4:
                     if bd < 0.3 and rnd.random() < 0.5:
                         col = O[2]

@@ -573,21 +573,33 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 			cands = append(cands, [2]float64{box.X + box.W + 6 + d, box.Y}, [2]float64{box.X - pw - 6 - d, box.Y},
 				[2]float64{box.X, box.Y - h - 6 - d}, [2]float64{box.X, box.Y + box.H + 6 + d})
 		}
-		placed := false
-		for _, c := range cands {
-			if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 && !overlaps(c[0], c[1]) {
-				x, y = c[0], c[1]
-				placed = true
-				break
-			}
-		}
-		if !placed {
-			// nothing fully clear: settle for any spot that at least spares the hovered unit
-			for _, c := range cands {
-				if c[0] >= 4 && c[0]+pw <= ArenaW-4 && c[1] >= ArenaY+4 && c[1]+h <= ScreenH-4 && !hit(box, c[0], c[1]) && !hit(tower, c[0], c[1]) {
-					x, y = c[0], c[1]
-					break
+		// score every slot by how much unit area it would cover and take the lowest:
+		// a crowd never ends up under the panel while open floor is available
+		cands = append(cands, [2]float64{8, ArenaY + 8}, [2]float64{ArenaW - pw - 8, ArenaY + 8},
+			[2]float64{8, ScreenH - h - 8}, [2]float64{ArenaW - pw - 8, ScreenH - h - 8})
+		cover := func(px, py float64) float64 {
+			a := 0.0
+			for _, o := range w.enemies {
+				if o.Dead || o == e {
+					continue
 				}
+				or := spriteRadius(o) + 4
+				ox := math.Min(px+pw, o.Pos.X+or) - math.Max(px, o.Pos.X-or)
+				oy := math.Min(py+h, o.Pos.Y+or) - math.Max(py, o.Pos.Y-or)
+				if ox > 0 && oy > 0 {
+					a += ox * oy
+				}
+			}
+			return a
+		}
+		best := math.Inf(1)
+		for k, c := range cands {
+			if c[0] < 4 || c[0]+pw > ArenaW-4 || c[1] < ArenaY+4 || c[1]+h > ScreenH-4 || hit(box, c[0], c[1]) || hit(tower, c[0], c[1]) {
+				continue
+			}
+			sc := cover(c[0], c[1]) + 2*math.Hypot(c[0]+pw/2-e.Pos.X, c[1]+h/2-e.Pos.Y) + float64(k) // stay near the unit unless that covers others
+			if sc < best {
+				best, x, y = sc, c[0], c[1]
 			}
 		}
 	}

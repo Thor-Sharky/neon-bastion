@@ -1405,6 +1405,9 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		if e.Dead || !e.Elite || !e.pips {
 			continue
 		}
+		if e.MaxShield > 0 && e.Shield > 0 {
+			continue // the blue shield gauge arc already frames it: no extra blue corner marks
+		}
 		hw := tightHalf(e) // the sprite's own half-width, not the padded separation radius
 		for k := 0; k < 4; k++ {
 			sx, sy := float64(k%2*2-1), float64(k/2*2-1)

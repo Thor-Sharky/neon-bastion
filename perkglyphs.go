@@ -67,7 +67,7 @@ var affixPix = [][5]string{
 	{},
 	{"...#.", "..#..", ".###.", "..#..", ".#..."}, // lightning bolt
 	{".#.#.", "#####", "#####", ".###.", "..#.."}, // heart: regen
-	{"#####", "##w##", "#www#", ".#w#.", "..#.."}, // solid shield with a white crest: an outline read as a skull
+	{"#####", "#w###", "#w###", ".#w#.", "..#.."}, // solid shield with a white shine down its left: a cross read as "heal"
 	{"##.##", "##.##", ".....", "##.##", "##.##"}, // split: four cells
 }
 
