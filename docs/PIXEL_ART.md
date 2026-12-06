@@ -593,7 +593,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.114 | 79.3 | Noisy grunt legs, under-animated bulwark/bomber, big tooltip, numbers over the results modal, stray specks, OD arcs crossing blades |
 | v4.2.115 | 72.6 | Range ring lost in the floor ripple, side-facing grunts, elite clutter, dashed OD arcs, small cycles, faint lane bars |
 | v4.2.116 | (fixes) | Brighter range ring, blue-grey ripple, brighter lane bars |
-| v4.2.117 | (fixes) | Dedicated side view for grunts |
+| v4.2.117 | 81 | Side-facing grunts and range ring fixed; yellow-gold overload, small idle cycles, numbers drifting from dead units, edge clutter, flash on small units |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
