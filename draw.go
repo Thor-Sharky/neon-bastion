@@ -1397,8 +1397,14 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 			if sy < 0 {
 				py -= 4 // top pips clear the health bar row
 			}
-			rect(dst, px-4, py-4, 8, 8, color.RGBA{0x0b, 0x0a, 0x16, 255})
-			rect(dst, px-2, py-2, 4, 4, affixCols[e.Affix])
+			// L-shaped corner marks that open toward the unit: a square dot read as a stray bolt
+			dk := color.RGBA{0x0b, 0x0a, 0x16, 255}
+			hx, vy := -sx*6, -sy*6 // arms point back along the hull edges
+			rect(dst, math.Min(px, px+hx)-2, py-2, math.Abs(hx)+4, 4, dk)
+			rect(dst, px-2, math.Min(py, py+vy)-2, 4, math.Abs(vy)+4, dk)
+			rect(dst, math.Min(px, px+hx), py, math.Abs(hx), 2, affixCols[e.Affix])
+			rect(dst, px, math.Min(py, py+vy), 2, math.Abs(vy), affixCols[e.Affix])
+			rect(dst, px, py, 2, 2, affixCols[e.Affix])
 		}
 	}
 	for _, e := range w.enemies {

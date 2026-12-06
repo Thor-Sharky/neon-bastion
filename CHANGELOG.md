@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.71
+
+**Seventieth independent review pass** (scored v4.2.70 at 80/100). Fixes:
+- Elite pips are L-shaped corner marks in the affix colour, opening toward the unit. Square dots read as stray bolts.
+- The hit flash is shorter, with a longer cooldown, so units never sit grey and colourless.
+- The charge lane's cross-bars are solid 2 art px red at a tighter spacing, so the march reads.
+
 ## v4.2.70
 
 **Sixty-ninth independent review pass** (scored v4.2.69 at 76/100). Fixes:

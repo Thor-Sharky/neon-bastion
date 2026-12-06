@@ -1786,7 +1786,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 	}
 	e.HP -= d
 	if e.HitCD <= 0 {
-		e.Hit, e.HitCD = 0.08, 0.2
+		e.Hit, e.HitCD = 0.06, 0.25 // a short flash: units never sit grey and colourless
 	}
 	w.dmgDealt += d
 	w.dmgBy[src] += d
