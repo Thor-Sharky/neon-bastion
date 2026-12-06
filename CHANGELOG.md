@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.110
+- The tooltip's dotted leader leaves a gap where it passes over another unit, so it never seems to point at the wrong one.
+
 ## v4.2.109
 - Splitters squash wide and stretch tall by 2px each way as their pods sway, so the cycle reads at play scale.
 

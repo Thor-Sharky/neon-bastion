@@ -661,7 +661,16 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 			steps := int(math.Max(math.Abs(d.X), math.Abs(d.Y)) / 4)
 			for k := 0; k <= steps; k++ {
 				q := Vec{px, py}.Add(d.Mul(float64(k) / math.Max(1, float64(steps))))
-				rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, colDim) // slate, not white: white is reserved for the reticle
+				over := false
+				for _, o := range w.enemies {
+					if o != e && !o.Dead && math.Abs(o.Pos.X-q.X) < tightHalf(o)+4 && math.Abs(o.Pos.Y-q.Y) < tightHalf(o)+4 {
+						over = true // leave a gap over other units: the leader never seems to point at them
+						break
+					}
+				}
+				if !over {
+					rect(dst, snap2(q.X)-1, snap2(q.Y)-1, 2, 2, colDim) // slate, not white: white is reserved for the reticle
+				}
 			}
 		}
 	}

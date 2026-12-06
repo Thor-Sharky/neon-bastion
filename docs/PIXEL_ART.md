@@ -585,7 +585,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.106 | 76 | Gunner/bomber, warning rule fixed; darker grunts lost their value range, stacked elite markers, bars touching sprites, units on the cache frame |
 | v4.2.107 | (fixes) | Grunt value range restored, bar gap, wider cache clearance |
 | v4.2.108 | 75.3 | Grunt shading, cache clearance, bar gap fixed; flash blobs in busy frames, shield ownership in clusters, subtle cycles, units on the tower hull, blue markers |
-| v4.2.109 | (fixes) | Splitter squash-and-stretch cycle |
+| v4.2.109 | 79.3 | Splitter cycle now reads as motion; leader crossing another unit, edge-clipped units, scribbly side legs, small cycle amplitude, blue shield band |
+| v4.2.110 | (fixes) | Leader gaps over other units |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
