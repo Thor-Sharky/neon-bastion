@@ -302,7 +302,13 @@ def grunt(f=0):
                 # a dark 1px dash, which read as broken scratches side-on
                 c.mark("rect", (xa, y0, xb, y0 + 1), M[5] if k == 0 else M[4])
             B(3, ly0)                                   # thigh joined to the shell at the hip
-            B(1, ly0 + 1 + st)                          # shin sweeps 2px fore and aft, one bend
+            B(1, ly0 + 1 + st)                          # shin sweeps fore and aft, one bend
+            # knee bridge: at full stride the shin would detach from the thigh, so fill the
+            # joint column between them (side facings read as dashes without it)
+            ya, yb = sorted((ly0 + 1, ly0 + 1 + st))
+            kx = X(2)
+            c.body("rect", (kx, ya, kx, yb + 1), sh)
+            c.mark("rect", (kx, ya, kx, yb + 1), M[5] if k == 0 else M[4])
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
     c.lights.append((c._shape("ellipse", (8, 8 + ly, 11, 11 + ly), ), ramp_for("red", f), True))

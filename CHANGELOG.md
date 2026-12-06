@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.103
+- Grunt legs get a knee bridge, so side facings stay joined at full stride instead of breaking into dashes.
+- Elite tooltips skip the flavour line, so the panel is three lines.
+
 ## v4.2.102
 - Enemy tooltip puts hull and shield on one line, so the panel is shorter and covers less of the lane.
 - Grunt legs sweep a 3px stride; the runner hull is one more step brighter so the smallest unit holds on the floor.

@@ -520,7 +520,9 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 	if e.Boss {
 		lines = append(lines, bossTip[e.BossType])
 	} else {
-		lines = append(lines, enemyHint[e.Kind])
+		if !e.Elite {
+			lines = append(lines, enemyHint[e.Kind]) // elites skip the flavour line: a shorter panel
+		}
 	}
 	if e.Elite {
 		lines = append(lines, "ELITE: "+affixHint[e.Affix]+" - pays 4x cash")
