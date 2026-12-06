@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.2.113
+- Grunt walk: the hull dips on each contact frame and the thighs swing with the stride, so the cycle reads as stepping.
+- Runner: the spine rolls a pixel toward the lifting wing as it banks.
+
 ## v4.2.112
 - Elite floor diamonds are back to the full affix colour: the dimmed version snapped to grey and read like the white reticle.
 

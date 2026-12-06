@@ -276,7 +276,7 @@ def grunt(f=0):
     """Crab drone: a pointed hull with two pincers that snap open and shut as it walks."""
     c = Canvas(20)
     o = [0, 1, 2, 2, 2, 1][f % 6]                         # pincer opening per frame (2px max: wider tips broke into hairs when turned)
-    ly = [0, 0, 1, 2, 1, 0][f % 6]                        # hull lurches up to 2px as the claws reach
+    ly = [0, 1, 2, 0, 1, 2][f % 6]                        # hull dips on each contact frame: a step, not a slide
     for side in (0, 1):
         X = (lambda x: x) if side == 0 else c.mx
         def R(x0, y0, x1, y1):
@@ -301,7 +301,7 @@ def grunt(f=0):
                 # one solid tone per leg: edge shading split each 2px block into a light and
                 # a dark 1px dash, which read as broken scratches side-on
                 c.mark("rect", (xa, y0, xb, y0 + 1), M[5] if k == 0 else M[4])
-            B(3, ly0)                                   # thigh joined to the shell at the hip
+            B(3, ly0 + (1 if st > 1 else 0) - (1 if st < 0 else 0))   # thigh swings with the stride at the hip
             B(1, ly0 + 1 + st)                          # shin sweeps fore and aft, one bend
             # knee bridge: at full stride the shin would detach from the thigh, so fill the
             # joint column between them (side facings read as dashes without it)
@@ -326,7 +326,8 @@ def runner(f=0):
     left = [(7, 0), (5, 7), (0 + lf // 4, 13 - lf), (3, 15 - lf), (6, 12)]          # the lifting wing also tucks in 1px
     right = [(c.mx(x), y) for x, y in [(7, 0), (5, 7), (0 + rf // 4, 13 - rf), (3, 15 - rf), (6, 12)]]
     c.body("poly", left + list(reversed(right)), 4)
-    c.body("poly", [(7, 3), (8, 3), (9, 11), (6, 11)], 5)
+    roll = (lf - rf) // 4                                # the spine rolls a pixel toward the lifting wing
+    c.body("poly", [(7 + roll, 3), (8 + roll, 3), (9 + roll, 11), (6 + roll, 11)], 5)
     # wing lights chase with the bank: the lifting wing's strip runs hot, the other dims
     hotl = f % 6 in (1, 2, 3)
     c.lights.append((c._shape("line", [(4, 9), (1, 13 - lf // 2)]), PALETTE["green"] if hotl else M[2:5], False))      # off = unlit steel: a real blink
