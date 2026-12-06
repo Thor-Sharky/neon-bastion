@@ -664,7 +664,7 @@ func (g *Game) drawStrikeWorld(dst *ebiten.Image) {
 		k := w.strikeT / 0.6
 		// incoming strike: a dotted impact edge, a shrinking inner ring and a centre cross
 		n := 36 // dots around the impact edge
-		mc := color.RGBA{0xec, 0x4a, 0xd8, 255} // constant bright magenta
+		mc := color.RGBA{0xff, 0xa8, 0xf4, 255} // hot pink-white: never the mites' magenta
 		_ = charging // a lethal telegraph stays at full brightness, even during a boss charge
 		for i := 0; i < n; i++ {
 			a := float64(i) / float64(n) * 2 * math.Pi

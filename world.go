@@ -1109,6 +1109,18 @@ func (w *World) separateEnemies() {
 	if n > 160 {
 		return
 	}
+	for _, k := range w.caches { // caches are obstacles: units slide off the gold frame
+		for _, a := range w.enemies {
+			if a.Dead || a.Boss {
+				continue
+			}
+			d := a.Pos.Sub(k.Pos)
+			min := cacheR + 8 + spriteRadius(a)
+			if l := d.Len(); l > 0.01 && l < min {
+				a.Pos = a.Pos.Add(d.Mul((min - l) / l * 0.3))
+			}
+		}
+	}
 	for i := 0; i < n; i++ {
 		a := w.enemies[i]
 		if a.Dead {
@@ -1786,7 +1798,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 		if crit {
 			c = color.RGBA{255, 230, 80, 255}
 		}
-		p := e.Pos.Add(Vec{e.Size + 14, -e.Size - 14}) // up and to the side: clear of the reticle corners
+		p := e.Pos.Add(Vec{-e.Size - 14, -e.Size - 14}) // up and left: clear of the reticle and the badge corner
 		merged := false
 		for i := range w.texts {
 			t := &w.texts[i]

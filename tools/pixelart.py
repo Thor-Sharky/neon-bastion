@@ -409,6 +409,7 @@ def splitter(f=0):
         c.body("ellipse", (x - 5, y - 5, x + 5, y + 5), 5)
         c.body("ellipse", (x - 3, y - 3, x + 3, y + 3), 4)
         c.mark("points", [(x - 3, y - 3), (x - 2, y - 4), (x - 4, y - 2), (x - 3, y - 2), (x - 2, y - 3)], M[7])   # hard top-left specular cluster
+        c.mark("points", [(x - 3, y - 3)], PALETTE["white"][0])   # one near-white hot pixel per pod
         c.mark("points", [(x + 2, y + 3), (x + 3, y + 2), (x + 3, y + 3)], M[2])   # darker core shadow, bottom-right
         hot = i == (f * 3 // 8) % 3                     # pods pulse in sequence
         c.lights.append((c._shape("rect", (x - 1, y, x + 1, y)), PALETTE["red"] if hot else PALETTE["red"][:-2], True))   # slit eye, not a medkit cross

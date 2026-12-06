@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.2.62
+
+**Sixty-second independent review pass** (scored v4.2.61 at 80.3/100). Fixes:
+- Damage numbers spawn up-left of their target, away from the badge's usual top-right corner.
+- The charge lane's cross-bars stop where a unit sits, and the lane ends a ring-width short of the tower.
+- The incoming-strike ring is hot pink-white, apart from the magenta mites.
+- Supply caches are obstacles in the separation pass, so units slide off the gold frame.
+- Splitter pods get one near-white hot specular pixel each.
+
 ## v4.2.61
 
 **Sixty-first independent review pass** (scored v4.2.60 at 78.8/100). Fixes:

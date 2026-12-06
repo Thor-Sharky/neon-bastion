@@ -534,7 +534,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.58 | **81.1** | Bulwark pips and specks confirmed fixed. A muddy lane with invisible edges, shield blue next to frost cyan, a flat grey gunner, lingering specks remained |
 | v4.2.59 | **80.3** | Lane, shield colour and gunner confirmed fixed. Lingering grey specks and floor dashes, green overused (cache vs health), badges clipped at the arena edge remained |
 | v4.2.60 | **78.8** | Floor dashes, cache colour and badge clipping fixed. Units muddied inside the lane fill, a hard vignette band, a soft-shaded splitter remained |
-| v4.2.61 | (fixes for all of the above) | Fill-free lane with marching cross-bars, graded 4-step vignette, splitter speculars and core shadow |
+| v4.2.61 | **80.3** | Lane fill and vignette band fixed, splitter improved. A plate over a badge, bars cutting units, strike ring vs magenta mites, units on the cache remained |
+| v4.2.62 | (fixes for all of the above) | Up-left damage numbers, bars that stop at units, pink-white strike ring, caches as obstacles, hot splitter speculars |
 
 **Convergence.** From v4.2.20 to v4.2.35, twenty-one fresh reviewers scored 81, 77.5, 74, 78.3, 77.5,
 76, 73.8, 81.1, 79.5, 78.3, 78.3, 81, 78, 80.5, 71.8, 79.5, 75.3, 80.3, 80.3, 78.3 and 77.5

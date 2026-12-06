@@ -217,7 +217,7 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 		if e.Tele > 0 {
 			// juggernaut: flashing charge lane toward the hull
 			dir := TowerPos.Sub(e.Pos).Norm()
-			L := TowerPos.Dist(e.Pos) - TowerR - 24 // stops short of the hull and blades
+			L := TowerPos.Dist(e.Pos) - TowerR - 44 // stops a ring-width short of the hull and blades
 			on := math.Mod(g.t*10, 1) < 0.6
 			// a band as wide as the boss: a faint fill always, bright edges that flash
 			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)
@@ -225,7 +225,16 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			// no fill: red cross-bars march toward the hull, so units inside keep their rims
 			for s := math.Mod(g.t*120, 24); s < L; s += 24 {
 				c := e.Pos.Add(dir.Mul(s))
-				line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 2, alpha(colBad, 0.7))
+				blocked := false
+				for _, o := range g.w.enemies {
+					if o != e && !o.Dead && o.Pos.Dist(c) < spriteRadius(o)+e.Size*0.8 {
+						blocked = true // bars stop where a unit sits, so they never cut its sprite
+						break
+					}
+				}
+				if !blocked {
+					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 2, alpha(colBad, 0.7))
+				}
 			}
 			ec := color.RGBA{0xff, 0xa8, 0xa8, 255} // edges always visible: pale pink, flashing to white
 			if on {
