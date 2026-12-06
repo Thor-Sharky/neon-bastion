@@ -94,7 +94,7 @@ func (g *Game) drawTowerEvolved(dst *ebiten.Image, w *World) {
 		segs := 2 + pt*2
 		rc := tierCols[pt]
 		if w.odT > 0 {
-			rc = color.RGBA{0xff, 0xe6, 0x8a, 255} // hot yellow-white: no unit wears it
+			rc = colODHot // cyan-white overdrive: the tower's own colour, hotter
 		}
 		for _, e := range w.enemies {
 			if e.Boss && e.Tele > 0 {
@@ -221,7 +221,6 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			on := math.Mod(g.t*10, 1) < 0.6
 			// a band as wide as the boss: a faint fill always, bright edges that flash
 			perp := Vec{-dir.Y, dir.X}.Mul(e.Size * 0.9)
-			end := e.Pos.Add(dir.Mul(L))
 			// no fill: red cross-bars march toward the hull, so units inside keep their rims
 			for s := math.Mod(g.t*120, 24); s < L; s += 24 {
 				c := e.Pos.Add(dir.Mul(s))
@@ -240,8 +239,23 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 			if on {
 				ec = colWhite
 			}
-			line(dst, e.Pos.Add(perp), end.Add(perp), 4, ec)
-			line(dst, e.Pos.Sub(perp), end.Sub(perp), 4, ec)
+			// edges drawn in short segments that break wherever a unit sits on them
+			for _, side := range []float64{1, -1} {
+				off := perp.Mul(side)
+				for s := 0.0; s < L; s += 8 {
+					a := e.Pos.Add(dir.Mul(s)).Add(off)
+					hidden := false
+					for _, o := range g.w.enemies {
+						if o != e && !o.Dead && o.Pos.Dist(a) < spriteRadius(o) {
+							hidden = true
+							break
+						}
+					}
+					if !hidden {
+						line(dst, a, a.Add(dir.Mul(math.Min(8, L-s))), 4, ec)
+					}
+				}
+			}
 			// charge wind-up: a dotted ring that tightens, one art pixel per dot
 			rr := e.Size*(1.3+0.5*math.Min(1, e.Tele)) + 12 // just outside the silhouette
 			n := int(2 * math.Pi * rr / 14)

@@ -544,6 +544,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.68 | **73.5** | Aim cursor fixed, pips mostly fixed (a harsher reviewer). Violet bulwark cores still flooding the screen, a violet tooltip frame |
 | v4.2.69 | **76** | Bulwark violet and tooltip frame confirmed fixed in game. Notes repeat earlier trade-offs (lane edges in crowds, yellow vs cache/overdrive, grunt vs mite hue, number drift) |
 
+| v4.2.70 | (fixes) | Lane edges break under units, cyan-white overdrive, deep crimson grunts, one-step number nudges |
+
 **Final state.** Sixty-nine independent reviews in total. Over the last twenty-five (v4.2.45 to
 v4.2.69) the scores stayed in a 73.5-81.1 band (mean about 79.5) while every round's concrete
 findings were fixed and confirmed by the next reviewer. The spread between reviewers on the same

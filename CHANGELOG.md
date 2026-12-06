@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.70
+
+**Sixty-ninth independent review pass** (scored v4.2.69 at 76/100). Fixes:
+- The charge lane's edges are drawn in short segments that break wherever a unit sits on them.
+- Overdrive is cyan-white (power ring, shock ring, sparks, callout). Yellow already means cache, coins and fast elites.
+- Grunts use a deeper crimson hull, apart from the magenta mites.
+- Damage numbers nudge at most once, so they stay close to their target.
+
 ## v4.2.69
 
 **Sixty-eighth independent review pass** (scored v4.2.68 at 73.5/100). Fixes:

@@ -1814,7 +1814,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 				break
 			}
 		}
-		for k := 0; k < 3 && !merged; k++ {
+		for k := 0; k < 1 && !merged; k++ { // one nudge at most: numbers stay near their target
 			hit := false
 			for _, t := range w.texts {
 				if !t.Big && t.Life > 0.12 && math.Abs(t.Pos.X-p.X) < 40 && math.Abs(t.Pos.Y-p.Y) < 18 {
@@ -1827,7 +1827,7 @@ func (w *World) damage(e *Enemy, d float64, canCrit, quiet bool, src int) {
 			}
 			p.Y -= 18
 		}
-		for k := 0; k < 3 && !merged; k++ {
+		for k := 0; k < 1 && !merged; k++ {
 			clear := true
 			for _, o := range w.enemies {
 				if o != e && !o.Dead && math.Abs(o.Pos.X-p.X) < o.Size+18 && math.Abs(o.Pos.Y-p.Y) < o.Size+8 {
@@ -2196,7 +2196,7 @@ func (w *World) newestCallout(t FloatText) bool {
 }
 
 // colODHot is overdrive's own hot yellow-white; orange belongs to bombers and the cache.
-var colODHot = color.RGBA{0xff, 0xe6, 0x8a, 255}
+var colODHot = color.RGBA{0x9c, 0xf2, 0xff, 255} // cyan-white: yellow already means cache, coins and fast elites
 
 // spriteRadius is the larger of a unit's hit size and its drawn half-width in world px.
 func spriteRadius(e *Enemy) float64 {
