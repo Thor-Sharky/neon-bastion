@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.92
+- Grunt shins are 2px thick, so legs read as limbs rather than hairs.
+- The tooltip weighs covering any unit far above walking a little further, so it no longer sits over a neighbour.
+- Elite floor diamonds are 1 art px, lighter than the unit they frame.
+- Explosion frame 2 no longer has its own ring; the gold shockwave is the next beat.
+
 ## v4.2.91
 - The bulwark's glint is a 2x2 spark running along its lit bevels instead of a diagonal line across the plate.
 - Grunt rear legs are a value step darker, giving the horde depth.

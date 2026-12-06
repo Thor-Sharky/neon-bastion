@@ -297,6 +297,7 @@ def grunt(f=0):
             X = (lambda x: x) if side == 0 else c.mx
             sh = 3 if k < 2 else 2                      # rear legs a value step darker: depth in the horde
             c.body("line", [(X(3), ly0 + st), (X(2 - reach), ly0 + 2 + st)], sh)
+            c.body("line", [(X(4), ly0 + st), (X(3 - reach), ly0 + 2 + st)], sh)   # 2px-thick shin: limbs, not hairs
             c.body("points", [(X(3), ly0 - 1 + st)], sh)
     c.body("poly", [(10, 2 + ly), (14, 7 + ly), (14, 14 + ly), (10, 17), (9, 17), (5, 14 + ly), (5, 7 + ly), (9, 2 + ly)], 4)
     c.body("poly", [(10, 6 + ly), (12, 9 + ly), (12, 12 + ly), (10, 14 + ly), (9, 14 + ly), (7, 12 + ly), (7, 9 + ly), (9, 6 + ly)], 3, flat=True)
@@ -771,9 +772,7 @@ def explosion(size, seed):
                     elif bd < 0.75:
                         col = O[3]
                     elif bd < 1.0:
-                        col = R[3]
-                    elif d < 0.95 and abs(d - 0.85) < 0.06:
-                        col = O[3]
+                        col = R[3]                    # (no ring yet: the shockwave is the next beat)
                 elif f == 2:
                     # the fireball opens into a hot ring around a still-bright core, with a
                     # thin shockwave racing ahead of it: a shape with falloff, not a stain

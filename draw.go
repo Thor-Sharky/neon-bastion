@@ -1453,8 +1453,8 @@ func (g *Game) drawEliteDiamonds(w *World) {
 		hw := tightHalf(e)
 		R := snap2(hw*1.6 + 6)
 		p := Vec{snap2(e.Pos.X), snap2(e.Pos.Y)}
-		strokePoly(g.spr, regPoly(p.X, p.Y, R, -math.Pi/2, 4), 8, color.RGBA{0x0b, 0x0a, 0x16, 255}, true)
-		strokePoly(g.spr, regPoly(p.X, p.Y, R, -math.Pi/2, 4), 4, affixCols[e.Affix], true)
+		strokePoly(g.spr, regPoly(p.X, p.Y, R, -math.Pi/2, 4), 6, color.RGBA{0x0b, 0x0a, 0x16, 255}, true)
+		strokePoly(g.spr, regPoly(p.X, p.Y, R, -math.Pi/2, 4), 2, affixCols[e.Affix], true) // 1 art px: lighter than the unit it frames
 	}
 }
 

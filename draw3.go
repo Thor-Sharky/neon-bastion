@@ -611,7 +611,7 @@ func (g *Game) drawEnemyTip(dst *ebiten.Image) {
 				continue
 			}
 			dd := math.Hypot(c[0]+pw/2-e.Pos.X, c[1]+h/2-e.Pos.Y)
-			sc := cover(c[0], c[1]) + 2*dd + float64(k)
+			sc := 20*cover(c[0], c[1]) + 2*dd + float64(k) // covering any unit costs far more than walking a bit further
 			if dd > pw/2+260 {
 				sc += 1e7 // far slots only when nothing near fits at all: a long leader reads as a tracer
 			}
