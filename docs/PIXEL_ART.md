@@ -546,7 +546,12 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 
 | v4.2.70 | **80** | Lane edges, overdrive yellow, grunt/mite hue and number drift confirmed fixed or mostly fixed. Square pips like bolt heads, grey hit flashes, faint cross-bars remained |
 | v4.2.71 | **77.5** | All three previous findings confirmed fixed (pips, grey flashes, lane bars). New notes recycle earlier themes (badge ownership, lane clutter, animation depth) |
-| v4.2.72 | (fixes) | Tethered badges, badges paused in the charge lane, salmon split affix, 2-4 px animation poses, brighter grunts |
+| v4.2.72 | **75** | Grunt contrast fixed, ownership and lane clutter improved. The reviewer asks to undo v4.2.70's fix (keep lane edges continuous under units), which review 69 had asked for the other way round |
+
+**Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
+to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
+Badge placement went the same way earlier (far = "floating", near = "covering"). The scores for
+these builds (76, 80, 77.5, 75) sit inside reviewer-to-reviewer noise.
 
 **Final state.** Seventy-one independent reviews in total. Over the last twenty-seven (v4.2.45 to
 v4.2.71) the scores stayed in a 73.5-81.1 band (mean about 79.5) while every round's concrete
