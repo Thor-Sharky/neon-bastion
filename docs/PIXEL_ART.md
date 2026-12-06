@@ -587,7 +587,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.108 | 75.3 | Grunt shading, cache clearance, bar gap fixed; flash blobs in busy frames, shield ownership in clusters, subtle cycles, units on the tower hull, blue markers |
 | v4.2.109 | 79.3 | Splitter cycle now reads as motion; leader crossing another unit, edge-clipped units, scribbly side legs, small cycle amplitude, blue shield band |
 | v4.2.110 | (fixes) | Leader gaps over other units |
-| v4.2.111 | (fixes) | Ice-blue shield arc highlight, 2px mite stride |
+| v4.2.111 | 80.3 | Leader and mite cycle fixed; grunt/runner cycles small, dimmed diamond read grey, blue shield family, bar placement, faint lane bars |
+| v4.2.112 | (fixes) | Full-colour elite diamond restored |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

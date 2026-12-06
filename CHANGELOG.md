@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.112
+- Elite floor diamonds are back to the full affix colour: the dimmed version snapped to grey and read like the white reticle.
+
 ## v4.2.111
 - The shield gauge arc gets an ice-blue outer highlight, so it reads apart from the bulwark's own blues.
 - Mite legs take a 2px stride.
