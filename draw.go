@@ -1459,6 +1459,7 @@ func (g *Game) drawEliteDiamonds(w *World) {
 }
 
 func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
+	var placed []Vec // badges already set this frame: neighbouring elites fan out, never cross
 	for _, e := range w.enemies {
 		if e.Dead || !e.Elite || !e.badge {
 			continue
@@ -1487,6 +1488,11 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 					clear = false // the octagon and the CACHE label above it
 				}
 			}
+			for _, q := range placed {
+				if q.Dist(Vec{cx, cy}) < 40 {
+					clear = false
+				}
+			}
 			if clear {
 				x, y = cx, cy
 				break
@@ -1494,6 +1500,7 @@ func (g *Game) drawBadges(dst *ebiten.Image, w *World) {
 		}
 		x = math.Max(ArenaX+20, math.Min(ArenaX+ArenaW-20, x)) // clamped inside the arena
 		y = math.Max(ArenaY+20, math.Min(ArenaY+ArenaH-20, y))
+		placed = append(placed, Vec{x, y})
 		// tether: a 1-art-px affix-coloured line from the badge to its owner's hull
 		cx := e.Pos.X + math.Copysign(hw, x-e.Pos.X)
 		cy := e.Pos.Y + math.Copysign(hw, y-e.Pos.Y)

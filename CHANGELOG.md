@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.94
+- Floor vignette steps the outermost plates down one value as whole plates: no dither grain behind units.
+- Mites are compact scuttlers with two thick legs per side and a gentle squash.
+- Kill embers are shaded 3x3 clusters (orange with a dark-red lower right) with gaps between them.
+- Neighbouring elites fan their badges out instead of crossing tethers.
+
 ## v4.2.93
 - Grunt legs redrawn as two clean legs per side, each a staircase of two 2x2 blocks with a 1px gap from the shell, stepping in turn.
 

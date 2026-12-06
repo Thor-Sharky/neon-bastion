@@ -387,17 +387,15 @@ def gunner(f=0):
 def mite(f=0):
     c = Canvas(14)
     for s in (-1, 1):
-        for k, y in enumerate((4, 7, 10)):
-            # tripod gait: legs 0 and 2 of one side move with leg 1 of the other
+        for k, y in enumerate((5, 9)):
+            # two thick legs per side, the pairs stepping in turn: a compact scuttler,
+            # not a splat of hairline legs
             phase = (k + (0 if s < 0 else 1)) % 2
-            dy = [0, 0, -1, -1, 0, 0, 1, 1][(f + 4 * phase) % 8]   # alternating tripods in 1px steps: scuttles, never pops
-            x0 = 7 + s * 2
-            xm = 7 + s * 4
-            x1 = 7 + s * 6
-            c.body("line", [(x0, y), (xm, y - 1 + dy)], 4)
-            c.body("line", [(x0, y + 1), (xm, y + dy)], 4)      # 2px-thick legs: single pixels flickered as noise
-            c.body("line", [(xm, y - 1 + dy), (x1, y + (k - 1) + dy)], 4)
-    sq = [0, 1, 2, 1, 0, 1, 2, 1][f % 8]               # body squashes (4px wider, 3px flatter) as the legs push; one pose family, no pops
+            dy = [0, 0, -1, -1, 0, 0, 1, 1][(f + 4 * phase) % 8]
+            x0, x1 = 7 + s * 2, 7 + s * 6
+            c.body("line", [(x0, y), (x1, y + dy + (k * 2 - 1))], 4)
+            c.body("line", [(x0, y + 1), (x1, y + 1 + dy + (k * 2 - 1))], 4)
+    sq = [0, 0, 1, 1, 0, 0, 1, 1][f % 8]               # body squashes (4px wider, 3px flatter) as the legs push; one pose family, no pops
     c.body("ellipse", (4 - sq, 2 + sq * 3 // 2, 9 + sq, 12 - sq * 3 // 2 + (sq > 1)), 5)
     c.body("ellipse", (5, 0, 8, 4), 6)
     c.lights.append((c._shape("rect", (6, 1, 7, 2)), ramp_for("orange", f), True))
@@ -711,23 +709,22 @@ def floor():
                 xx, yy = int(cx + k), int(cy)
                 if 0 <= xx < W and 0 <= yy < H:
                     px[xx, yy] = cdim + (255,)
-    # depth: a dithered dark vignette on the outer plates and a faint light pool around
-    # the tower, both in palette steps on the art grid
-    tx, ty = W // 2, H // 2
+    # depth: the outermost ring of plates steps down one palette value as whole plates,
+    # a clean stepped vignette with no dither grain behind the units
     for y in range(H):
         for x in range(W):
             if px[x, y][:3] != M[1]:
                 continue
-            d = min(x, y, W - 1 - x, H - 1 - y)
-            # graded falloff: full, 75%, 50%, 25% ordered dither as it nears the edge
-            bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]][y % 4][x % 4]
-            t = max(0.0, 1 - d / 32.0) * 9                  # sparse levels only: falloff without a visible mesh
-            if d < 4:
-                t = 16
-            if bayer < t:
+            best, bd = None, 1e9
+            for (cx, cy, v) in centres:
+                if abs(cy - y) > 2 * R or abs(cx - x) > 2 * R:
+                    continue
+                dd = (cx - x) ** 2 + (cy - y) ** 2
+                if dd < bd:
+                    bd, best = dd, (cx, cy)
+            cx, cy = best
+            if min(cx, cy, W - 1 - cx, H - 1 - cy) < 8:
                 px[x, y] = M[0] + (255,)
-                continue
-            # (light pool removed: the ordered dither read as a screen-door mesh at 2x)
     return img
 
 
@@ -791,13 +788,15 @@ def explosion(size, seed):
                     # breakup: sparse dark-red embers on a 2px lattice, no solid fill
                     # a few large ember clusters (4px cells) that cool outward: no confetti
                     hsh = ((x // 4) * 73856093 ^ (y // 4) * 19349663) % 5
-                    edge = (x % 4 == 3 and y % 4 == 3)        # round off each cluster's corner
-                    if edge:
-                        col = None
-                    elif bd < 0.35 and hsh < 3:
-                        col = O[3]
-                    elif bd < 0.7 and hsh < 2:
-                        col = O[2]                    # tighter radius, no outer specks
+                    lx, lyy = x % 4, y % 4
+                    if lx == 3 or lyy == 3 or (lx == 0 and lyy == 0):
+                        col = None                    # 3x3 rounded clusters with a gap between
+                    elif (bd < 0.35 and hsh < 3) or (bd < 0.7 and hsh < 2):
+                        hot = bd < 0.35
+                        if lx + lyy >= 3:
+                            col = R[2]                # shaded bottom-right of each ember
+                        else:
+                            col = O[3] if hot else O[2]
                 elif f == 4:
                     if bd < 0.3 and rnd.random() < 0.5:
                         col = O[2]

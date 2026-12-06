@@ -570,6 +570,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.91 | 78 | Glint, runner/phaser contrast, fireball shape fixed; scratchy grunt legs, avoidable tooltip overlap, heavy gold diamond, double ring beat, thin cycles |
 | v4.2.92 | 79.3 | Tooltip, diamond weight, ring beat fixed; grunt legs still broken dashes, stacked elite badges, flat embers, busy mite |
 | v4.2.93 | (fixes) | Block-staircase grunt legs |
+| v4.2.94 | (fixes) | Plate-stepped vignette, compact mite, shaded embers, fanned elite badges |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
