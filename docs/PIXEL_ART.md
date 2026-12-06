@@ -571,7 +571,8 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.92 | 79.3 | Tooltip, diamond weight, ring beat fixed; grunt legs still broken dashes, stacked elite badges, flat embers, busy mite |
 | v4.2.93 | (fixes) | Block-staircase grunt legs |
 | v4.2.94 | 79.3 | Badges, mite, edge dither fixed; grunt legs still read as stray pixels, loud lane bars, uneven leader, thin cycles |
-| v4.2.95 | (fixes) | Hull-coloured jointed grunt legs, low-value lane bars, even leader dots |
+| v4.2.95 | 80.1 | Lane bars, leader fixed; white lane edges merging with the reticle, side-view legs, phaser particle noise, warm hue band |
+| v4.2.96 | (fixes) | Red/salmon lane edges |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

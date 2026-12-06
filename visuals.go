@@ -238,9 +238,9 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 4, scaleC(colBad, 0.45)) // 2 art px, low value under the units
 				}
 			}
-			ec := color.RGBA{0xff, 0xa8, 0xa8, 255} // edges always visible: pale pink, flashing to white
-			if on {
-				ec = colWhite
+			ec := color.RGBA{0xec, 0x3a, 0x52, 255} // warning red edges, flashing to salmon: pure white stays
+			if on {                                // for the reticle and hit flashes
+				ec = color.RGBA{0xff, 0x8a, 0x8a, 255}
 			}
 			// continuous edges with a dark outline, drawn on the layer under the sprites:
 			// the lane reads as one shape and units still sit on top of it

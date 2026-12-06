@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.96
+- Juggernaut lane edges are warning red, flashing to salmon; pure white is kept for the target reticle and hit flashes.
+
 ## v4.2.95
 - Grunt legs are hull-coloured, joined to the shell at the hip, with one bend and a 2px shin sweep; rear legs one value darker.
 - Juggernaut lane cross-bars drop to a low value under the units.
