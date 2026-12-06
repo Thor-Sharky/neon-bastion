@@ -606,7 +606,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.124 QA | 88 (polish) | Grid scan: only the cash orb left off-grid; help screen missing the C key |
 | v4.2.125 | (fixes) | 2x cash orb, C key in help |
 | v4.2.126 | grid scan clean | Coin corner on an even pixel; automated 2x2 scan of four gameplay shots finds only the intentional UI-grid text |
-| v4.2.127 | (fixes) | Runner afterimages |
+| v4.2.127 | 78.5 | Grid confirmed clean; grunt leg noise, small cycles, generic explosion shape, elite marker pile-up, OD arcs/cursor legibility |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.
