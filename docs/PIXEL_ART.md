@@ -582,6 +582,7 @@ screenshots with the same rubric, calibrated to commercial indie pixel art.
 | v4.2.103 | (fixes) | Knee bridge on grunt legs, 3-line elite tooltip |
 | v4.2.104 | 80.3 | Packed grunts, tooltip length, cursor fixed; gunner vs bomber hue, lane through grunts, tooltip size, warning rule under units, thin cycles |
 | v4.2.105 | (fixes) | Yellow-gold bombers with a dark band |
+| v4.2.106 | (fixes) | Visible bomber band, salmon lane edges, warning rule yields to units |
 
 **Oscillation.** Reviews 69-72 show the loop directly. Review 69 asked for the charge-lane edges
 to break under units. Review 70 confirmed that fix. Review 72 asks for continuous edges again.

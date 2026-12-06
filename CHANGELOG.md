@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.2.106
+- The bomber's dark hazard band now actually shows (it sits above the core instead of under the core's glow).
+- Juggernaut lane edges are a desaturated salmon, apart from crimson grunts.
+- The boss warning rule steps aside while a unit crosses it.
+
 ## v4.2.105
 - Bombers are pushed to bright yellow-gold with a dark band across the wings, so they read apart from orange gunners at a glance.
 

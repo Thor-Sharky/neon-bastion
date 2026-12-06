@@ -582,7 +582,15 @@ func (g *Game) drawBanners(dst *ebiten.Image) {
 			}
 			// one slim 40px line: title plus hint, hazard ticks only on its edges
 			// a 2px rule across the arena plus a compact text plate: no band hides the lane
-			rect(dst, 0, y+12, bw, 2, bc)
+			ruleClear := true
+			for _, e := range w.enemies {
+				if !e.Dead && math.Abs(e.Pos.Y-(y+13)) < spriteRadius(e)+4 {
+					ruleClear = false // a unit crosses the rule: it steps aside rather than cut the unit
+				}
+			}
+			if ruleClear {
+				rect(dst, 0, y+12, bw, 2, bc)
+			}
 			msg := "WARNING // " + bossNames[bt] + " INBOUND  -  " + strings.ToUpper(bossHint[bt])
 			pw := snap2(monoW(msg, 16) + 24)
 			// slide the plate to whichever span along the rule is clear of units

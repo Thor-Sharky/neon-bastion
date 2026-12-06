@@ -464,7 +464,7 @@ def bomber(f=0):
     # the core keeps its shape every frame and pulses in value only
     c.lights.append((c._shape("ellipse", (6, 8, 11, 13)), ramp_for("red", f), True))
     c.light("rect", (6, 15, 11, 15), "gold", False)
-    c.mark("line", [(5, 6), (12, 6)], M[2])             # dark hazard band across the body: a bomb, not a gunner
+    c.mark("line", [(6, 7), (11, 7)], M[2])             # dark hazard band over the core: a bomb, not a gunner
     sy = [1, 2, 3, 5, 6, 7][f % 6]                       # fuse spark runs down the spine
     c.light("rect", (8, sy, 9, sy + 1), "gold")
     return c

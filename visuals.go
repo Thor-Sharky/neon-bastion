@@ -238,8 +238,8 @@ func (g *Game) drawEnemyFX(dst *ebiten.Image, e *Enemy) {
 					line(dst, c.Add(perp.Mul(0.8)), c.Sub(perp.Mul(0.8)), 4, scaleC(colBad, 0.45)) // 2 art px, low value under the units
 				}
 			}
-			ec := color.RGBA{0xec, 0x3a, 0x52, 255} // warning red edges, flashing to salmon: pure white stays
-			if on {                                // for the reticle and hit flashes
+			ec := color.RGBA{0xe0, 0x70, 0x8a, 255} // desaturated salmon edges, flashing lighter: they stay
+			if on {                                // apart from crimson grunts and the white reticle
 				ec = color.RGBA{0xff, 0x8a, 0x8a, 255}
 			}
 			// continuous edges with a dark outline, drawn on the layer under the sprites:
